@@ -1,4 +1,4 @@
-# Faz 3 — Araç Kataloğu ve Araç Profili
+# Faz 3 ✅ Tamamlandı — Araç Kataloğu ve Araç Profili
 **Takvim:** Hafta 2 · Gün 1–2 · **Bağımlılık:** Faz 2
 
 ## Teslimatlar
@@ -13,7 +13,7 @@
 Farklı motor/şanzıman varyantları karışmıyor · başkasının aracına erişim 404 · km düşürme onay ister · VIN DB'de şifreli/API'de maskeli/logda yok · bilinmeyen varyant kuyruğa düşer · import dry-run DB'yi değiştirmez.
 
 ## Kabul kriterleri
-- [ ] Model yılı/motor/şanzıman varyantları karışmıyor; bilinmeyen varyantta tahmin üretilmiyor, ek bilgi isteniyor.
+- [x] Model yılı/motor/şanzıman varyantları karışmıyor; bilinmeyen varyantta tahmin üretilmiyor, ek bilgi isteniyor.
 
 **Çıkış kriteri:** Araç profili doğru varyanta bağlanır; belirsizlik kullanıcıya sorulur.
 

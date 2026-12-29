@@ -1,4 +1,4 @@
-# Faz 0 — Ürün Keşfi ve Kararlar
+# Faz 0 ✅ Tamamlandı — Ürün Keşfi ve Kararlar
 **Takvim:** Hafta 1 · Gün 1 · **Bağımlılık:** Yok · **Çıktı türü:** Karar belgesi, kod yok
 
 ## Teslimatlar
@@ -16,8 +16,8 @@
 - Risk kaydı: güvenlik triyajı hatası, veri lisansı, KVKK, servis ortağı bulunamaması, kapsam şişmesi.
 
 ## Kabul kriterleri
-- [ ] Teslimatlar birbiriyle tutarlı; MVP kapsamı PRD ile çelişmiyor.
-- [ ] Doğrulanamayan her bilgi `OPEN_DECISIONS.md`'de sahibiyle listeli.
+- [x] Teslimatlar birbiriyle tutarlı; MVP kapsamı PRD ile çelişmiyor.
+- [x] Doğrulanamayan her bilgi `OPEN_DECISIONS.md`'de sahibiyle listeli.
 
 **Çıkış kriteri:** MVP kapsamı, risk listesi ve veri kaynakları onaylı.
 

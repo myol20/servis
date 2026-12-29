@@ -1,11 +1,11 @@
 # Faz İndeksi
 
-| Faz | Başlık | Takvim | Bağımlılık |
-|---|---|---|---|
-| [0](./FAZ_00_R_N_KE_FI_VE_KARARLAR.md) | Ürün keşfi ve kararlar | H1·G1 | — |
-| [1](./FAZ_01_REPO_GELI_TIRME_ORTAM_VE_TASAR_M_SISTEMI.md) | Repo, ortam, tasarım sistemi | H1·G2-3 | 0 |
-| [2](./FAZ_02_VERITABAN_VE_KIMLIK_DO_RULAMA.md) | Veritabanı ve kimlik doğrulama | H1·G4-5 | 1 |
-| [3](./FAZ_03_ARA_KATALO_U_VE_ARA_PROFILI.md) | Araç kataloğu ve profili | H2·G1-2 | 2 |
+| Faz | Başlık | Takvim | Bağımlılık | Durum |
+|---|---|---|---|---|
+| [0](./FAZ_00_R_N_KE_FI_VE_KARARLAR.md) | Ürün keşfi ve kararlar | H1·G1 | — | ✅ Tamamlandı |
+| [1](./FAZ_01_REPO_GELI_TIRME_ORTAM_VE_TASAR_M_SISTEMI.md) | Repo, ortam, tasarım sistemi | H1·G2-3 | 0 | ✅ Tamamlandı |
+| [2](./FAZ_02_VERITABAN_VE_KIMLIK_DO_RULAMA.md) | Veritabanı ve kimlik doğrulama | H1·G4-5 | 1 | ✅ Tamamlandı |
+| [3](./FAZ_03_ARA_KATALO_U_VE_ARA_PROFILI.md) | Araç kataloğu ve profili | H2·G1-2 | 2 | ✅ Tamamlandı |
 | [4](./FAZ_04_AR_ZA_BILDIRIMI_VE_G_VENLIK_TRIYAJ.md) | Arıza bildirimi ve güvenlik triyajı | H2·G3-4 | 3 |
 | [5](./FAZ_05_KRONIK_AR_ZA_BILGI_TABAN.md) | Kronik arıza bilgi tabanı | H2·G5 | 3,4 |
 | [6](./FAZ_06_LK_TE_HIS_MOTORU.md) | İlk teşhis motoru | H3·G1-2 | 3-5 |

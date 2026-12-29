@@ -1,4 +1,4 @@
-# Faz 1 — Repo, Geliştirme Ortamı ve Tasarım Sistemi
+# Faz 1 ✅ Tamamlandı — Repo, Geliştirme Ortamı ve Tasarım Sistemi
 **Takvim:** Hafta 1 · Gün 2–3 · **Bağımlılık:** Faz 0
 
 ## Klasör yapısı
@@ -19,8 +19,8 @@
 Health endpoint, hata formatı, log redaksiyonu (Pytest) · bileşen render/klavye/hata (Vitest) · ana sayfa smoke (Playwright).
 
 ## Kabul kriterleri
-- [ ] Temiz kurulum `SETUP.md`'ye göre çalışıyor; `.env.example` var, gerçek sır yok.
-- [ ] `make lint/typecheck/test` ve CI yeşil; health endpoint doğru cevap veriyor.
+- [x] Temiz kurulum `SETUP.md`'ye göre çalışıyor; `.env.example` var, gerçek sır yok.
+- [x] `make lint/typecheck/test` ve CI yeşil; health endpoint doğru cevap veriyor.
 
 **Çıkış kriteri:** Tek komutla yerel ortam ayağa kalkar; sağlık kontrol endpoint'i çalışır.
 

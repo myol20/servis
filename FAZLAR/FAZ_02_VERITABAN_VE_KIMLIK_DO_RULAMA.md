@@ -1,4 +1,4 @@
-# Faz 2 — Veritabanı ve Kimlik Doğrulama
+# Faz 2 ✅ Tamamlandı — Veritabanı ve Kimlik Doğrulama
 **Takvim:** Hafta 1 · Gün 4–5 · **Bağımlılık:** Faz 1
 
 ## Teslimatlar
@@ -15,8 +15,8 @@ Başkasının kaynağına erişimde **404** (varlık sızdırılmaz), rol yeters
 Kullanıcı A↛B'nin aracı · usta atanmamış vakaya erişemez · servis yöneticisi başka şirketin şubesini yönetemez · kendi rolünü yükseltemez · aynı e-posta ile ikinci kayıt enumeration vermez · rate limit · süresi geçmiş reset token reddedilir · audit log kritik işlemde oluşur · log'da sır yok.
 
 ## Kabul kriterleri
-- [ ] Kullanıcı başka kullanıcının araç/vaka verisini okuyamıyor.
-- [ ] Servis yöneticisi başka şirketin şubesini yönetemiyor; yönetici işlemleri audit log'da.
+- [x] Kullanıcı başka kullanıcının araç/vaka verisini okuyamıyor.
+- [x] Servis yöneticisi başka şirketin şubesini yönetemiyor; yönetici işlemleri audit log'da.
 
 **Çıkış kriteri:** Yetkisiz kullanıcı başka kullanıcının aracını/vakasını göremez.
 

@@ -1,12 +1,23 @@
 # Açık Kararlar
 
-Faz 0'da doğrulanamayan veya onay bekleyen maddeler aşağıdadır. Girdi sahipleri rol olarak yazılmıştır. Karar verildiğinde ilgili ADR güncellenir ve madde kapatılır.
+Proje sahibinin verdiği kararlar ilk bölümde, hâlâ bekleyen maddeler sonraki bölümlerde yer alır. Girdi sahipleri rol olarak yazılmıştır.
 
-## Onay
+## Karara bağlananlar
 
-| ID | Madde | Kimden | Beklenen girdi | İlgili belge | Durum |
-|---|---|---|---|---|---|
-| OD-01 | MVP kapsamı, risk kaydı ve veri kaynağı politikasının onayı | Proje sahibi | Onay veya düzeltme talepleri | ADR-001, ADR-004, RISK_REGISTER | Karar bekliyor |
+| ID | Madde | Karar | Durum |
+|---|---|---|---|
+| OD-01 | MVP kapsamı, risk kaydı ve veri kaynağı politikası | Proje sahibi onayladı. | Kabul |
+| OD-07 | Elektrikli/hibrit araçlar | İlk kapsama alınmaz; sonraki aşamada değerlendirilir. | Kabul |
+| OD-12 | Ziyaretçi içeriği | Ürün tanıtımı, nasıl çalışır ve gizlilik bilgisi. | Kabul |
+| OD-13 | Video eki | MVP dışında; yalnızca fotoğraf ve ses. | Kabul |
+| OD-14 | Randevu onayı | Servis yöneticisi veya atanan usta onaylar ya da reddeder. | Kabul |
+| OD-15 | Servis puanı | MVP'de gösterilmez; pilottan sonra değerlendirilir. | Kabul |
+| OD-16 | Sponsorlu listeleme | MVP'de kapalı. | Kabul |
+| OD-17 | Şikâyet ve raporlar | Basit şikâyet bildirimi ve yönetici incelemesi; vaka, randevu ve onay bekleyen kayıt sayıları. | Kabul |
+| OD-18 | Vaka ataması | Servis yöneticisi atar; usta kabul eder veya reddeder. | Kabul |
+| OD-19 | İletişim yöntemi | Uygulama içi mesajlaşma; telefon numarası ayrı onayla paylaşılır. | Kabul |
+| OD-24 | Harici AI | MVP'de kullanılmaz; yalnızca kural tabanlı motor. | Kabul |
+| OD-25 | VIN çözümleme | MVP'de kullanılmaz; VIN isteğe bağlı saklanır. | Kabul |
 
 ## Pilot bölge
 
@@ -21,32 +32,20 @@ Faz 0'da doğrulanamayan veya onay bekleyen maddeler aşağıdadır. Girdi sahip
 | ID | Madde | Kimden | Beklenen girdi | İlgili belge | Durum |
 |---|---|---|---|---|---|
 | OD-05 | İlk marka, model ve varyantlar | Proje sahibi ve araç mekaniği uzmanı | Onaylı varyant listesi | ADR-003 | Karar bekliyor |
-| OD-06 | Araç kataloğu veri kaynağı | Proje sahibi | Lisanslı veya izinli katalog kaynağı ve koşulları | ADR-003 | Karar bekliyor |
-| OD-07 | Elektrikli/hibrit araçların ilk kapsama alınması | Proje sahibi ve araç mekaniği uzmanı | Kapsam kararı ve yüksek voltaj uzmanlığı durumu | ADR-003 | Karar bekliyor |
+| OD-06 | Gerçek araç kataloğu veri kaynağı (geliştirmede sentetik veri) | Proje sahibi | Lisanslı veya izinli katalog kaynağı ve koşulları | ADR-003 | Karar bekliyor |
 
 ## Veri ve uzmanlık
 
 | ID | Madde | Kimden | Beklenen girdi | İlgili belge | Durum |
 |---|---|---|---|---|---|
-| OD-08 | Somut kronik arıza veri kaynakları | Proje sahibi ve araç mekaniği uzmanı | Kaynak listesi ve erişim yöntemi | ADR-004 | Karar bekliyor |
+| OD-08 | Somut kronik arıza veri kaynakları (geliştirmede sentetik veri) | Proje sahibi ve araç mekaniği uzmanı | Kaynak listesi ve erişim yöntemi | ADR-004 | Karar bekliyor |
 | OD-09 | Kaynak lisanslarının hukuki incelemesi | Hukuk danışmanı | Her kaynak için kullanım izni değerlendirmesi | ADR-004 | Karar bekliyor |
-| OD-10 | Bilgi tabanı uzman onayı ve editör rolü | Proje sahibi | Uzman ataması, rol ayrımı ve onay süreci | ADR-004, PERSONAS_AND_FLOWS | Karar bekliyor |
+| OD-10 | Teknik editör rolüne uzman ataması (ayrı rol kabul edildi) | Proje sahibi | Rolü üstlenecek uzman | ADR-004, PERSONAS_AND_FLOWS | Karar bekliyor |
 | OD-11 | Kanıt düzeyi tanımları ve gözden geçirme aralığı | Araç mekaniği uzmanı | Kanıt düzeyi ölçeği ve güncelleme sıklığı | ADR-004 | Karar bekliyor |
 
-## Ürün kapsamı ayrıntıları
-
-| ID | Madde | Kimden | Beklenen girdi | İlgili belge | Durum |
-|---|---|---|---|---|---|
-| OD-12 | Ziyaretçinin görebileceği sınırlı bilgi | Proje sahibi | Kayıtsız erişilebilecek içerik listesi | ADR-001, PERSONAS_AND_FLOWS | Karar bekliyor |
-| OD-13 | Video eki (PRD'de var, Faz 4 planında yok) | Proje sahibi | MVP'ye dahil edilip edilmeyeceği | ADR-001 | Karar bekliyor |
-| OD-14 | Randevu onayı ve takvim davranışı | Proje sahibi | Onaylayan rol, durumlar ve kapasite kuralı | ADR-001 | Karar bekliyor |
-| OD-15 | Servis puanı (PRD'de var, faz planında tanımlı değil) | Proje sahibi | MVP'de gösterilip gösterilmeyeceği ve hesaplama yöntemi | ADR-001 | Karar bekliyor |
-| OD-16 | Sponsorlu listeleme (Faz 7'de alan var, ödeme MVP dışı) | Proje sahibi | MVP'de etkin olup olmayacağı | ADR-001 | Karar bekliyor |
-| OD-17 | Şikâyet, itiraz ve temel raporların kapsamı | Proje sahibi | MVP'de yer alacak akışlar ve raporlar | ADR-001 | Karar bekliyor |
-| OD-18 | Vakanın ustaya atanması | Proje sahibi | Atamayı kimin yaptığı ve atama kuralı | ADR-001, PERSONAS_AND_FLOWS | Karar bekliyor |
-| OD-19 | Telefonla iletişim yöntemi | Proje sahibi | Numara gösterimi, maskeli arama veya yalnızca mesajlaşma | ADR-001, ADR-005 | Karar bekliyor |
-
 ## Sağlayıcılar
+
+Sağlayıcılar pilot öncesinde seçilecektir. Geliştirmede sahte adapter kullanılır.
 
 | ID | Madde | Kimden | Beklenen girdi | İlgili belge | Durum |
 |---|---|---|---|---|---|
@@ -54,8 +53,6 @@ Faz 0'da doğrulanamayan veya onay bekleyen maddeler aşağıdadır. Girdi sahip
 | OD-21 | Harita/geocoding sağlayıcısı | Proje sahibi ve teknik sorumlu | Güncel fiyat, kota ve lisans karşılaştırması ile seçim | ADR-005 | Karar bekliyor |
 | OD-22 | SMS sağlayıcısı | Proje sahibi ve teknik sorumlu | Teklif karşılaştırması ve seçim | ADR-005 | Karar bekliyor |
 | OD-23 | E-posta sağlayıcısı ve gönderici alan adı | Proje sahibi ve teknik sorumlu | Sağlayıcı seçimi ve alan adı | ADR-005 | Karar bekliyor |
-| OD-24 | Harici AI sağlayıcısı ihtiyacı | Proje sahibi ve teknik sorumlu | İhtiyaç olup olmadığı; varsa kullanım alanı ve sağlayıcı | ADR-005 | Karar bekliyor |
-| OD-25 | VIN çözümleme sağlayıcısı | Proje sahibi ve teknik sorumlu | Kullanılıp kullanılmayacağı ve sağlayıcı | ADR-003, ADR-005 | Karar bekliyor |
 | OD-26 | Bulut barındırma ve dosya depolama | Proje sahibi, teknik sorumlu ve hukuk danışmanı | Sağlayıcı, veri bölgesi ve aktarım değerlendirmesi | ADR-005 | Karar bekliyor |
 
 ## Doğrulama, güvenlik ve hukuk

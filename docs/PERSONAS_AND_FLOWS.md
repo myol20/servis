@@ -11,7 +11,7 @@ Bu personalar `docs/PRODUCT_REQUIREMENTS.md` içindeki rollerden türetilmiş va
 | Profil | Aracıyla ilgili bir sorun yaşayan veya platformu merak eden, henüz kayıt olmamış kişi. |
 | Hedef | Platformun ne yaptığını ve güvenilir olup olmadığını anlamak. |
 | İhtiyaçlar | Açık ürün tanıtımı, ön değerlendirmenin sınırları, veri kullanımına dair şeffaflık, kolay kayıt. |
-| Yetkiler | Ürün tanıtımını görür ve kayıt olmadan sınırlı bilgi alır. Bu bilginin kapsamı [OD-12](OPEN_DECISIONS.md) ile belirlenecek. |
+| Yetkiler | Ürün tanıtımını, nasıl çalışır bilgisini ve gizlilik bilgisini görür. |
 | Sınırlar | Araç, vaka veya kişisel veriye erişemez. |
 | Başarı ölçütü | Ürünün amacını anlayıp kayıt adımına geçebilmesi. |
 
@@ -33,7 +33,7 @@ Bu personalar `docs/PRODUCT_REQUIREMENTS.md` içindeki rollerden türetilmiş va
 | Profil | Bir servis şubesine bağlı, kimliği ve uzmanlığı doğrulanmış teknik uzman. |
 | Hedef | Kendisine atanan vakaları verimli biçimde değerlendirmek ve çözmek. |
 | İhtiyaçlar | Düzenli vaka özeti, ek soru sorabilme, hızlı sonuç girişi. |
-| Yetkiler | Atanmış, paylaşım onayı verilmiş ve yetkili olduğu şubedeki vakaları görür; yazışır, not ve onarım sonucu girer. |
+| Yetkiler | Atanan vakayı kabul eder veya reddeder. Atanmış, paylaşım onayı verilmiş ve yetkili olduğu şubedeki vakaları görür; randevu talebini onaylar, yazışır, not ve onarım sonucu girer. |
 | Sınırlar | Doğrulanmadan veya askıdayken vaka alamaz. Paylaşım onayı geri çekilince erişimi kapanır. |
 | Başarı ölçütü | Vakayı zamanında yanıtlaması ve yapılandırılmış sonuç girmesi. |
 
@@ -44,7 +44,7 @@ Bu personalar `docs/PRODUCT_REQUIREMENTS.md` içindeki rollerden türetilmiş va
 | Profil | Bir servis şirketinin şube operasyonundan sorumlu kişi. |
 | Hedef | Şubelerini doğru bilgilerle listelemek ve iş yükünü yönetmek. |
 | İhtiyaçlar | Kolay başvuru, şube ve personel yönetimi, randevu taleplerinin takibi. |
-| Yetkiler | Kendi şirketinin şubelerini, hizmet alanını, çalışma saatlerini, kapasitesini, uzmanlıklarını ve personelini yönetir. |
+| Yetkiler | Kendi şirketinin şubelerini, hizmet alanını, çalışma saatlerini, kapasitesini, uzmanlıklarını ve personelini yönetir. Randevu taleplerini onaylar ve vakaları ustalara atar. |
 | Sınırlar | Başka şirketin şubesini yönetemez. Kendi şubesini doğrulanmış olarak işaretleyemez. |
 | Başarı ölçütü | Şube bilgilerinin güncel kalması ve taleplerin karşılanması. |
 
@@ -59,7 +59,7 @@ Bu personalar `docs/PRODUCT_REQUIREMENTS.md` içindeki rollerden türetilmiş va
 | Sınırlar | Kritik işlemleri denetim kaydına yazılır. Kendi oluşturduğu bilgi kaydını onaylayamaz. MFA zorunludur. |
 | Başarı ölçütü | Onayların tutarlı ve izlenebilir biçimde yürütülmesi. |
 
-Bilgi tabanı onayı için teknik editör veya uzman rolünün platform yöneticisinden ayrı tanımlanıp tanımlanmayacağı [OD-10](OPEN_DECISIONS.md) ile belirlenecek.
+Bilgi tabanı kayıtlarının teknik incelemesi ayrı bir teknik editör rolü tarafından yapılır.
 
 ## Uçtan uca akış
 
@@ -76,7 +76,7 @@ flowchart TD
     C --> T{"Güvenlik triyajı"}
     T -- "urgent / emergency" --> E["Güvenli duruş ve profesyonel destek uyarısı"]
     T -- "normal / caution" --> D["Kural tabanlı ön değerlendirme"]
-    KB["Platform yöneticisi: onaylı bilgi tabanı"] --> D
+    KB["Teknik editör: onaylı bilgi tabanı"] --> D
     D --> R{"Yeterli bilgi var mı?"}
     R -- "Ek bilgi gerekli" --> S["Ek sorular"]
     S --> T
@@ -97,7 +97,10 @@ flowchart TD
     G --> H{"Paylaşım onayı verildi mi?"}
     H -- Hayır --> X["Veri aktarılmaz"]
     H -- Evet --> RT["Randevu talebi / vaka devri"]
-    RT --> U["Usta: vaka incelemesi ve mesajlaşma"]
+    RT --> AT["Servis yöneticisi: usta ataması"]
+    AT --> KA{"Usta kabul etti mi?"}
+    KA -- Hayır --> AT
+    KA -- Evet --> U["Usta: vaka incelemesi ve mesajlaşma"]
     U --> OR["Usta: teşhis ve onarım sonucu"]
     OR --> UT["Araç sahibi: sonuç teyidi"]
     UT --> F["Geri bildirim"]
@@ -115,4 +118,5 @@ flowchart TD
 - Konum izni verilse bile koordinat saklanmaz ve loglanmaz.
 - Paylaşım onayı belirti, ek, araç ve iletişim bilgisi için ayrı verilebilir ve geri alınabilir.
 - Geri bildirim bilgi tabanına otomatik eklenmez; [ADR-004](decisions/ADR-004-veri-kaynak-lisans.md) yayın kapısından geçer.
-- Vaka atamasını kimin başlatacağı ve randevunun nasıl onaylanacağı [OD-18](OPEN_DECISIONS.md) ve [OD-14](OPEN_DECISIONS.md) ile netleşecek.
+- Vakayı servis yöneticisi atar; usta kabul eder veya reddeder.
+- Randevu talebini servis yöneticisi veya atanan usta onaylar ya da reddeder.

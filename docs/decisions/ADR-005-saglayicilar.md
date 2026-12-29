@@ -101,8 +101,8 @@ Telefonla iletişim, VIN çözümleme, bulut barındırma ve dosya depolama da a
 - Olumlu: Testler dış servise ve gerçek kişisel veriye ihtiyaç duymaz.
 - Olumsuz: Adapter katmanı ek geliştirme işi getirir.
 - Olumsuz: Gerçek sağlayıcı entegrasyonu ve maliyet doğrulaması pilot öncesinde ayrıca yapılmalıdır.
-- Takip: [OD-20](../OPEN_DECISIONS.md) – [OD-26](../OPEN_DECISIONS.md).
+- Takip: [OD-20](../OPEN_DECISIONS.md) – [OD-23](../OPEN_DECISIONS.md) ve [OD-26](../OPEN_DECISIONS.md).
 
 ## Durum
 
-**Karar bekliyor** — Adapter yaklaşımı önerilmiştir; somut sağlayıcı seçimleri proje sahibi tarafından yapılacaktır.
+**Karar bekliyor** — Adapter yaklaşımı kabul edildi. MVP'de harici AI ve VIN çözümleme kullanılmaz. Harita, SMS, e-posta ve barındırma sağlayıcıları pilot öncesinde seçilecektir.

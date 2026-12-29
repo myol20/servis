@@ -39,7 +39,7 @@ MVP kapsamı PRD'deki listeyi esas alır. Aşağıdaki maddeler bu listeyi faz p
 - Öneri motoru kesin teşhis koymaz. Güven `low | medium | high` bandıyla gösterilir; kalibre edilmemiş yüzde üretilmez.
 - `urgent` ve `emergency` seviyelerinde olası neden ve evde müdahale önerisi gösterilmez.
 - Vaka ve iletişim bilgisi servise veya ustaya yalnızca kullanıcının açık onayıyla aktarılır.
-- Randevu, talep olarak ele alınır. Onay ve takvim davranışı [OD-14](../OPEN_DECISIONS.md) ile netleşecektir.
+- Randevu, talep olarak oluşturulur. Servis yöneticisi veya atanan usta talebi onaylar ya da reddeder.
 - Geliştirme ve test sentetik veriyle yapılır. Sentetik kayıtlar gerçek bilgi gibi yayımlanmaz.
 
 ### Ertelenebilir maddeler
@@ -67,15 +67,21 @@ Güvenlik triyajı, yetki/sahiplik kontrolleri ve bilgi tabanı yayın kapısı 
 | Canlı ML modeli | Yeterli, temsil edici ve izinli veri ile uzman onayı henüz yoktur. |
 | Türkiye genelinde servis ağı | Önce tek pilot bölgede doğrulama yapılır. |
 
-### Netleştirilmesi gereken kapsam noktaları
+### Netleştirilen kapsam noktaları
 
-PRD ile faz planı arasında ayrıntısı eksik kalan noktalar `docs/OPEN_DECISIONS.md` içinde izlenir:
-
-- Ziyaretçinin görebileceği sınırlı bilgi: [OD-12](../OPEN_DECISIONS.md)
-- Video eki: [OD-13](../OPEN_DECISIONS.md)
-- Servis puanı ve sponsorlu listeleme: [OD-15](../OPEN_DECISIONS.md), [OD-16](../OPEN_DECISIONS.md)
-- Şikâyet, itiraz ve temel raporlar: [OD-17](../OPEN_DECISIONS.md)
-- Vaka atama sorumluluğu ve telefonla iletişim: [OD-18](../OPEN_DECISIONS.md), [OD-19](../OPEN_DECISIONS.md)
+| Konu | Karar |
+|---|---|
+| Ziyaretçi içeriği | Ürün tanıtımı, nasıl çalışır ve gizlilik bilgisi. |
+| Vaka ekleri | Yalnızca fotoğraf ve ses. Video eki MVP dışındadır. |
+| Randevu onayı | Servis yöneticisi veya atanan usta onaylar ya da reddeder. |
+| Servis puanı | MVP'de gösterilmez; pilottan sonra değerlendirilir. |
+| Sponsorlu listeleme | MVP'de kapalıdır. |
+| Şikâyet ve raporlar | Basit şikâyet bildirimi ve yönetici incelemesi. Raporlarda vaka, randevu ve onay bekleyen kayıt sayıları. |
+| Vaka ataması | Servis yöneticisi atar; usta kabul eder veya reddeder. |
+| İletişim | Uygulama içi mesajlaşma. Telefon numarası yalnızca kullanıcının ayrı onayıyla paylaşılır. |
+| Harici AI | MVP'de kullanılmaz; yalnızca kural tabanlı motor. |
+| VIN çözümleme | MVP'de kullanılmaz; VIN isteğe bağlı saklanır. |
+| Bilgi tabanı onayı | Ayrı bir teknik editör rolü tanımlanır. |
 
 ## Alternatifler
 
@@ -93,4 +99,4 @@ PRD ile faz planı arasında ayrıntısı eksik kalan noktalar `docs/OPEN_DECISI
 
 ## Durum
 
-**Önerildi** — Proje sahibinin onayı bekleniyor ([OD-01](../OPEN_DECISIONS.md)).
+**Kabul** — Proje sahibi tarafından onaylandı.

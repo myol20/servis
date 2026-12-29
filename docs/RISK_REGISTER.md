@@ -23,4 +23,4 @@ Olasılık ve etki değerleri Faz 0'daki ilk nitel değerlendirmedir. Ölçek: *
 
 ## Gözden geçirme
 
-Risk kaydı her faz sonunda ve pilot öncesinde gözden geçirilir. Kaydın ilk onayı [OD-01](OPEN_DECISIONS.md) kapsamındadır.
+Risk kaydı her faz sonunda ve pilot öncesinde gözden geçirilir. Kaydın ilk sürümü proje sahibi tarafından onaylandı.

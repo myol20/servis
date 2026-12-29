@@ -42,6 +42,8 @@ Bir kayıt yalnızca şu koşulların tamamı sağlandığında yayımlanır:
 6. Forum veya sosyal medya içeriği tek kaynak değildir.
 7. Kayıt sentetik değildir.
 
+Bilgi tabanı incelemesi için ayrı bir teknik editör rolü tanımlanır. Bu rolü üstlenecek uzman henüz atanmamıştır ([OD-10](../OPEN_DECISIONS.md)).
+
 Durum akışı: `draft → in_review → approved → published → deprecated`. Yayımlanan sürüm değiştirilmez; düzeltme yeni taslakla yapılır.
 
 ### Lisans kontrolü
@@ -86,4 +88,4 @@ Kullanıcı ve usta geri bildirimi ayrı saklanır. Bilgi tabanına veya eğitim
 
 ## Durum
 
-**Önerildi** — Politika proje sahibi, araç mekaniği uzmanı ve hukuk danışmanının onayını bekliyor. Somut veri kaynakları karar bekliyor.
+**Kabul** — Politika proje sahibi tarafından onaylandı. Geliştirmede şimdilik sentetik veri kullanılır. Somut veri kaynakları, lisans incelemesi ve uzman ataması karar bekliyor.

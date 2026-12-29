@@ -38,7 +38,7 @@ Aynı modelin farklı motor, şanzıman veya kasa seçenekleri ayrı varyant ola
 | Servis talebi | Ortak servislerin bu varyant için aldığı iş yoğunluğu |
 | Varyant ayrıştırılabilirliği | Kullanıcının varyantını kolayca belirleyebilmesi |
 | Veri güncelliği | Kaynakların yayın tarihi ve bakım durumu |
-| Güvenlik karmaşıklığı | Elektrikli/hibrit gibi yüksek voltajlı sistemler için ek uzmanlık ihtiyacı |
+| Güvenlik karmaşıklığı | Varyanta özgü ek güvenlik ve uzmanlık ihtiyacı |
 | Genişletilebilirlik | Aynı motor veya platform ailesine kademeli geçiş imkânı |
 
 ### Seçim süreci
@@ -48,6 +48,12 @@ Aynı modelin farklı motor, şanzıman veya kasa seçenekleri ayrı varyant ola
 3. Kalan adaylar değerlendirme kriterleriyle sıralanır.
 4. İlk varyant sayısı, veri ve uzman kapasitesine göre belirlenir.
 5. Liste pilot bölge seçimiyle birlikte onaylanır.
+
+### Alınan kararlar
+
+- Elektrikli ve hibrit araçlar ilk kapsama alınmaz; sonraki aşamada değerlendirilir. Yüksek voltaj güvenlik triyajı kuralları yine de korunur.
+- Katalog verisi şimdilik sentetiktir. Gerçek katalog kaynağı daha sonra belirlenecektir.
+- VIN çözümleme MVP'de kullanılmaz.
 
 ### Kapsam dışı araçlar
 
@@ -68,7 +74,7 @@ Faz 3'te yalnızca açıkça sentetik adlı katalog fixture'ı ve bir içe aktar
 - Olumlu: Ön değerlendirme dar ama güvenilir bir varyant kümesinde başlar.
 - Olumlu: Katalog yapısı seçimden bağımsız geliştirilebilir.
 - Olumsuz: Kapsam dışı araç sahipleri ilk aşamada sınırlı hizmet alır.
-- Takip: [OD-05](../OPEN_DECISIONS.md), [OD-06](../OPEN_DECISIONS.md), [OD-07](../OPEN_DECISIONS.md).
+- Takip: [OD-05](../OPEN_DECISIONS.md), [OD-06](../OPEN_DECISIONS.md).
 
 ## Durum
 

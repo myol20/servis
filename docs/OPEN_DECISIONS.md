@@ -26,6 +26,9 @@ Proje sahibinin verdiği kararlar ilk bölümde, hâlâ bekleyen maddeler sonrak
 | OD-02 | Pilot il ve ilçeler | Proje sahibi | Aday bölgeler, kriter ağırlıkları ve nihai seçim | ADR-002 | Karar bekliyor |
 | OD-03 | İlk servis ortakları ve ustalar | Proje sahibi | Doğrulanmış ortak listesi ve işbirliği onayı | ADR-002 | Karar bekliyor |
 | OD-04 | Pilot büyüklüğü, süresi ve KPI hedefleri | Proje sahibi | Kullanıcı ve servis sayısı, süre, hedef değerler | ADR-002 | Karar bekliyor |
+| OD-35 | Analitik izni metni ve analitik verisinin saklama süresi | Hukuk danışmanı | Onaylı rıza metni ve saklama-imha süresi | pilot/PILOT_PLAN | Karar bekliyor |
+| OD-36 | Triyaj ve yönlendirme inceleme süreci | Proje sahibi ve araç mekaniği uzmanı | İncelenecek vakaların seçimi, erişim yetkisi ve inceleme sıklığı | pilot/KPI_DEFINITIONS | Karar bekliyor |
+| OD-37 | Ölçekleme kapılarının eşikleri ve büyüme takvimi | Proje sahibi | Kapı eşikleri, asgari örneklem ve aşama tarihleri | pilot/SCALING_PLAN | Karar bekliyor |
 
 ## Araç kapsamı
 

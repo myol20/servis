@@ -38,6 +38,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Öneri geri bildirimi | `suggestion_feedback` (görüş, görüşü veren kullanıcı ve türü) | Öneri kalitesinin ölçülmesi | Karar bekliyor | Karar bekliyor |
 | ML etiketi | `label_records` (arıza, doğrulama yöntemi, etiketleyen ve inceleyen kullanıcı) | İzinli ML veri hazırlığı | Karar bekliyor | Karar bekliyor |
 | ML dışa aktarımı | `ml-exports/` altındaki takma kimlikli veri setleri | Offline veri hazırlık değerlendirmesi | Karar bekliyor | Karar bekliyor |
+| Pilot analitiği | `analytics_events` (takma kimlik, olay türü, sayısal değer, zaman), `analytics_subjects` (izin ile takma kimlik eşlemesi) | Pilot KPI'larının ölçülmesi | Karar bekliyor | Karar bekliyor |
 | Onay kayıtları | `consents` (amaç, politika sürümü, verilme ve geri çekilme zamanı) | Kullanıcı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Bilgi tabanı editör izleri | `fault_knowledge`, `knowledge_reviews`, `knowledge_versions`, `kb_releases` (oluşturan, inceleyen ve yayımlayan kullanıcı kimlikleri, inceleme notları) | Bilgi tabanı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Denetim kayıtları | `audit_logs` (işlemi yapan, işlem, hedef kayıt, zaman, `request_id`) | Güvenlik denetimi ve hesap verebilirlik | Karar bekliyor | Karar bekliyor |
@@ -57,6 +58,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Randevu verisi yalnızca `appointment_share` onayıyla seçilen servise iletilir. Onay geri alınınca paylaşılan kopya silinir.
 - Vaka bilgileri ustaya yalnızca `case_share.*` onaylarıyla, seçilen kapsamlarla sınırlı olarak gösterilir. Onay geri alınınca erişim kapanır. Mesaj ve onarım metinleri loglara ve denetim kayıtlarına yazılmaz.
 - ML etiketleme ve dışa aktarım yalnızca etkin `ml_training_data` izniyle yapılır. Dışa aktarım kimlik, iletişim, VIN, plaka, konum ve serbest metin içermez; kayıtlar tuzlu HMAC takma kimliği taşır. İzin geri çekilince sonraki dışa aktarımlar o kullanıcıyı dışlar. Daha önce üretilmiş dosyalar kendiliğinden silinmez.
+- Pilot analitiği yalnızca etkin `analytics` izniyle toplanır. Olaylar takma kimliklidir; eşleme ayrı tabloda tutulduğu için bu veri anonim kabul edilmemelidir. İzin geri çekildiğinde veya hesap silindiğinde olaylar silinir.
 - Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
 - E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
 

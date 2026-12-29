@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     case_messages_max_per_assignment: int = Field(default=30, ge=1)
 
     feedback_writes_max_per_user: int = Field(default=300, ge=1)
+    analytics_writes_max_per_user: int = Field(default=120, ge=1)
     # HMAC salt for ML export pseudonyms; at least 32 characters.
     ml_export_salt: SecretStr = SecretStr("")
     # Optional path to an alternative ML readiness configuration.

@@ -63,6 +63,8 @@ EXPECTED_TABLES = {
     "suggestion_feedback",
     "label_records",
     "mfa_credentials",
+    "analytics_subjects",
+    "analytics_events",
 }
 
 

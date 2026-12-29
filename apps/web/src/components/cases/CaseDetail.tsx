@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { SatisfactionCard } from "@/components/pilot/SatisfactionCard";
 import { Alert, Button, Card, Modal } from "@/components/ui";
 import { ErrorCard, LinkButton } from "@/components/vehicles/shared";
 import { errorMessage } from "@/lib/api";
@@ -454,6 +455,7 @@ function Detail({
         catalog={catalog}
         onChange={(attachments) => setItem((prev) => ({ ...prev, attachments }))}
       />
+      <SatisfactionCard caseId={item.id} />
       <div>
         <Button variant="danger" onClick={() => setConfirmDelete(true)}>
           Vakayı sil

@@ -57,6 +57,7 @@ from app.schemas.mechanic import (
 )
 from app.schemas.service import AppointmentDecision
 from app.services.access import ensure_role, get_owned_or_404
+from app.services.analytics import AnalyticsRecorder
 from app.services.attachments import UrlSigner, extension_for
 from app.services.audit import AuditAction, record_audit
 from app.services.case_access import CaseAccess, CaseAccessPolicy
@@ -415,6 +416,7 @@ class CaseHandoverService:
             case_id=str(case.id),
             decision=data.decision,
         )
+        AnalyticsRecorder(self._db).outcome_decided(case, outcome)
         self._db.commit()
         return self._owner_view(assignment, case)
 
@@ -569,6 +571,7 @@ class CaseHandoverService:
             appointment.id,
             status=appointment.status,
         )
+        AnalyticsRecorder(self._db).appointment_decided(appointment)
         self._db.commit()
         return self._mechanic_view(access) if data.decision == "confirm" else None
 

@@ -1,3 +1,4 @@
+from app.models.analytics import AnalyticsEvent, AnalyticsSubject
 from app.models.base import Base
 from app.models.compliance import AuditLog, Consent
 from app.models.diagnostic import (
@@ -65,6 +66,8 @@ from app.models.vehicle import (
 )
 
 __all__ = [
+    "AnalyticsEvent",
+    "AnalyticsSubject",
     "Appointment",
     "AuditLog",
     "AuthSession",

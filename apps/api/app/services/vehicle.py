@@ -35,6 +35,7 @@ from app.schemas.vehicle import (
     VinSuggestion,
 )
 from app.services.access import ensure_role, get_owned_or_404
+from app.services.analytics import AnalyticsRecorder
 from app.services.audit import AuditAction, record_audit
 from app.services.catalog import CatalogService, variant_summary
 from app.services.diagnostic import discard_objects
@@ -273,6 +274,7 @@ class VehicleService:
             entity_type="vehicle",
             entity_id=vehicle.id,
         )
+        AnalyticsRecorder(self._db).forget_vehicle(user.id, vehicle.id)
         self._repo.delete(vehicle)
         self._db.commit()
         if self._storage is not None:

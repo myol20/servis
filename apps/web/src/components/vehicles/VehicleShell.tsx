@@ -139,6 +139,11 @@ export function VehicleShell({
                 Usta doğrulama
               </Link>
             )}
+            {isAdmin && (
+              <Link href="/yonetim/pilot" className="hover:text-brand-700">
+                Pilot panosu
+              </Link>
+            )}
             {user && (
               <Link href="/hesap" className="hover:text-brand-700">
                 Hesabım

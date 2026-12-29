@@ -297,7 +297,11 @@ make audit
 
 Ayrıntılar [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) ve [GO_LIVE_CHECKLIST.md](GO_LIVE_CHECKLIST.md) içindedir.
 
-## 18. Sorun giderme
+## 18. Pilot panosu
+
+`0010_faz11` migration'ı uygulandıktan sonra platform yöneticisi `/yonetim/pilot` sayfasından KPI'ları izler ve vaka incelemesi kaydeder. Kullanıcılar analitik iznini `/hesap` sayfasından yönetir. Ayrıntılar [pilot/PILOT_PLAN.md](pilot/PILOT_PLAN.md) ve [pilot/KPI_DEFINITIONS.md](pilot/KPI_DEFINITIONS.md) içindedir.
+
+## 19. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

@@ -166,3 +166,12 @@ Faz 9 değişiklikleri `apps/api/alembic/versions/0008_faz09_feedback_and_labels
 - `auth_sessions.mfa_verified_at`: oturumun ikinci faktörü geçtiği zaman.
 - `users.deleted_at`: hesap silindiğinde anonimleştirilen kullanıcı satırının zamanı.
 - `audit_logs` kayıtları veritabanı tetikleyicisiyle değiştirilemez.
+
+## Faz 11 uygulaması
+
+Faz 11 tabloları `apps/api/alembic/versions/0010_faz11_analytics.py` ile oluşturulur. Olay türleri ve KPI'lar [pilot/KPI_DEFINITIONS.md](pilot/KPI_DEFINITIONS.md) içinde anlatılır.
+
+- `analytics_events`: id, subject_ref, case_ref, event_type, value, created_at. Kullanıcı, vaka veya araç kimliği, serbest metin, VIN, plaka ve koordinat tutulmaz. `value` olay türüne göre sınırlanmış bir tam sayıdır.
+- `analytics_subjects`: id, consent_id, subject_ref, pseudonym_key, created_at. Etkin analitik iznini takma kimliğe bağlar. `subject_ref` ve `case_ref`, izne özel rastgele anahtarla HMAC-SHA256 kullanılarak üretilir.
+- `consents.purpose` değerlerine `analytics` eklendi. Migration bu amaçla kayıt oluşturmaz; etkin kayıt yoksa izin kapalıdır. `uq_consents_active_analytics` kısmi benzersiz indeksi kullanıcı başına en fazla bir etkin izin tutar.
+- İzin geri çekildiğinde veya hesap silindiğinde kullanıcının olayları ve takma kimlik eşlemesi silinir. Vaka ya da araç silindiğinde ilgili olaylar silinir.

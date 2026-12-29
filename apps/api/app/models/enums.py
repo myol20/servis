@@ -178,6 +178,19 @@ class ConsentPurpose(StrEnum):
     CASE_SHARE_VEHICLE = "case_share.vehicle"
     CASE_SHARE_CONTACT = "case_share.contact"
     ML_TRAINING_DATA = "ml_training_data"
+    ANALYTICS = "analytics"
+
+
+class AnalyticsEventType(StrEnum):
+    CASE_CREATED = "case_created"
+    APPOINTMENT_REQUESTED = "appointment_requested"
+    APPOINTMENT_CONFIRMED = "appointment_confirmed"
+    APPOINTMENT_REJECTED = "appointment_rejected"
+    REPAIR_OUTCOME = "repair_outcome"
+    TOP3_RESULT = "top3_result"
+    SATISFACTION = "satisfaction"
+    ROUTING_REVIEW = "routing_review"
+    TRIAGE_REVIEW = "triage_review"
 
 
 class FeedbackAuthor(StrEnum):

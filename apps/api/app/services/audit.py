@@ -83,6 +83,9 @@ class AuditAction(StrEnum):
     MFA_RECOVERY_USED = "auth.mfa_recovery_used"
     DATA_EXPORTED = "privacy.data_exported"
     ACCOUNT_DELETED = "privacy.account_deleted"
+    ANALYTICS_CONSENT_GRANTED = "consent.analytics_granted"
+    ANALYTICS_CONSENT_WITHDRAWN = "consent.analytics_withdrawn"
+    PILOT_REVIEW_RECORDED = "pilot.review_recorded"
 
 
 def record_audit(

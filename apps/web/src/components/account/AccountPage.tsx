@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { AnalyticsConsentCard } from "@/components/pilot/AnalyticsConsentCard";
 import { Alert, Button, Card, Input, Modal } from "@/components/ui";
 import { VehicleShell } from "@/components/vehicles/VehicleShell";
 import { accountApi, DELETION_CONFIRMATION } from "@/lib/account";
@@ -153,6 +154,7 @@ export function AccountSettings({ user, onDeleted }: { user: User; onDeleted: ()
           <dd className="break-all">{user.email}</dd>
         </dl>
       </Card>
+      {user.roles.includes("vehicle_owner") && <AnalyticsConsentCard />}
       <ExportCard />
       <DeleteCard onDeleted={onDeleted} />
     </>

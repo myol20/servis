@@ -211,6 +211,15 @@ Mesaj gövdesi ve onarım sonucu metinleri HTML kaçışlamalı döner. İstemci
 
 Ayrıntılar [ML_LABEL_GUIDE.md](ML_LABEL_GUIDE.md) içindedir.
 
+## Pilot analitiği
+
+- `GET /consents/analytics` → `{purpose, granted, granted_at, policy_version}`. Varsayılan `granted=false`.
+- `POST /consents/analytics` `{granted: true, policy_version}`. `granted=false` için `403 analytics_consent_required`, eski sürüm için `409 consent_policy_outdated`.
+- `DELETE /consents/analytics` → `204`. İzni geri çeker ve kullanıcının analitik olaylarını siler.
+- `POST /diagnostic-cases/{case_id}/satisfaction` `{score: 1..5}` → `204`. İzin kapalıysa `409 analytics_consent_required`, tekrar kayıtta `409 already_recorded`.
+- `POST /admin/pilot/cases/{case_id}/reviews` `{kind: "routing" | "triage", failed}` → `204`. `platform_admin` veya `technical_editor`.
+- `GET /admin/pilot/kpis?start=&end=` → `{generated_at, start, end, event_count, participant_count, kpis}`. Yalnızca `platform_admin`. Tarihler saat dilimi içermelidir. `target: null` hedefin karar beklediğini gösterir.
+
 ## Örnek teşhis isteği
 
 ```json

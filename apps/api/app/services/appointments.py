@@ -21,7 +21,7 @@ from app.models import (
     Vehicle,
 )
 from app.models.base import utcnow
-from app.models.enums import AppointmentStatus, AssignmentStatus
+from app.models.enums import AnalyticsEventType, AppointmentStatus, AssignmentStatus
 from app.repositories.diagnostic import DiagnosticRepository
 from app.repositories.mechanic import MechanicRepository
 from app.repositories.resources import ResourceRepository
@@ -36,6 +36,7 @@ from app.schemas.service import (
     SharedItem,
 )
 from app.services.access import ensure_role, get_owned_or_404
+from app.services.analytics import AnalyticsRecorder
 from app.services.audit import AuditAction, record_audit
 from app.services.service_search import day_bounds, is_open_at, service_timezone
 from app.triage.rules import RuleSet
@@ -209,6 +210,9 @@ class AppointmentService:
                 "shared_fields": [item.field for item in preview.items],
             },
         )
+        AnalyticsRecorder(self._db).record(
+            user.id, case.id, AnalyticsEventType.APPOINTMENT_REQUESTED
+        )
         self._db.commit()
         return self._view(appointment)
 
@@ -331,5 +335,6 @@ class AppointmentService:
             entity_id=appointment.id,
             metadata={"status": appointment.status},
         )
+        AnalyticsRecorder(self._db).appointment_decided(appointment)
         self._db.commit()
         return self._branch_view(appointment)

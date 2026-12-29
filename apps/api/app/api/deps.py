@@ -16,6 +16,7 @@ from app.repositories.resources import ResourceRepository
 from app.schemas.vehicle import Page
 from app.services.access import ensure_role, get_owned_or_404
 from app.services.admin import AdminService
+from app.services.analytics import AnalyticsService
 from app.services.appointments import AppointmentService
 from app.services.auth import AuthService
 from app.services.case_handover import CaseHandoverService
@@ -193,6 +194,13 @@ def get_feedback_service(request: Request, db: DbSession) -> FeedbackService:
 
 
 Feedback = Annotated[FeedbackService, Depends(get_feedback_service)]
+
+
+def get_analytics_service(db: DbSession) -> AnalyticsService:
+    return AnalyticsService(db)
+
+
+Analytics = Annotated[AnalyticsService, Depends(get_analytics_service)]
 
 
 def get_mfa_service(request: Request, db: DbSession) -> MfaService:

@@ -27,6 +27,10 @@ Her kapsam ayrı onaylanır:
 
 Vaka ve onarım sonuçlarımın kimliğimden ayrıştırılarak ön değerlendirme sisteminin geliştirilmesinde kullanılmasına izin veriyorum. Bu izin isteğe bağlıdır; vermemem hizmeti kullanmamı engellemez.
 
-## 5. Geri alma
+## 5. Pilot ölçümleri (`analytics`)
+
+Vaka, randevu ve onarım adımlarımın takma kimlikle pilot ölçümlerinde kullanılmasına izin veriyorum. Bu izin isteğe bağlıdır; vermemem hizmeti kullanmamı engellemez.
+
+## 6. Geri alma
 
 İzinler ilgili ekranlardan geri alınabilir. [Geri almanın önceki işlemlere etkisi ve saklama sonuçları hukuk danışmanınca netleştirilecek.]

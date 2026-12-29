@@ -22,6 +22,7 @@ from app.models import (
     Vehicle,
 )
 from app.models.base import utcnow
+from app.models.enums import AnalyticsEventType
 from app.repositories.diagnostic import DiagnosticRepository
 from app.repositories.resources import ResourceRepository
 from app.schemas.diagnostic import (
@@ -40,6 +41,7 @@ from app.schemas.diagnostic import (
     TriageResponse,
 )
 from app.services.access import ensure_role, get_owned_or_404
+from app.services.analytics import AnalyticsRecorder
 from app.services.attachments import (
     UrlSigner,
     extension_for,
@@ -326,6 +328,7 @@ class DiagnosticService:
             metadata={"vehicle_id": str(vehicle.id)},
         )
         self._record_triage(user, case, result)
+        AnalyticsRecorder(self._db).record(user.id, case.id, AnalyticsEventType.CASE_CREATED)
         self._db.commit()
         return self._present(case)
 
@@ -410,6 +413,7 @@ class DiagnosticService:
             entity_type="diagnostic_case",
             entity_id=case.id,
         )
+        AnalyticsRecorder(self._db).forget_cases(user.id, [case.id])
         self._repo.delete(case)
         self._db.commit()
         discard_objects(self._storage, keys)

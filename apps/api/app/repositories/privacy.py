@@ -7,6 +7,8 @@ from sqlalchemy import ColumnElement, Select, delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
+    AnalyticsEvent,
+    AnalyticsSubject,
     Appointment,
     AuditLog,
     AuthSession,
@@ -70,6 +72,10 @@ class PrivacyRepository:
     def _case_ids(self, user_id: uuid.UUID) -> Select[Any]:
         return select(DiagnosticCase.id).where(DiagnosticCase.owner_user_id == user_id)
 
+    def _analytics_refs(self, user_id: uuid.UUID) -> Select[Any]:
+        consents = select(Consent.id).where(Consent.user_id == user_id)
+        return select(AnalyticsSubject.subject_ref).where(AnalyticsSubject.consent_id.in_(consents))
+
     def sections(self, user_id: uuid.UUID) -> dict[str, Sequence[Base]]:
         vehicles = select(Vehicle.id).where(Vehicle.owner_user_id == user_id)
         cases = self._case_ids(user_id)
@@ -116,6 +122,9 @@ class PrivacyRepository:
                 PhoneVerification, PhoneVerification.requested_by_user_id == user_id
             ),
             "audit_events": self._all(AuditLog, AuditLog.actor_user_id == user_id),
+            "analytics_events": self._all(
+                AnalyticsEvent, AnalyticsEvent.subject_ref.in_(self._analytics_refs(user_id))
+            ),
         }
         if mechanic is not None:
             result["mechanic_profile"] = [mechanic]
@@ -202,6 +211,10 @@ class PrivacyRepository:
         self._delete(Vehicle, Vehicle.owner_user_id == user_id)
         self._delete(DiagnosticCase, DiagnosticCase.owner_user_id == user_id)
         self._delete(Appointment, Appointment.user_id == user_id)
+        refs = list(self._db.scalars(self._analytics_refs(user_id)))
+        if refs:
+            self._delete(AnalyticsEvent, AnalyticsEvent.subject_ref.in_(refs))
+            self._delete(AnalyticsSubject, AnalyticsSubject.subject_ref.in_(refs))
         self._delete(Consent, Consent.user_id == user_id)
         self._delete(SuggestionFeedback, SuggestionFeedback.author_user_id == user_id)
         self._update(CaseMessage, CaseMessage.sender_user_id == user_id, body=redacted_message)

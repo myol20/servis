@@ -13,6 +13,9 @@ from app.models.knowledge import ImmutableRecordError
 _ACTIVE_ML_CONSENT = (column("purpose") == ConsentPurpose.ML_TRAINING_DATA.value) & column(
     "withdrawn_at"
 ).is_(None)
+_ACTIVE_ANALYTICS_CONSENT = (column("purpose") == ConsentPurpose.ANALYTICS.value) & column(
+    "withdrawn_at"
+).is_(None)
 
 
 class Consent(UUIDPrimaryKey, Base):
@@ -29,6 +32,13 @@ class Consent(UUIDPrimaryKey, Base):
             unique=True,
             postgresql_where=_ACTIVE_ML_CONSENT,
             sqlite_where=_ACTIVE_ML_CONSENT,
+        ),
+        Index(
+            "uq_consents_active_analytics",
+            "user_id",
+            unique=True,
+            postgresql_where=_ACTIVE_ANALYTICS_CONSENT,
+            sqlite_where=_ACTIVE_ANALYTICS_CONSENT,
         ),
     )
 

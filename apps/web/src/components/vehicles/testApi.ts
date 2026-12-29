@@ -93,5 +93,13 @@ function defaultHandler({ method, path, query }: Call): unknown {
     return page(catalog.variants.filter((variant) => variant.model_id === query.get("model_id")));
   }
   if (path === "/vehicles/vin-decode") return { enabled: false };
+  if (path === "/consents/analytics") {
+    return {
+      purpose: "analytics",
+      granted: false,
+      granted_at: null,
+      policy_version: "analytics-v1",
+    };
+  }
   return undefined;
 }

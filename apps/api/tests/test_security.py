@@ -280,6 +280,8 @@ def _request_for(method: str, path: str, ids: dict[str, str]) -> dict[str, Any]:
         ("/repair-outcome/decision", {"decision": "confirm"}),
         ("/repair-outcome", OUTCOME),
         ("/feedback", {"verdict": "accurate"}),
+        ("/satisfaction", {"score": 5}),
+        ("/reviews", {"kind": "routing", "failed": False}),
         ("/labels", label_body(ids["outcome_id"], ids["fault_id"])),
         ("/labels/{label_id}/review", {"decision": "verify"}),
         ("/mechanic/cases/{case_id}", {"action": "accept"}),

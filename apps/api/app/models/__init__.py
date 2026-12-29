@@ -18,6 +18,7 @@ from app.models.enums import (
     VariantStatus,
     VerificationStatus,
 )
+from app.models.feedback import LabelRecord, SuggestionFeedback
 from app.models.knowledge import (
     FaultKnowledge,
     FaultSymptomLink,
@@ -79,6 +80,7 @@ __all__ = [
     "KnowledgeReview",
     "KnowledgeSource",
     "KnowledgeVersion",
+    "LabelRecord",
     "MaintenanceRecord",
     "MaintenanceType",
     "Mechanic",
@@ -93,6 +95,7 @@ __all__ = [
     "ServiceCompany",
     "ServiceDocument",
     "ServiceSpecialty",
+    "SuggestionFeedback",
     "TriageRecord",
     "User",
     "UserRole",

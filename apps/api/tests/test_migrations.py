@@ -60,6 +60,8 @@ EXPECTED_TABLES = {
     "case_shares",
     "case_messages",
     "repair_outcomes",
+    "suggestion_feedback",
+    "label_records",
 }
 
 

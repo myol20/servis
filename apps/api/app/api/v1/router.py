@@ -7,6 +7,7 @@ from app.api.v1 import (
     appointments,
     auth,
     diagnostic_cases,
+    feedback,
     health,
     mechanic,
     service_management,
@@ -28,3 +29,4 @@ api_router.include_router(services.router)
 api_router.include_router(service_management.router)
 api_router.include_router(appointments.router)
 api_router.include_router(mechanic.router)
+api_router.include_router(feedback.router)

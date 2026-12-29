@@ -69,6 +69,14 @@ class AuditAction(StrEnum):
     CASE_MESSAGE_SENT = "case.message_sent"
     REPAIR_OUTCOME_RECORDED = "case.repair_outcome_recorded"
     REPAIR_OUTCOME_DECIDED = "case.repair_outcome_decided"
+    ML_CONSENT_GRANTED = "consent.ml_training_granted"
+    ML_CONSENT_WITHDRAWN = "consent.ml_training_withdrawn"
+    SUGGESTION_FEEDBACK_SAVED = "case.suggestion_feedback_saved"
+    LABEL_CREATED = "ml.label_created"
+    LABEL_REVIEWED = "ml.label_reviewed"
+    LABEL_DISPUTED = "ml.label_disputed"
+    ML_DATASET_EXPORTED = "ml.dataset_exported"
+    ML_EXPORT_BLOCKED = "ml.export_blocked"
 
 
 def record_audit(

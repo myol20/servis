@@ -39,6 +39,8 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `case_shares`: id, assignment_id, case_id, scope, consent_id, created_at
 - `case_messages`: id, case_id, assignment_id, sender_user_id, kind, body, created_at
 - `repair_outcomes`: id, case_id, assignment_id, mechanic_id, confirmed_fault_id, confirmed_fault_title, diagnosis_summary, work_summary, parts_json, resolved, customer_confirmed, customer_confirmed_at, customer_disputed_at, created_at
+- `suggestion_feedback`: id, case_id, suggestion_id, author_user_id, author_kind, verdict, created_at, updated_at
+- `label_records`: id, case_id, repair_outcome_id, confirmed_fault_id, knowledge_version_id, labeled_by_user_id, labeler_kind, verification_method, label_status, reviewed_by_user_id, reviewed_at, created_at, updated_at
 - `consents`: id, user_id, purpose, policy_version, granted_at, withdrawn_at
 - `audit_logs`: id, actor_user_id, action, entity_type, entity_id, created_at, metadata_json
 
@@ -136,6 +138,17 @@ Faz 8 değişiklikleri `apps/api/alembic/versions/0007_faz08_mechanic_cases.py` 
 - `repair_outcomes` her atama için en fazla bir kayıttır. `confirmed_fault_id` isteğe bağlıdır ve yalnızca yayındaki bilgi tabanı kaydını gösterir; `confirmed_fault_title` o anki yayımlanmış başlıktır. `diagnosis_summary`, `work_summary` ve `parts_json` içindeki adlar HTML kaçışlamalıdır.
 - `repair_outcomes.customer_confirmed` varsayılan olarak `false` değerindedir. Yalnızca vaka sahibi değiştirebilir. Veritabanı kısıtı `customer_confirmed` ile `customer_confirmed_at` alanlarının tutarlı olmasını ve teyit ile itirazın birlikte bulunmamasını sağlar.
 - Vaka silindiğinde bağlı atama, paylaşım, mesaj ve onarım sonucu kayıtları da silinir.
+
+## Faz 9 uygulaması
+
+Faz 9 değişiklikleri `apps/api/alembic/versions/0008_faz09_feedback_and_labels.py` ile uygulanır. Etiketleme kuralları [ML_LABEL_GUIDE.md](ML_LABEL_GUIDE.md), dışa aktarım alanları [DATA_DICTIONARY.md](DATA_DICTIONARY.md) içinde anlatılır.
+
+- `suggestion_feedback` bir öneriye verilen yapılandırılmış görüştür. `author_kind`: `owner | mechanic`. `verdict`: `accurate | inaccurate | unsure`. `(suggestion_id, author_user_id)` benzersizdir; yeni görüş öncekini günceller. Serbest metin tutulmaz. Bu kayıtlar tek başına eğitim etiketi değildir.
+- `label_records` bir onarım sonucuna dayanan arıza etiketidir. `confirmed_fault_id` bilgi tabanı kaydını, `knowledge_version_id` etiketleme anındaki yayımlanmış sürümü gösterir.
+- `label_records.labeled_by_user_id` etiketleyen kullanıcıdır. `labeler_kind`: `mechanic | expert`. `verification_method`: `diagnostic_test | visual_inspection | part_replacement | road_test`.
+- `label_records.label_status`: `proposed | verified | disputed | rejected`. Varsayılan `proposed`. Veritabanı kısıtı `verified` için etiketleyenden farklı bir `reviewed_by_user_id` ve `reviewed_at` zorunlu kılar.
+- `consents.purpose` değerlerine `ml_training_data` eklendi. Migration bu amaçla kayıt oluşturmaz; etkin kayıt yoksa izin kapalıdır. `uq_consents_active_ml_training_data` kısmi benzersiz indeksi kullanıcı başına en fazla bir etkin izin tutar. Geri çekme `withdrawn_at` ile yapılır; yeniden verilen izin yeni satırdır.
+- Vaka silindiğinde bağlı geri bildirim ve etiket kayıtları da silinir.
 
 ## Veri ilkeleri
 

@@ -163,6 +163,7 @@ apps/api/app/models        SQLAlchemy modelleri
 apps/api/app/schemas       Pydantic şemaları
 apps/api/app/triage        Güvenlik triyajı motoru
 apps/api/app/knowledge     Bilgi tabanı yayın kapısı ve aday eşleştirme
+apps/api/app/ml            ML veri hazırlığı, anonim aktarım ve offline değerlendirme
 apps/api/rules             Sürümlü güvenlik triyajı kuralları
 apps/api/alembic           Veritabanı migration'ları
 apps/web/tailwind.config.ts  Renk, tipografi ve boşluk token'ları
@@ -257,7 +258,18 @@ Usta olacak kullanıcıya platform yöneticisi `POST /api/v1/admin/users/{user_i
 
 Ayrıntılar [MECHANIC_PANEL.md](MECHANIC_PANEL.md) içindedir.
 
-## 16. Sorun giderme
+## 16. ML veri hazırlığı
+
+`.env` içinde `ML_EXPORT_SALT` alanına en az 32 karakterlik bir değer yazın (`openssl rand -hex 32`). Veritabanı çalışırken `apps/api` içinde:
+
+```bash
+uv run --locked --env-file ../../.env python -m app.ml.cli export --output ml-exports/deneme
+uv run --locked python -m app.ml.cli evaluate --dataset ml-exports/deneme/dataset.jsonl --report ml-exports/deneme/yeniden.json
+```
+
+`make ml-export OUT=ml-exports/deneme` aynı dışa aktarımı çalıştırır. `ml-exports/` Git tarafından yok sayılır. Eşikler `apps/api/config/ml_readiness.yaml` dosyasındadır ve `ML_READINESS_CONFIG_PATH` veya `--config` ile değiştirilebilir. Bu komutlar model eğitmez. Ayrıntılar [ML_LABEL_GUIDE.md](ML_LABEL_GUIDE.md) ve [DATA_DICTIONARY.md](DATA_DICTIONARY.md) içindedir.
+
+## 17. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

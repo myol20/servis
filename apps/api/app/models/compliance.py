@@ -2,10 +2,15 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, column
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, CreatedAt, JsonType, UUIDPrimaryKey, utcnow
+from app.models.enums import ConsentPurpose
+
+_ACTIVE_ML_CONSENT = (column("purpose") == ConsentPurpose.ML_TRAINING_DATA.value) & column(
+    "withdrawn_at"
+).is_(None)
 
 
 class Consent(UUIDPrimaryKey, Base):
@@ -15,6 +20,14 @@ class Consent(UUIDPrimaryKey, Base):
             "withdrawn_at IS NULL OR withdrawn_at >= granted_at", name="withdrawn_after_granted"
         ),
         Index("ix_consents_user_id_purpose", "user_id", "purpose"),
+        # At most one active ML training consent per user; absence means not granted.
+        Index(
+            "uq_consents_active_ml_training_data",
+            "user_id",
+            unique=True,
+            postgresql_where=_ACTIVE_ML_CONSENT,
+            sqlite_where=_ACTIVE_ML_CONSENT,
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))

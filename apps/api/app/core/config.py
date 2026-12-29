@@ -90,6 +90,12 @@ class Settings(BaseSettings):
     case_messages_max_per_user: int = Field(default=60, ge=1)
     case_messages_max_per_assignment: int = Field(default=30, ge=1)
 
+    feedback_writes_max_per_user: int = Field(default=300, ge=1)
+    # HMAC salt for ML export pseudonyms; at least 32 characters.
+    ml_export_salt: SecretStr = SecretStr("")
+    # Optional path to an alternative ML readiness configuration.
+    ml_readiness_config_path: str = ""
+
     @model_validator(mode="after")
     def _enforce_production_security(self) -> Self:
         if self.environment in {"development", "test"}:

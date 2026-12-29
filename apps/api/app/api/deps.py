@@ -24,6 +24,7 @@ from app.services.catalog_import import CatalogImportService
 from app.services.diagnosis.service import EvaluationService
 from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
+from app.services.feedback import FeedbackService
 from app.services.health import HealthService
 from app.services.knowledge import KnowledgeService
 from app.services.mechanics import MechanicService
@@ -182,6 +183,14 @@ def get_case_handover(request: Request, db: DbSession) -> CaseHandoverService:
 
 Mechanics = Annotated[MechanicService, Depends(get_mechanic_service)]
 Handover = Annotated[CaseHandoverService, Depends(get_case_handover)]
+
+
+def get_feedback_service(request: Request, db: DbSession) -> FeedbackService:
+    state = request.app.state
+    return FeedbackService(db, state.settings, state.triage_engine.rules)
+
+
+Feedback = Annotated[FeedbackService, Depends(get_feedback_service)]
 
 
 @dataclass(frozen=True)

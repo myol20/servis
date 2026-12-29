@@ -181,6 +181,22 @@ Usta vakaları (`mechanic`). `case_access` koşulları sağlanmazsa `404` döner
 
 Mesaj gövdesi ve onarım sonucu metinleri HTML kaçışlamalı döner. İstemciler bu metni düz metin olarak göstermelidir. Mesaj sınırı aşılınca `429`, mesajlaşma kapalıyken `409 messaging_closed` döner.
 
+## Geri bildirim ve ML etiketleme
+
+- `GET /consents/ml-training-data` → `{purpose, granted, granted_at, policy_version}`. Varsayılan `granted=false`.
+- `POST /consents/ml-training-data` `{granted: true, policy_version}`. `granted=false` için `403 ml_consent_required`, eski sürüm için `409 consent_policy_outdated`.
+- `DELETE /consents/ml-training-data` → `204`. İzni geri çeker.
+- `GET /diagnostic-cases/{case_id}/suggestions` → son değerlendirmenin önerileri ve çağıranın `my_feedback` değeri.
+- `POST /diagnostic-cases/{case_id}/suggestions/{suggestion_id}/feedback` `{verdict: accurate|inaccurate|unsure}`.
+- `GET /mechanic/cases/{case_id}/suggestions` ve `POST /mechanic/cases/{case_id}/suggestions/{suggestion_id}/feedback`. Atanmış usta için `symptoms` ve `vehicle` paylaşımı gerekir.
+- `GET /mechanic/cases/{case_id}/labels` → ustanın onarım sonucuna bağlı etiketler.
+- `POST /mechanic/cases/{case_id}/labels` → `201`. `{repair_outcome_id, confirmed_fault_id, verification_method}`. İzin yoksa `409 ml_consent_required`.
+- `GET /labeling/cases` → `technical_editor` için ML izni verilmiş ve onarım sonucu olan vakalar.
+- `POST /labeling/cases/{case_id}/labels` → `201`. Uzman etiketi.
+- `POST /labeling/labels/{label_id}/review` `{decision: verify|dispute|reject}`. Kendi etiketi için `403 self_approval`; kalite kontrolü geçmezse `409 label_quality_failed`.
+
+Ayrıntılar [ML_LABEL_GUIDE.md](ML_LABEL_GUIDE.md) içindedir.
+
 ## Örnek teşhis isteği
 
 ```json

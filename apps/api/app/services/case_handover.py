@@ -30,6 +30,7 @@ from app.models import (
 from app.models.base import utcnow
 from app.models.enums import AppointmentStatus, AssignmentStatus, MessageKind, ShareScope
 from app.repositories.diagnostic import DiagnosticRepository
+from app.repositories.feedback import FeedbackRepository
 from app.repositories.knowledge import KnowledgeRepository
 from app.repositories.mechanic import OPEN_ASSIGNMENTS, MechanicRepository, share_purpose
 from app.repositories.resources import ResourceRepository
@@ -397,6 +398,15 @@ class CaseHandoverService:
                 case.status = CaseStatus.CLOSED.value
         else:
             outcome.customer_disputed_at = now
+            for label in FeedbackRepository(self._db).dispute_labels(case.id):
+                self._audit(
+                    user,
+                    AuditAction.LABEL_DISPUTED,
+                    "label_record",
+                    label.id,
+                    case_id=str(case.id),
+                    reason="customer_disputed_outcome",
+                )
         self._audit(
             user,
             AuditAction.REPAIR_OUTCOME_DECIDED,

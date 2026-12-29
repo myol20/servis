@@ -4,7 +4,7 @@ UV := uv run --directory $(API) --locked
 NPM := npm --prefix $(WEB)
 COMPOSE := docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: install up down logs migrate lint format typecheck test test-api test-web test-e2e
+.PHONY: install up down logs migrate lint format typecheck test test-api test-web test-e2e ml-export
 
 install:
 	uv sync --directory $(API) --locked
@@ -47,3 +47,7 @@ test-web:
 
 test-e2e:
 	$(NPM) run test:e2e
+
+# Kullanım: make ml-export OUT=ml-exports/deneme
+ml-export:
+	uv run --directory $(API) --locked --env-file ../../.env python -m app.ml.cli export --output $(OUT)

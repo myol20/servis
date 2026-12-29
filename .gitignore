@@ -39,6 +39,9 @@ dump*.sql
 # Kullanıcı yüklemeleri
 uploads/
 
+# ML dışa aktarımları
+ml-exports/
+
 # Editör ve işletim sistemi
 .idea/
 .vscode/

@@ -64,6 +64,8 @@ _SENSITIVE_KEYS = frozenset(
         "signature",
         "attachment_signing_key",
         "signing_key",
+        "ml_export_salt",
+        "salt",
     }
 )
 

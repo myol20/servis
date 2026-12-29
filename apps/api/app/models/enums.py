@@ -168,3 +168,43 @@ class MessageKind(StrEnum):
     MESSAGE = "message"
     QUESTION = "question"
     OFFER = "offer"
+
+
+class ConsentPurpose(StrEnum):
+    LOCATION_SEARCH = "location_search"
+    APPOINTMENT_SHARE = "appointment_share"
+    CASE_SHARE_SYMPTOMS = "case_share.symptoms"
+    CASE_SHARE_ATTACHMENTS = "case_share.attachments"
+    CASE_SHARE_VEHICLE = "case_share.vehicle"
+    CASE_SHARE_CONTACT = "case_share.contact"
+    ML_TRAINING_DATA = "ml_training_data"
+
+
+class FeedbackAuthor(StrEnum):
+    OWNER = "owner"
+    MECHANIC = "mechanic"
+
+
+class FeedbackVerdict(StrEnum):
+    ACCURATE = "accurate"
+    INACCURATE = "inaccurate"
+    UNSURE = "unsure"
+
+
+class LabelStatus(StrEnum):
+    PROPOSED = "proposed"
+    VERIFIED = "verified"
+    DISPUTED = "disputed"
+    REJECTED = "rejected"
+
+
+class LabelerKind(StrEnum):
+    MECHANIC = "mechanic"
+    EXPERT = "expert"
+
+
+class VerificationMethod(StrEnum):
+    DIAGNOSTIC_TEST = "diagnostic_test"
+    VISUAL_INSPECTION = "visual_inspection"
+    PART_REPLACEMENT = "part_replacement"
+    ROAD_TEST = "road_test"

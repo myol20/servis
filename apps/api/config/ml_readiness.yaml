@@ -1,0 +1,23 @@
+# ML veri hazırlığı eşikleri.
+# OD-33 karara bağlanana kadar geçici yer tutucu değerlerdir; onaylı eşik değildir.
+version: "0.1.0"
+
+thresholds:
+  min_records: 1000
+  min_fault_classes: 10
+  min_records_per_fault: 30
+  min_vehicles: 500
+  min_mechanics: 20
+  min_variants: 10
+  min_test_records: 200
+  # Tek bir arıza sınıfının veri setindeki en yüksek payı.
+  max_fault_share: 0.4
+
+split:
+  test_fraction: 0.2
+  seed: "faz-09"
+  # Aynı şubenin kayıtlarını da tek tarafta tutar.
+  group_by_branch: false
+
+export:
+  mileage_bucket_km: 10000

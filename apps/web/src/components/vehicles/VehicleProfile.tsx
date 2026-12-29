@@ -445,9 +445,14 @@ function ProfileContent({ initial }: { initial: Vehicle }) {
 
   return (
     <div className="flex flex-col gap-space-md">
-      <LinkButton href="/araclar" variant="secondary">
-        Araçlarıma dön
-      </LinkButton>
+      <div className="flex flex-wrap gap-space-sm">
+        <LinkButton href="/araclar" variant="secondary">
+          Araçlarıma dön
+        </LinkButton>
+        <LinkButton href={`/vakalar/yeni?arac=${encodeURIComponent(vehicle.id)}`}>
+          Arıza bildir
+        </LinkButton>
+      </div>
       <Card title={vehicleTitle(vehicle)}>
         <StatusBadge status={vehicle.variant_status} />
         <dl className="grid gap-space-sm sm:grid-cols-2">

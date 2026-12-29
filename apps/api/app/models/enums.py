@@ -48,3 +48,14 @@ class MaintenanceType(StrEnum):
     INSPECTION = "inspection"
     REPAIR = "repair"
     OTHER = "other"
+
+
+class CaseStatus(StrEnum):
+    OPEN = "open"
+    CLOSED = "closed"
+
+
+class ConsentStatus(StrEnum):
+    PENDING = "pending"
+    GRANTED = "granted"
+    REVOKED = "revoked"

@@ -15,8 +15,11 @@ from app.core.middleware import REQUEST_ID_HEADER, CsrfOriginMiddleware, Request
 from app.core.rate_limit import RateLimiter
 from app.core.security import PasswordHasher
 from app.schemas.error import ErrorResponse
+from app.services.attachments import build_url_signer
 from app.services.email import EmailSender, build_email_sender
+from app.services.storage import build_attachment_storage
 from app.services.vin_decoder import VinDecoder, build_vin_decoder
+from app.triage import default_engine
 
 
 def create_app(
@@ -47,6 +50,10 @@ def create_app(
     app.state.email_sender = email_sender or build_email_sender(settings.environment)
     app.state.field_cipher = build_field_cipher(settings)
     app.state.vin_decoder = vin_decoder or build_vin_decoder(settings)
+    # Loading the rule set at startup fails fast on an invalid or unsafe configuration.
+    app.state.triage_engine = default_engine()
+    app.state.attachment_storage = build_attachment_storage(settings)
+    app.state.url_signer = build_url_signer(settings)
 
     register_error_handlers(app)
     app.include_router(api_router)

@@ -112,6 +112,9 @@ export function VehicleShell({
             <Link href="/araclar" className="hover:text-brand-700">
               Araçlarım
             </Link>
+            <Link href="/vakalar" className="hover:text-brand-700">
+              Vakalarım
+            </Link>
             {isAdmin && (
               <Link href="/yonetim/katalog" className="hover:text-brand-700">
                 Katalog yönetimi

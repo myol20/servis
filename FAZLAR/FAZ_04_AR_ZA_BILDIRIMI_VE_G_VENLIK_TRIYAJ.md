@@ -1,4 +1,4 @@
-# Faz 4 — Arıza Bildirimi ve Güvenlik Triyajı
+# Faz 4 ✅ Tamamlandı — Arıza Bildirimi ve Güvenlik Triyajı
 **Takvim:** Hafta 2 · Gün 3–4 · **Bağımlılık:** Faz 3 · **En kritik faz — kapsamı küçültülemez**
 
 ## Teslimatlar
@@ -13,7 +13,7 @@
 Her kritik kategori için ≥5 sentetik girdi (seçim + serbest metin + Türkçe yazım varyantı) → beklenen seviyeye ulaşıyor mu. Ayrıca: öncelik sıralaması (kritik+hafif birlikte→kritikte kalır), yetersiz bilgide ek soru/daha güvenli seviye, DIY engeli, yetki (404), ek dosya güvenliği, log'da serbest metin/koordinat yok.
 
 ## Kabul kriterleri
-- [ ] Kritik vakalar DIY önerisi gösterilmeden güvenli akışa yönleniyor; tüm altın testler geçiyor.
+- [x] Kritik vakalar DIY önerisi gösterilmeden güvenli akışa yönleniyor; tüm altın testler geçiyor.
 
 **Çıkış kriteri:** Kritik vakalar normal DIY önerilerinden önce engellenir.
 

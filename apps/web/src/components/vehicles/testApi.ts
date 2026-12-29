@@ -68,7 +68,7 @@ export function mockApi(handler: Handler = () => undefined) {
       method: init?.method ?? "GET",
       path: url.pathname.replace("/api/v1", ""),
       query: url.searchParams,
-      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
     };
     calls.push(call);
     let result = handler(call);

@@ -34,6 +34,11 @@ export default function HomePage() {
               </Link>
             </li>
             <li>
+              <Link href="/vakalar/yeni" className="hover:text-brand-700">
+                Arıza bildir
+              </Link>
+            </li>
+            <li>
               <a href="#nasil-calisir" className="hover:text-brand-700">
                 Nasıl çalışır
               </a>

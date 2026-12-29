@@ -19,6 +19,7 @@ from app.services.admin import AdminService
 from app.services.auth import AuthService
 from app.services.catalog import CatalogService
 from app.services.catalog_import import CatalogImportService
+from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
 from app.services.variant_review import VariantReviewService
@@ -96,13 +97,21 @@ def get_variant_review_service(db: DbSession) -> VariantReviewService:
 
 def get_vehicle_service(request: Request, db: DbSession) -> VehicleService:
     state = request.app.state
-    return VehicleService(db, state.field_cipher, state.vin_decoder)
+    return VehicleService(db, state.field_cipher, state.vin_decoder, state.attachment_storage)
+
+
+def get_diagnostic_service(request: Request, db: DbSession) -> DiagnosticService:
+    state = request.app.state
+    return DiagnosticService(
+        db, state.settings, state.triage_engine, state.attachment_storage, state.url_signer
+    )
 
 
 Catalog = Annotated[CatalogService, Depends(get_catalog_service)]
 CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_service)]
 VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]
 Vehicles = Annotated[VehicleService, Depends(get_vehicle_service)]
+Diagnostics = Annotated[DiagnosticService, Depends(get_diagnostic_service)]
 
 
 @dataclass(frozen=True)

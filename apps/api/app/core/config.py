@@ -47,6 +47,15 @@ class Settings(BaseSettings):
     vehicle_writes_max_per_user: int = Field(default=300, ge=1)
     vin_decode_max_per_user: int = Field(default=10, ge=1)
     catalog_import_max_per_user: int = Field(default=60, ge=1)
+    case_writes_max_per_user: int = Field(default=300, ge=1)
+    attachment_uploads_max_per_user: int = Field(default=60, ge=1)
+
+    attachment_storage_dir: str = "uploads/case-attachments"
+    attachment_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=50 * 1024 * 1024)
+    attachment_max_per_case: int = Field(default=10, ge=1, le=50)
+    attachment_url_ttl_seconds: int = Field(default=300, ge=10, le=3600)
+    # HMAC key for signed attachment URLs; at least 32 characters.
+    attachment_signing_key: SecretStr = SecretStr("")
 
     # Base64-encoded 32-byte AES-256 key for VIN and plate.
     vehicle_data_encryption_key: SecretStr = SecretStr("")

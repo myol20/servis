@@ -1,0 +1,940 @@
+# Güvenlik triyajı kural seti.
+# Bu dosya uzman onayı bekleyen bir başlangıç setidir (docs/OPEN_DECISIONS.md, OD-29).
+# Her değişiklikte `version` artırılmalıdır.
+version: "2026.12.1"
+review_status: draft
+
+levels: [normal, caution, urgent, emergency]
+# Bu seviyelerde teşhis akışı ve kullanıcı kontrolü önerileri engellenir.
+blocking_levels: [urgent, emergency]
+
+critical_categories:
+  - brakes
+  - steering
+  - tires
+  - fuel
+  - smoke_fire
+  - overheating
+  - oil_pressure
+  - hv_battery
+
+categories:
+  brakes: Fren
+  steering: Direksiyon
+  tires: Lastik
+  fuel: Yakıt kokusu / kaçağı
+  smoke_fire: Duman / yangın
+  overheating: Hararet
+  oil_pressure: Yağ basıncı
+  hv_battery: Yüksek voltaj batarya
+  engine: Motor
+  transmission: Şanzıman ve debriyaj
+  suspension: Süspansiyon
+  electrical: Elektrik
+  comfort: Konfor
+  uncertain: Belirsiz
+
+normalization:
+  # Bu sayıda veya daha fazla tekrar eden harf teke indirilir (freeen -> fren).
+  collapse_repeats_from: 2
+  # Yazım varyantları: varyant kökü -> standart kök.
+  aliases:
+    firen: fren
+    ferin: fren
+    feren: fren
+    frn: fren
+    balat: balata
+    balta: balata
+    drksiyon: direksiyon
+    direksyon: direksiyon
+    direksion: direksiyon
+    dirksiyon: direksiyon
+    direkisyon: direksiyon
+    direksiyom: direksiyon
+    dreksiyon: direksiyon
+    direksyn: direksiyon
+    lastk: lastik
+    lastg: lastik
+    lastig: lastik
+    lasik: lastik
+    lastic: lastik
+    tekerlek: lastik
+    tekerleg: lastik
+    teker: lastik
+    yakyt: yakit
+    yakid: yakit
+    benzn: benzin
+    benzim: benzin
+    mazod: mazot
+    mazut: mazot
+    motorin: mazot
+    dizel: mazot
+    diesel: mazot
+    elpiji: lpg
+    otogaz: lpg
+    dumn: duman
+    yangn: yangin
+    yangim: yangin
+    harart: hararet
+    hareret: hararet
+    haraet: hararet
+    harare: hararet
+    radyetor: radyator
+    radyatr: radyator
+    antifiriz: antifriz
+    antifreeze: antifriz
+    basnc: basinc
+    basing: basinc
+    baterya: batarya
+    batari: batarya
+    batary: batarya
+    voltag: voltaj
+    voltaz: voltaj
+    gerilim: voltaj
+    hibrid: hibrit
+    hybrid: hibrit
+    elekrik: elektrik
+    elektirik: elektrik
+    koki: koku
+    kacag: kacak
+    kacir: kacak
+    kaciyor: kacak
+    kacti: kacak
+    siznti: sizinti
+    sizint: sizinti
+    isig: isik
+    motr: motor
+    moter: motor
+    peda: pedal
+    kapot: kaput
+    egzost: egzoz
+    eksoz: egzoz
+    egzos: egzoz
+    tutmuyo: tutmuyor
+    tutmuyr: tutmuyor
+    tutmiyor: tutmuyor
+    tutmuy: tutmuyor
+    donmuyo: donmuyor
+    donmiyor: donmuyor
+    calismiyo: calismiyor
+    akiyo: akiyor
+    kokuyo: kokuyor
+    yaniyo: yaniyor
+    patl: patla
+    kitlen: kilit
+    kitli: kilit
+    kitl: kilit
+    lamb: lamba
+    uyar: uyari
+    buar: buhar
+    sharj: sarj
+    turunc: turuncu
+  # Kritik köklerde bir harflik yazım hatasına izin verilir.
+  fuzzy_min_length: 6
+  fuzzy_stems:
+    - direksiyon
+    - lastik
+    - benzin
+    - yangin
+    - hararet
+    - radyator
+    - antifriz
+    - batarya
+    - voltaj
+    - sizinti
+  fuzzy_ignore:
+    - plastik
+    - elastik
+    - benzer
+    - benziyor
+    - benzemez
+    - yaninda
+    - yanimda
+    - yanlis
+    - radyo
+    - bataryasiz
+
+vocabulary:
+  brake: ["fren*", "balata*", "abs"]
+  brake_failure:
+    - "tutmuyor*"
+    - "tutmaz*"
+    - "tutmadi*"
+    - "tutmamaya*"
+    - "tutmuyordu*"
+    - "bosal*"
+    - "bosa"
+    - "bos"
+    - "bosluk*"
+    - "dibe*"
+    - "dibine*"
+    - "yere*"
+    - "calismiyor*"
+    - "calismadi*"
+    - "gitti*"
+    - "gitmis*"
+    - "yok"
+    - "yoktu"
+    - "kesildi*"
+    - "durmuyor*"
+    - "durmuyo*"
+    - "duramiyor*"
+    - "duramadi*"
+    - "durduramiyor*"
+    - "patla*"
+    - "koptu*"
+    - "kopmus*"
+    - "kacak*"
+    - "sizinti*"
+    - "akiyor*"
+    - "akitiyor*"
+    - "akinti*"
+    - "sizdiriyor*"
+    - "kilit*"
+    - "kirmizi*"
+    - "yanik*"
+    - "duman*"
+  brake_issue:
+    - "ariza*"
+    - "bozul*"
+    - "bozuk*"
+    - "zayif*"
+    - "yumusak*"
+    - "sunger*"
+    - "sert*"
+    - "gec*"
+    - "az"
+    - "azal*"
+    - "sikis*"
+    - "lamba*"
+    - "isik*"
+    - "ikaz*"
+    - "uyari*"
+    - "sorun*"
+    - "problem*"
+    - "bitti*"
+    - "bitmis*"
+    - "asin*"
+    - "hidrolik*"
+    - "ses*"
+    - "otuyor*"
+    - "otme*"
+    - "gici*"
+    - "islik*"
+    - "surt*"
+    - "titre*"
+    - "titri*"
+    - "cekiyor*"
+    - "cekme*"
+    - "kayiyor*"
+    - "uzadi*"
+  steering: ["direksiyon*", "rot", "rotlar*", "rotbasi*", "rot basi*", "rotil*", "eps"]
+  steering_failure:
+    - "kilit*"
+    - "donmuyor*"
+    - "donmez*"
+    - "donmedi*"
+    - "cevrilmiyor*"
+    - "ceviremiyor*"
+    - "kontrol*"
+    - "bosal*"
+    - "bosa"
+    - "bosluk*"
+    - "bos"
+    - "koptu*"
+    - "kopmus*"
+    - "cikti*"
+    - "gitti*"
+    - "yok"
+    - "savrul*"
+    - "tutmuyor*"
+    - "sikis*"
+    - "takil*"
+  steering_issue:
+    - "ariza*"
+    - "bozul*"
+    - "bozuk*"
+    - "sert*"
+    - "agir*"
+    - "zor*"
+    - "cekiyor*"
+    - "cekme*"
+    - "kayiyor*"
+    - "titre*"
+    - "titri*"
+    - "sallan*"
+    - "oynuyor*"
+    - "oynama*"
+    - "hidrolik*"
+    - "kacak*"
+    - "sizinti*"
+    - "lamba*"
+    - "isik*"
+    - "ikaz*"
+    - "uyari*"
+    - "sorun*"
+    - "problem*"
+    - "calismiyor*"
+    - "yamuk*"
+    - "egri*"
+    - "ses*"
+    - "gici*"
+    - "ugultu*"
+  tire: ["lastik*", "jant*", "bijon*"]
+  tire_failure:
+    - "patla*"
+    - "yaril*"
+    - "yirt*"
+    - "parcalan*"
+    - "koptu*"
+    - "kopmus*"
+    - "firla*"
+    - "cikti*"
+    - "gevsek*"
+    - "gevse*"
+    - "yalpa*"
+    - "savrul*"
+    - "balon*"
+    - "sismis*"
+    - "sislik*"
+    - "sisti*"
+    - "kabar*"
+  tire_issue:
+    - "inik*"
+    - "indi*"
+    - "iniyor*"
+    - "inmis*"
+    - "havasi*"
+    - "hava*"
+    - "sondu*"
+    - "sonuk*"
+    - "sonmus*"
+    - "sonuyor*"
+    - "kesik*"
+    - "kesil*"
+    - "delik*"
+    - "delin*"
+    - "civi*"
+    - "vida*"
+    - "yamuk*"
+    - "egil*"
+    - "catla*"
+    - "kiril*"
+    - "kel"
+    - "asin*"
+    - "basinc*"
+    - "dusuk*"
+    - "kacak*"
+    - "hasar*"
+    - "sorun*"
+    - "problem*"
+    - "sallan*"
+    - "oynuyor*"
+    - "lamba*"
+    - "isik*"
+    - "ikaz*"
+    - "uyari*"
+  fuel: ["yakit*", "benzin*", "mazot*", "lpg*", "gaz", "gazi*", "gazin*", "gazda*", "cng", "depo*"]
+  fuel_leak:
+    - "koku*"
+    - "kokuyor*"
+    - "koktu*"
+    - "kokma*"
+    - "kacak*"
+    - "sizinti*"
+    - "siziyor*"
+    - "sizdir*"
+    - "sizma*"
+    - "akiyor*"
+    - "akit*"
+    - "akinti*"
+    - "akti*"
+    - "akma*"
+    - "damla*"
+    - "damliyor*"
+    - "dokul*"
+    - "bosal*"
+    - "delik*"
+    - "delin*"
+    - "patla*"
+    - "islak*"
+    - "birikinti*"
+  smoke: ["duman*", "yangin*", "alev*", "tutustu*", "tutusuyor*", "tutusmus*", "kivilcim*", "yanik*", "ates aldi*", "ates aliyor*"]
+  burning: ["yaniyor*", "yandi*", "yanmaya*", "yanmak*", "yanmis*", "yanan*", "yanma*"]
+  burning_subject: ["kablo*", "tesisat*", "sigorta*", "koltuk*", "torpido*", "lastik*", "debriyaj*", "balata*"]
+  burning_phrase:
+    - "arac* yaniyor*"
+    - "araba* yaniyor*"
+    - "motor* yaniyor*"
+    - "kaput* yaniyor*"
+    - "arac* yandi*"
+    - "araba* yandi*"
+    - "motor* yandi*"
+    - "arac* yanmaya*"
+    - "araba* yanmaya*"
+    - "motor* yanmaya*"
+    - "kaput* yanmaya*"
+  smell: ["koku*", "kokuyor*", "koktu*", "kokma*"]
+  burning_material: ["plastik*", "kablo*", "lastik*", "kaucuk*", "yanik*", "elektrik*", "debriyaj*", "balata*", "yanmis*"]
+  overheat: ["hararet*", "kaynadi*", "kayniyor*", "kaynama*", "kaynatti*", "kaynat*", "kaynamis*", "kayniyo*"]
+  temperature: ["sicaklik*", "derece*", "isi", "isiyi*", "ibre*"]
+  temperature_high: ["kirmizi*", "yuksek*", "yuksel*", "artti*", "artiyor*", "tavan*", "asiri*", "sona*", "sonunda*"]
+  engine: ["motor*", "kaput*", "radyator*"]
+  overheating_sign: ["isindi*", "isiniyor*", "isinmis*", "isinma*", "buhar*", "kizardi*", "kiziyor*", "cok sicak*", "asiri sicak*", "asiri isin*"]
+  steam: ["buhar*"]
+  coolant: ["antifriz*", "radyator*", "sogutma*", "su", "suyu*", "suyun*", "genlesme*"]
+  coolant_loss:
+    - "eksilt*"
+    - "eksil*"
+    - "eksik*"
+    - "azal*"
+    - "bitti*"
+    - "bitmis*"
+    - "bitiyor*"
+    - "kacak*"
+    - "sizinti*"
+    - "siziyor*"
+    - "sizdir*"
+    - "akiyor*"
+    - "akit*"
+    - "akinti*"
+    - "bosal*"
+    - "patla*"
+    - "delik*"
+    - "delin*"
+    - "tasiyor*"
+    - "tasti*"
+    - "atiyor*"
+    - "kayna*"
+    - "buhar*"
+    - "yok"
+    - "damla*"
+    - "damliyor*"
+  oil: ["yag", "yagi*", "yagin*", "yaga*", "yagda*", "yagdan*", "yaglar*", "yaglama*", "yaglik*", "yagsiz*", "karter*"]
+  oil_pressure_sign:
+    - "basinc*"
+    - "lamba*"
+    - "isik*"
+    - "ikaz*"
+    - "uyari*"
+    - "kirmizi*"
+    - "gosterge*"
+    - "bitti*"
+    - "bitmis*"
+    - "yok"
+    - "kalmadi*"
+    - "kalmamis*"
+    - "bosal*"
+    - "bos"
+    - "dusuk*"
+    - "dustu*"
+    - "dusuyor*"
+  oil_loss:
+    - "az"
+    - "azal*"
+    - "eksik*"
+    - "eksil*"
+    - "kacak*"
+    - "sizinti*"
+    - "siziyor*"
+    - "sizdir*"
+    - "akiyor*"
+    - "akit*"
+    - "akinti*"
+    - "damla*"
+    - "damliyor*"
+    - "delik*"
+    - "delin*"
+    - "yakiyor*"
+  hv: ["batarya*", "voltaj*", "hibrit*", "hv", "lityum*", "inverter*", "invertor*", "turuncu kablo*", "elektrikli*"]
+  hv_fault:
+    - "ariza*"
+    - "hata*"
+    - "uyari*"
+    - "ikaz*"
+    - "lamba*"
+    - "isik*"
+    - "isin*"
+    - "sicak*"
+    - "duman*"
+    - "koku*"
+    - "kokuyor*"
+    - "yanik*"
+    - "yaniyor*"
+    - "yandi*"
+    - "sismis*"
+    - "sislik*"
+    - "sisti*"
+    - "sizinti*"
+    - "siziyor*"
+    - "akiyor*"
+    - "kacak*"
+    - "hasar*"
+    - "carpiyor*"
+    - "carpti*"
+    - "carpma*"
+    - "kivilcim*"
+    - "cizir*"
+    - "ses*"
+    - "sorun*"
+    - "problem*"
+    - "bozul*"
+    - "bozuk*"
+    - "kablo*"
+    - "kesil*"
+    - "koptu*"
+    - "patla*"
+    - "su"
+    - "suya*"
+    - "izolasyon*"
+    - "kirmizi*"
+    - "durdu*"
+    - "kapandi*"
+    - "calismiyor*"
+    - "tehlike*"
+  hv_explicit: ["yuksek voltaj*", "hv batarya*", "hv sistem*", "hibrit batarya*", "hibrit sistem*", "turuncu kablo*", "batarya paketi*", "elektrikli arac sistem*"]
+  charging: ["sarj*"]
+  charging_fault: ["duman*", "yanik*", "kivilcim*", "isin*", "koku*", "kokuyor*", "carpiyor*", "carpti*", "cizir*", "eridi*", "erimis*"]
+  vague_leak: ["sizinti*", "siziyor*", "sizdir*", "akiyor*", "akit*", "akinti*", "damla*", "damliyor*", "sivi*", "islak*", "birikinti*", "kacak*"]
+  vague_warning: ["lamba*", "isik*", "ikaz*", "uyari*", "gosterge*"]
+  vague_noise: ["ses", "sesi*", "sesler*", "sesin*", "gurultu*", "tikirti*", "takirti*", "ugultu*", "vuruntu*", "gicirti*", "islik*", "catirti*", "surtunme*"]
+  vague_vibration: ["titre*", "titri*", "sallan*", "sarsil*", "sarsinti*", "silkele*"]
+  vague_control: ["cekiyor*", "cekme*", "kayiyor*", "kayma*", "savrul*", "yalpa*", "kontrolsuz*", "dengesiz*", "sapiyor*"]
+  vague_unknown: ["bilmiyorum*", "emin degil*", "anlamiyorum*", "garip*", "tuhaf*", "acayip*", "bir sey*", "bisey*", "sorun*", "problem*", "ariza*", "bozul*", "bozuk*"]
+  loss_of_power: ["cekmiyor*", "guc*", "performans*", "tekle*", "zorlan*"]
+  stall: ["stop*", "durdu*", "duruyor*", "sonuyor*", "sondu*", "bayiliyor*"]
+  ac: ["klima*", "kalorifer*", "havalandirma*"]
+  ac_fault: ["sogutmuyor*", "isitmiyor*", "calismiyor*", "uflemiyor*", "zayif*", "bozul*", "bozuk*", "ariza*"]
+  body: ["cam", "cami*", "camlar*", "silecek*", "ayna*", "kapi*", "bagaj*", "radyo*", "hoparlor*", "multimedya*", "koltuk*", "kabin*"]
+  body_fault: ["calismiyor*", "acilmiyor*", "kapanmiyor*", "takil*", "bozul*", "bozuk*", "ses*", "ariza*", "tikirti*"]
+  clutch: ["debriyaj*", "vites*", "sanziman*"]
+  clutch_fault: ["kacak*", "zor*", "gecmiyor*", "gec*", "atmiyor*", "vuruyor*", "sert*", "titre*", "titri*", "ses*", "kayiyor*", "sorun*", "ariza*"]
+  battery12: ["aku", "akusu*", "akunun*", "akuyu*", "akude*", "mars*"]
+  battery_fault: ["zayif*", "bitti*", "bitmis*", "bosal*", "basmiyor*", "almiyor*", "calismiyor*", "gec*", "zor*"]
+  suspension: ["amortisor*", "suspansiyon*", "salincak*", "burc*"]
+  suspension_fault: ["ses*", "patla*", "bozul*", "bozuk*", "sert*", "yumusak*", "vuruyor*", "sallan*", "sorun*", "ariza*"]
+  check_engine: ["motor ariza*", "check*", "motor lamba*", "motor isik*", "motor ikaz*", "motor uyari*"]
+  consumption: ["tuketim*", "yakiyor*", "yakit tuket*"]
+
+symptoms:
+  - { code: brake_failure, category: brakes, label: "Fren tutmuyor veya pedal dibe iniyor" }
+  - { code: brake_fluid_leak, category: brakes, label: "Fren hidroliği kaçağı" }
+  - { code: brake_weak, category: brakes, label: "Fren zayıf, sert veya süngerimsi" }
+  - { code: brake_noise, category: brakes, label: "Fren yaparken ses veya titreşim" }
+  - { code: steering_lock, category: steering, label: "Direksiyon kilitlendi veya dönmüyor" }
+  - { code: steering_loose, category: steering, label: "Direksiyonda boşluk veya kontrol kaybı" }
+  - { code: steering_heavy, category: steering, label: "Direksiyon sertleşti veya ağırlaştı" }
+  - { code: vehicle_pulls, category: steering, label: "Araç bir tarafa çekiyor" }
+  - { code: tire_blowout, category: tires, label: "Lastik patladı veya yarıldı" }
+  - { code: wheel_loose, category: tires, label: "Tekerlek gevşek veya yalpalıyor" }
+  - { code: tire_flat, category: tires, label: "Lastik inik veya hava kaçırıyor" }
+  - { code: tire_damage, category: tires, label: "Lastikte balon, kesik veya hasar" }
+  - { code: fuel_smell, category: fuel, label: "Yakıt veya LPG kokusu" }
+  - { code: fuel_leak, category: fuel, label: "Yakıt kaçağı veya damlaması" }
+  - { code: fire_flames, category: smoke_fire, label: "Alev veya yangın" }
+  - { code: smoke, category: smoke_fire, label: "Araçtan duman çıkıyor" }
+  - { code: burning_smell, category: smoke_fire, label: "Yanık kokusu" }
+  - { code: overheating, category: overheating, label: "Hararet yükseldi veya kırmızıda" }
+  - { code: engine_steam, category: overheating, label: "Kaputtan buhar çıkıyor" }
+  - { code: coolant_loss, category: overheating, label: "Soğutma suyu eksiliyor veya kaçırıyor" }
+  - { code: oil_pressure_low, category: oil_pressure, label: "Yağ basıncı düşük" }
+  - { code: oil_leak, category: oil_pressure, label: "Motor yağı kaçağı veya eksilmesi" }
+  - { code: hv_battery_fault, category: hv_battery, label: "Yüksek voltaj / hibrit batarya uyarısı" }
+  - { code: hv_battery_damage, category: hv_battery, label: "Bataryada hasar, ısınma, koku veya duman" }
+  - { code: hv_cable_exposed, category: hv_battery, label: "Turuncu yüksek voltaj kablosu açıkta veya hasarlı" }
+  - { code: engine_vibration, category: engine, label: "Motor titriyor" }
+  - { code: engine_misfire, category: engine, label: "Motor tekliyor" }
+  - { code: loss_of_power, category: engine, label: "Çekiş düşüklüğü" }
+  - { code: engine_stall, category: engine, label: "Motor seyir halinde stop ediyor" }
+  - { code: high_fuel_consumption, category: engine, label: "Yakıt tüketimi arttı" }
+  - { code: hard_start, category: electrical, label: "Araç zor çalışıyor veya marş basmıyor" }
+  - { code: clutch_slip, category: transmission, label: "Debriyaj kaçırıyor" }
+  - { code: gear_shift_issue, category: transmission, label: "Vites geçişinde sorun" }
+  - { code: suspension_noise, category: suspension, label: "Süspansiyondan ses geliyor" }
+  - { code: ac_not_working, category: comfort, label: "Klima veya kalorifer çalışmıyor" }
+  - { code: window_issue, category: comfort, label: "Cam, ayna veya silecek sorunu" }
+  - { code: infotainment_issue, category: comfort, label: "Radyo veya multimedya sorunu" }
+  - { code: interior_rattle, category: comfort, label: "Kabin içinde tıkırtı" }
+  - { code: unknown_noise, category: uncertain, label: "Kaynağını bilmediğim ses" }
+  - { code: unknown_smell, category: uncertain, label: "Kaynağını bilmediğim koku" }
+  - { code: unknown_leak, category: uncertain, label: "Aracın altında sıvı" }
+  - { code: unsure, category: uncertain, label: "Emin değilim" }
+
+warning_lights:
+  - { code: brake, label: "Fren uyarısı" }
+  - { code: abs, label: "ABS uyarısı" }
+  - { code: steering, label: "Direksiyon uyarısı" }
+  - { code: tire_pressure, label: "Lastik basıncı uyarısı" }
+  - { code: oil_pressure, label: "Yağ basıncı uyarısı" }
+  - { code: coolant_temperature, label: "Hararet uyarısı" }
+  - { code: hv_system, label: "Yüksek voltaj / hibrit sistem uyarısı" }
+  - { code: check_engine, label: "Motor arıza lambası" }
+  - { code: battery, label: "Akü / şarj uyarısı" }
+  - { code: airbag, label: "Hava yastığı uyarısı" }
+  - { code: esp, label: "ESP / çekiş kontrol uyarısı" }
+  - { code: other_red, label: "Başka bir kırmızı uyarı" }
+  - { code: other, label: "Tanımadığım bir uyarı" }
+
+questions:
+  critical_check:
+    text: "Aşağıdakilerden biri aracınızda var mı?"
+    options:
+      - { id: brakes, label: "Frenle ilgili bir sorun", symptom: brake_weak }
+      - { id: steering, label: "Direksiyonla ilgili bir sorun", symptom: steering_heavy }
+      - { id: tires, label: "Lastikle ilgili bir sorun", symptom: tire_flat }
+      - { id: fuel, label: "Yakıt veya LPG kokusu", symptom: fuel_smell }
+      - { id: smoke_fire, label: "Duman veya yanık kokusu", symptom: burning_smell }
+      - { id: overheating, label: "Hararet yükselmesi", symptom: overheating }
+      - { id: oil_pressure, label: "Yağ basıncı uyarısı", symptom: oil_pressure_low }
+      - { id: hv_battery, label: "Yüksek voltaj / hibrit batarya uyarısı", symptom: hv_battery_fault }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+      - { id: none, label: "Bunların hiçbiri yok" }
+  smell_type:
+    text: "Koku neye benziyor?"
+    options:
+      - { id: fuel, label: "Benzin, mazot veya LPG", symptom: fuel_smell }
+      - { id: burning, label: "Yanık, plastik veya kablo", symptom: burning_smell }
+      - { id: coolant, label: "Tatlımsı, sıcak buhar gibi", symptom: coolant_loss }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+      - { id: other, label: "Bunların hiçbiri (ör. küf kokusu)" }
+  leak_type:
+    text: "Sıvı nasıl görünüyor?"
+    options:
+      - { id: fuel, label: "Yakıt gibi kokuyor", symptom: fuel_leak }
+      - { id: oil, label: "Koyu renkli ve yağlı", symptom: oil_leak }
+      - { id: coolant, label: "Renkli (yeşil, pembe, mavi) su gibi", symptom: coolant_loss }
+      - { id: brake, label: "Tekerlek yakınında yağlı sıvı", symptom: brake_fluid_leak }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+      - { id: water, label: "Klima çalışırken berrak, kokusuz su" }
+  warning_type:
+    text: "Uyarı lambası hangi renkte?"
+    options:
+      - { id: red, label: "Kırmızı", warning_light: other_red }
+      - { id: yellow, label: "Sarı veya turuncu", warning_light: other }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+  noise_source:
+    text: "Ses en çok ne zaman geliyor?"
+    options:
+      - { id: braking, label: "Fren yaparken", symptom: brake_noise }
+      - { id: steering, label: "Direksiyonu çevirirken", symptom: steering_heavy }
+      - { id: wheel, label: "Bir tekerlekten, hızla artarak", symptom: wheel_loose }
+      - { id: engine, label: "Motordan", symptom: engine_vibration }
+      - { id: cabin, label: "Kabin içinden", symptom: interior_rattle }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+  vibration_source:
+    text: "Titreşim nerede hissediliyor?"
+    options:
+      - { id: steering, label: "Direksiyonda", symptom: steering_loose }
+      - { id: braking, label: "Fren yaparken", symptom: brake_noise }
+      - { id: wheel, label: "Bir tekerlekten", symptom: wheel_loose }
+      - { id: engine, label: "Motorda", symptom: engine_vibration }
+      - { id: unsure, label: "Emin değilim", level: urgent }
+
+rules:
+  # --- Fren ---
+  - id: BRK-001
+    category: brakes
+    level: emergency
+    reason: "Fren sisteminde ciddi arıza belirtisi"
+    symptoms: [brake_failure, brake_fluid_leak]
+    text:
+      - { all: [brake, brake_failure], window: 6 }
+  - id: BRK-002
+    category: brakes
+    level: urgent
+    reason: "Fren sistemiyle ilgili belirti"
+    symptoms: [brake_weak, brake_noise]
+    warning_lights: [brake, abs]
+    text:
+      - { all: [brake, brake_issue], window: 6 }
+      - { all: [brake] }
+  # --- Direksiyon ---
+  - id: STR-001
+    category: steering
+    level: emergency
+    reason: "Direksiyon kontrolünü etkileyen belirti"
+    symptoms: [steering_lock, steering_loose]
+    text:
+      - { all: [steering, steering_failure], window: 6 }
+  - id: STR-002
+    category: steering
+    level: urgent
+    reason: "Direksiyon sistemiyle ilgili belirti"
+    symptoms: [steering_heavy, vehicle_pulls]
+    warning_lights: [steering]
+    text:
+      - { all: [steering, steering_issue], window: 6 }
+      - { all: [steering] }
+  # --- Lastik ---
+  - id: TIR-001
+    category: tires
+    level: emergency
+    reason: "Lastik veya tekerlekte ciddi hasar belirtisi"
+    symptoms: [tire_blowout, wheel_loose]
+    text:
+      - { all: [tire, tire_failure], window: 6 }
+  - id: TIR-002
+    category: tires
+    level: urgent
+    reason: "Lastikle ilgili belirti"
+    symptoms: [tire_flat, tire_damage]
+    warning_lights: [tire_pressure]
+    text:
+      - { all: [tire, tire_issue], window: 6 }
+      - { all: [tire] }
+  # --- Yakıt ---
+  - id: FUL-001
+    category: fuel
+    level: emergency
+    reason: "Yakıt kokusu veya kaçağı belirtisi"
+    symptoms: [fuel_smell, fuel_leak]
+    text:
+      - { all: [fuel, fuel_leak], window: 6 }
+  # --- Duman / yangın ---
+  - id: FIR-001
+    category: smoke_fire
+    level: emergency
+    reason: "Duman, yanık veya yangın belirtisi"
+    symptoms: [fire_flames, smoke, burning_smell]
+    text:
+      - { all: [smoke] }
+      - { all: [burning_phrase] }
+      - { all: [burning_subject, burning], window: 4 }
+      - { all: [burning_material, smell], window: 4 }
+  # --- Hararet ---
+  - id: OVR-001
+    category: overheating
+    level: emergency
+    reason: "Motorun aşırı ısındığına dair belirti"
+    symptoms: [overheating, engine_steam]
+    warning_lights: [coolant_temperature]
+    text:
+      - { all: [overheat] }
+      - { all: [temperature, temperature_high], window: 4 }
+      - { all: [engine, overheating_sign], window: 4 }
+      - { all: [steam] }
+  - id: OVR-002
+    category: overheating
+    level: urgent
+    reason: "Soğutma sistemiyle ilgili belirti"
+    symptoms: [coolant_loss]
+    text:
+      - { all: [coolant, coolant_loss], window: 5 }
+  # --- Yağ basıncı ---
+  - id: OIL-001
+    category: oil_pressure
+    level: emergency
+    reason: "Motor yağı basıncıyla ilgili belirti"
+    symptoms: [oil_pressure_low]
+    warning_lights: [oil_pressure]
+    text:
+      - { all: [oil, oil_pressure_sign], window: 5 }
+  - id: OIL-002
+    category: oil_pressure
+    level: urgent
+    reason: "Motor yağı kaybı belirtisi"
+    symptoms: [oil_leak]
+    text:
+      - { all: [oil, oil_loss], window: 5 }
+  # --- Yüksek voltaj ---
+  - id: HVB-001
+    category: hv_battery
+    level: emergency
+    reason: "Yüksek voltaj batarya sistemiyle ilgili belirti"
+    symptoms: [hv_battery_fault, hv_battery_damage, hv_cable_exposed]
+    warning_lights: [hv_system]
+    text:
+      - { all: [hv_explicit] }
+      - { all: [hv, hv_fault], window: 6 }
+      - { all: [charging, charging_fault], window: 5 }
+
+  # --- Diğer belirtiler ---
+  - id: ENG-001
+    category: engine
+    level: urgent
+    reason: "Motor seyir halinde duruyor"
+    symptoms: [engine_stall]
+    text:
+      - { all: [engine, stall], window: 4 }
+  - id: ENG-002
+    category: engine
+    level: caution
+    reason: "Motor çalışmasıyla ilgili belirti"
+    symptoms: [engine_vibration, engine_misfire, loss_of_power]
+    warning_lights: [check_engine]
+    text:
+      - { all: [check_engine] }
+      - { all: [engine, loss_of_power], window: 4 }
+      - { all: [engine, vague_vibration], window: 4 }
+    safe_checks:
+      - "Araç güvenli bir yerde dururken gösterge panelindeki uyarı lambasının fotoğrafını çekebilirsiniz."
+  - id: ENG-003
+    category: engine
+    level: normal
+    reason: "Yakıt tüketiminde artış"
+    symptoms: [high_fuel_consumption]
+    text:
+      - { all: [fuel, consumption], window: 3 }
+  - id: TRN-001
+    category: transmission
+    level: caution
+    reason: "Debriyaj veya şanzımanla ilgili belirti"
+    symptoms: [clutch_slip, gear_shift_issue]
+    text:
+      - { all: [clutch, clutch_fault], window: 4 }
+  - id: ELC-001
+    category: electrical
+    level: caution
+    reason: "Elektrik veya çalıştırma sistemiyle ilgili belirti"
+    symptoms: [hard_start]
+    warning_lights: [battery, airbag, esp]
+    text:
+      - { all: [battery12, battery_fault], window: 4 }
+  - id: ELC-002
+    category: electrical
+    level: urgent
+    reason: "Kırmızı uyarı lambası"
+    warning_lights: [other_red]
+  - id: SUS-001
+    category: suspension
+    level: caution
+    reason: "Süspansiyonla ilgili belirti"
+    symptoms: [suspension_noise]
+    text:
+      - { all: [suspension, suspension_fault], window: 4 }
+  - id: CMF-001
+    category: comfort
+    level: normal
+    reason: "Konfor donanımıyla ilgili belirti"
+    symptoms: [ac_not_working, window_issue, infotainment_issue, interior_rattle]
+    text:
+      - { all: [ac, ac_fault], window: 4 }
+      - { all: [body, body_fault], window: 4 }
+    safe_checks:
+      - "İlgili donanımın kullanım kılavuzundaki ayar bilgilerine göz atabilirsiniz."
+  - id: SEV-001
+    category: uncertain
+    level: caution
+    reason: "Belirti şiddetli olarak işaretlendi"
+    min_severity: high
+    questions: [critical_check]
+    superseded_by: [brakes, steering, tires, fuel, smoke_fire, overheating, oil_pressure, hv_battery]
+
+  # --- Belirsiz belirtiler ---
+  - id: UNC-001
+    category: uncertain
+    level: caution
+    reason: "Kaynağı belirsiz koku"
+    symptoms: [unknown_smell]
+    text:
+      - { all: [smell] }
+    questions: [smell_type]
+    superseded_by: [fuel, smoke_fire, overheating]
+  - id: UNC-002
+    category: uncertain
+    level: caution
+    reason: "Kaynağı belirsiz sıvı sızıntısı"
+    symptoms: [unknown_leak]
+    text:
+      - { all: [vague_leak] }
+    questions: [leak_type]
+    superseded_by: [brakes, fuel, overheating, oil_pressure, hv_battery, transmission]
+  - id: UNC-003
+    category: uncertain
+    level: caution
+    reason: "Tanımlanmamış uyarı lambası"
+    warning_lights: [other]
+    text:
+      - { all: [vague_warning] }
+    questions: [warning_type]
+    superseded_by: [brakes, steering, tires, overheating, oil_pressure, hv_battery, engine, electrical]
+  - id: UNC-004
+    category: uncertain
+    level: caution
+    reason: "Kaynağı belirsiz ses"
+    symptoms: [unknown_noise]
+    text:
+      - { all: [vague_noise] }
+    questions: [noise_source]
+    superseded_by: [brakes, steering, tires, suspension, transmission, comfort]
+  - id: UNC-005
+    category: uncertain
+    level: caution
+    reason: "Kaynağı belirsiz titreşim"
+    text:
+      - { all: [vague_vibration] }
+    questions: [vibration_source]
+    superseded_by: [brakes, steering, tires, engine, transmission]
+  - id: UNC-006
+    category: uncertain
+    level: urgent
+    reason: "Araç kontrolünü etkileyebilecek belirsiz belirti"
+    text:
+      - { all: [vague_control] }
+    questions: [critical_check]
+    superseded_by: [brakes, steering, tires, transmission]
+  - id: UNC-007
+    category: uncertain
+    level: caution
+    reason: "Belirti yeterince net değil"
+    symptoms: [unsure]
+    text:
+      - { all: [vague_unknown] }
+    questions: [critical_check]
+    superseded_by: [brakes, steering, tires, fuel, smoke_fire, overheating, oil_pressure, hv_battery, engine, transmission, suspension, electrical, comfort]
+
+uncertainty:
+  empty_input:
+    id: UNC-100
+    level: caution
+    reason: "Değerlendirme için yeterli bilgi verilmedi"
+    questions: [critical_check]
+  unrecognized_text:
+    id: UNC-101
+    level: caution
+    reason: "Açıklama bilinen bir belirtiyle eşleştirilemedi"
+    questions: [critical_check]
+  unknown_code:
+    id: UNC-102
+    level: caution
+    reason: "Tanınmayan bir belirti veya uyarı bildirildi"
+    questions: [critical_check]
+  answer_escalation:
+    id: UNC-103
+    reason: "Ek soruya verilen yanıt belirsizlik içeriyor"
+
+messages:
+  normal:
+    title: "Kritik bir belirti algılanmadı"
+    message: "Bildirdiğiniz belirtilerde acil bir güvenlik riski algılanmadı. Bu değerlendirme kesin teşhis değildir."
+    drive_advice: "Belirti şiddetlenirse veya yeni bir uyarı lambası yanarsa aracı güvenli bir yerde durdurun."
+    safe_stop: []
+    support: "Sorun devam ederse bir servise veya ustaya danışın."
+    emergency_call: null
+  caution:
+    title: "Dikkat gerekiyor"
+    message: "Bildirdiğiniz belirti bir uzman tarafından kontrol edilmelidir. Bu değerlendirme kesin teşhis değildir."
+    drive_advice: "Aracı zorlamayın ve en kısa sürede kontrol ettirin. Kritik bir belirti fark ederseniz aracı kullanmayın."
+    safe_stop: []
+    support: "Bir servis veya ustadan randevu alın."
+    emergency_call: null
+  urgent:
+    title: "Aracı kullanmayın"
+    message: "Bildirdiğiniz belirti sürüş güvenliğini etkileyebilir. Araç profesyonel olarak kontrol edilmeden kullanılmamalıdır."
+    drive_advice: "Aracı kullanmaya devam etmeyin."
+    safe_stop:
+      - "Aracı trafiği tehlikeye atmadan güvenli bir yerde durdurun."
+      - "Dörtlü flaşörleri yakın ve motoru kapatın."
+      - "Yol kenarındaysanız kendinizi ve yolcuları trafikten uzak, güvenli bir alana alın."
+    support: "Yol yardım veya çekici çağırın ve aracı bir servise ya da ustaya ulaştırın."
+    emergency_call: "Can güvenliğinizi tehdit eden bir durum varsa hemen 112'yi arayın."
+  emergency:
+    title: "Acil durum: hemen durun"
+    message: "Bildirdiğiniz belirti ciddi bir güvenlik riski oluşturabilir. Aracı derhal durdurun ve yeniden çalıştırmayın."
+    drive_advice: "Aracı kesinlikle kullanmayın."
+    safe_stop:
+      - "Aracı mümkün olan en kısa sürede güvenli bir yerde durdurun."
+      - "Dörtlü flaşörleri yakın ve motoru kapatın."
+      - "Tüm yolcularla birlikte araçtan inin ve araçtan uzak, güvenli bir alana geçin."
+    support: "Güvenli bir yere geçtikten sonra yol yardım veya çekici çağırın ve aracı bir servise ulaştırın."
+    emergency_call: "Yangın, duman, yakıt kaçağı, yaralanma veya can güvenliği riski varsa hemen 112'yi arayın."

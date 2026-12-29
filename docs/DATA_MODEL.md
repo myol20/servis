@@ -60,6 +60,16 @@ Faz 3 değişiklikleri `apps/api/alembic/versions/0002_faz03_vehicle_catalog_and
 - `variant_verification_requests.reason`: `unknown | not_listed | unsure`. `status`: `pending | approved | rejected | cancelled`. `selection_json` kullanıcının seçebildiği katalog alanlarını içerir.
 - Araç silindiğinde kilometre, bakım ve doğrulama kayıtları da silinir.
 
+## Faz 4 uygulaması
+
+Faz 4 tabloları `apps/api/alembic/versions/0003_faz04_diagnostic_cases_and_triage.py` ile oluşturulur.
+
+- `diagnostic_cases`: id, vehicle_id, owner_user_id, description, mileage_km, warning_lights, triage_answers, status (`open | closed`), severity, created_at, updated_at. `severity` son triyaj seviyesidir. `triage_answers` ek soru yanıtlarını (soru kimliği → seçenek kimliği) tutar.
+- `case_symptoms`: id, case_id, symptom_code, severity (`low | medium | high`), conditions_json (`when`, `onset`), created_at. Belirti kataloğu `apps/api/rules/safety_rules.yaml` içinde tutulduğu için `symptom_categories` tablosu yerine `symptom_code` kullanılır. `(case_id, symptom_code)` benzersizdir.
+- `case_attachments`: id, case_id, storage_key, media_type, size_bytes, consent_status (`pending | granted | revoked`), consent_updated_at, created_at. Özgün dosya adı saklanmaz.
+- `triage_results`: id, case_id, level (`normal | caution | urgent | emergency`), matched_rule_ids, rules_version, result_json, created_at. Her değerlendirme yeni bir kayıt olarak eklenir; `result_json` kullanıcıya gösterilen mesajları içerir.
+- Araç silindiğinde bağlı vakalar, vaka silindiğinde belirti, ek ve triyaj kayıtları ile depodaki dosyalar silinir.
+
 ## Veri ilkeleri
 
 - VIN/plaka gibi tanımlayıcılar gerekmiyorsa toplanmaz; gerekiyorsa şifreleme, erişim kısıtı ve saklama süresi uygulanır.

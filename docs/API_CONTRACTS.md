@@ -51,11 +51,30 @@ Katalog yönetimi (`platform_admin`):
 İçe aktarma alanları: `make`, `country?`, `model`, `model_year`, `generation?`, `body_type`, `engine_code?`, `engine_displacement?`, `fuel_type`, `transmission`, `market`, `notes?`. JSON bir liste veya `{"variants": [...]}` nesnesidir.
 
 ## Arıza vakası
-- `POST /diagnostic-cases`
+
+`vehicle_owner` rolü gerekir; yalnızca kendi vakalarına erişilir. Başkasına ait vaka, araç veya ek `404` döner.
+
+- `GET /diagnostic-cases/symptom-catalog` — belirti kategorileri, uyarı lambaları, kural sürümü ve ek dosya sınırları.
+- `GET /diagnostic-cases?vehicle_id=` — sayfalı vaka özeti.
+- `POST /diagnostic-cases` → `201`. `{vehicle_id, description?, mileage_km?, symptoms: [{code, severity, when?, onset?}], warning_lights: [code]}`. Triyaj kayıt öncesinde çalışır ve yanıtta `triage` olarak döner.
 - `GET /diagnostic-cases/{case_id}`
-- `POST /diagnostic-cases/{case_id}/symptoms`
-- `POST /diagnostic-cases/{case_id}/attachments`
-- `POST /diagnostic-cases/{case_id}/triage`
+- `PATCH /diagnostic-cases/{case_id}` — `description`, `mileage_km`, `symptoms`, `warning_lights`, `status`. Belirti girdisi değişirse ek soru yanıtları sıfırlanır ve triyaj yeniden çalışır.
+- `DELETE /diagnostic-cases/{case_id}` → `204`
+- `POST /diagnostic-cases/{case_id}/symptoms` — `{symptoms: [...]}` ekler veya günceller ve triyajı yeniden çalıştırır.
+- `GET /diagnostic-cases/{case_id}/triage` — son triyaj sonucu.
+- `POST /diagnostic-cases/{case_id}/triage` — `{answers?: {question_id: option_id}}` ile yeniden değerlendirir.
+
+Triyaj yanıtı: `level`, `matched_rule_ids`, `rules_version`, `reasons`, `title`, `message`, `drive_advice`, `safe_stop`, `support`, `emergency_call`, `follow_up_questions`, `safe_checks`, `diagnosis_allowed`. `urgent` ve `emergency` seviyelerinde `safe_checks` boş, `diagnosis_allowed` `false` olur.
+
+Ek dosyalar:
+- `GET /diagnostic-cases/{case_id}/attachments`
+- `POST /diagnostic-cases/{case_id}/attachments?consent=false` → `201`. Gövde ham dosyadır; `Content-Type` medya türünü, `X-File-Extension` uzantıyı bildirir. Desteklenmeyen tür `415 unsupported_media_type`, içerik uyuşmazlığı `415 attachment_content_mismatch`, boyut aşımı `413 attachment_too_large`, boş dosya `422`, dosya sınırı `409` döner. `consent=true` değilse `consent_status=pending` olur.
+- `PATCH /diagnostic-cases/{case_id}/attachments/{attachment_id}` — `{consent_status: granted | revoked}`
+- `DELETE /diagnostic-cases/{case_id}/attachments/{attachment_id}` → `204`
+- `POST /diagnostic-cases/{case_id}/attachments/{attachment_id}/download-url` → `{url, expires_at}`. `url`, `/api/v1` altına eklenir.
+- `GET /diagnostic-cases/{case_id}/attachments/{attachment_id}/content?expires=&signature=` — oturum, sahiplik, onay ve imza birlikte doğrulanır. Hatalar: `403 consent_required`, `invalid_signature`, `signature_expired`.
+
+Sonraki fazlar:
 - `POST /diagnostic-cases/{case_id}/evaluate`
 - `POST /diagnostic-cases/{case_id}/feedback`
 

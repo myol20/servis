@@ -1,6 +1,9 @@
 from app.models.base import Base
 from app.models.compliance import AuditLog, Consent
+from app.models.diagnostic import CaseAttachment, CaseSymptom, DiagnosticCase, TriageRecord
 from app.models.enums import (
+    CaseStatus,
+    ConsentStatus,
     MaintenanceType,
     RoleName,
     UserStatus,
@@ -26,7 +29,12 @@ __all__ = [
     "AuthSession",
     "Base",
     "BranchMechanic",
+    "CaseAttachment",
+    "CaseStatus",
+    "CaseSymptom",
     "Consent",
+    "ConsentStatus",
+    "DiagnosticCase",
     "MaintenanceRecord",
     "MaintenanceType",
     "Mechanic",
@@ -35,6 +43,7 @@ __all__ = [
     "RoleName",
     "ServiceBranch",
     "ServiceCompany",
+    "TriageRecord",
     "User",
     "UserRole",
     "UserStatus",

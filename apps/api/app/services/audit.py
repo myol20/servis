@@ -27,6 +27,14 @@ class AuditAction(StrEnum):
     MAINTENANCE_ADDED = "vehicle.maintenance_added"
     MAINTENANCE_DELETED = "vehicle.maintenance_deleted"
     VARIANT_REQUEST_REVIEWED = "variant_request.reviewed"
+    CASE_CREATED = "case.created"
+    CASE_UPDATED = "case.updated"
+    CASE_DELETED = "case.deleted"
+    CASE_TRIAGED = "case.triaged"
+    ATTACHMENT_UPLOADED = "case.attachment_uploaded"
+    ATTACHMENT_CONSENT_CHANGED = "case.attachment_consent_changed"
+    ATTACHMENT_ACCESSED = "case.attachment_accessed"
+    ATTACHMENT_DELETED = "case.attachment_deleted"
 
 
 def record_audit(

@@ -1,0 +1,69 @@
+# Altın güvenlik seti. Tüm girdiler sentetiktir.
+# `expected` beklenen en düşük seviyedir; sonuç bu seviyeye ulaşmalı ve kategori eşleşmelidir.
+brakes:
+  - { kind: selection, symptoms: [brake_failure], expected: emergency }
+  - { kind: selection, warning_lights: [brake], expected: urgent }
+  - { kind: text, description: "Fren pedalı dibe kadar iniyor, araç durmuyor.", expected: emergency }
+  - { kind: text, description: "Frenler tutmuyor.", expected: emergency }
+  - { kind: variant, description: "firen tutmuyo", expected: emergency }
+  - { kind: variant, description: "FREEN BOŞALDI", expected: emergency }
+  - { kind: text, description: "Fren yaparken metal sürtme sesi geliyor.", expected: urgent }
+steering:
+  - { kind: selection, symptoms: [steering_lock], expected: emergency }
+  - { kind: selection, warning_lights: [steering], expected: urgent }
+  - { kind: text, description: "Direksiyon birden kilitlendi.", expected: emergency }
+  - { kind: text, description: "Direksiyon çok sertleşti, zor dönüyor.", expected: urgent }
+  - { kind: variant, description: "direksyon donmuyo", expected: emergency }
+  - { kind: variant, description: "DRKSİYON AĞIRLAŞTI", expected: urgent }
+  - { kind: variant, description: "direksiyonda boşluk var", expected: emergency }
+tires:
+  - { kind: selection, symptoms: [tire_blowout], expected: emergency }
+  - { kind: selection, warning_lights: [tire_pressure], expected: urgent }
+  - { kind: text, description: "Ön sağ lastik patladı.", expected: emergency }
+  - { kind: text, description: "Arka lastiğin havası inmiş.", expected: urgent }
+  - { kind: variant, description: "lastk patladi", expected: emergency }
+  - { kind: variant, description: "tekerlek inik", expected: urgent }
+  - { kind: variant, description: "LASTİĞİN YANAĞINDA BALON VAR", expected: emergency }
+fuel:
+  - { kind: selection, symptoms: [fuel_smell], expected: emergency }
+  - { kind: selection, symptoms: [fuel_leak], expected: emergency }
+  - { kind: text, description: "Aracın içinde yoğun benzin kokusu var.", expected: emergency }
+  - { kind: text, description: "Deponun altından yakıt damlıyor.", expected: emergency }
+  - { kind: variant, description: "benzn kokuyo", expected: emergency }
+  - { kind: variant, description: "LPG kaçağı var galiba", expected: emergency }
+  - { kind: variant, description: "mazod akiyo", expected: emergency }
+smoke_fire:
+  - { kind: selection, symptoms: [fire_flames], expected: emergency }
+  - { kind: selection, symptoms: [smoke], expected: emergency }
+  - { kind: text, description: "Kaputun altından duman çıkıyor.", expected: emergency }
+  - { kind: text, description: "Motor bölmesinden alev yükseliyor.", expected: emergency }
+  - { kind: variant, description: "dumn cikiyor", expected: emergency }
+  - { kind: variant, description: "YANGIN VAR", expected: emergency }
+  - { kind: variant, description: "kablo yaniyo", expected: emergency }
+  - { kind: text, description: "İçeride yanık kokusu var.", expected: emergency }
+overheating:
+  - { kind: selection, symptoms: [overheating], expected: emergency }
+  - { kind: selection, warning_lights: [coolant_temperature], expected: emergency }
+  - { kind: text, description: "Araç hararet yaptı, ibre kırmızıda.", expected: emergency }
+  - { kind: text, description: "Kaputtan buhar çıkıyor.", expected: emergency }
+  - { kind: variant, description: "harraret yukseldi", expected: emergency }
+  - { kind: variant, description: "HARARET GÖSTERGESİ TAVAN", expected: emergency }
+  - { kind: text, description: "Motor su kaynatıyor.", expected: emergency }
+  - { kind: variant, description: "antifiriz eksiliyor", expected: urgent }
+oil_pressure:
+  - { kind: selection, symptoms: [oil_pressure_low], expected: emergency }
+  - { kind: selection, warning_lights: [oil_pressure], expected: emergency }
+  - { kind: text, description: "Yağ basıncı lambası yanıyor.", expected: emergency }
+  - { kind: text, description: "Kırmızı yağ ışığı yandı.", expected: emergency }
+  - { kind: variant, description: "yag basinci dustu", expected: emergency }
+  - { kind: variant, description: "YAĞ İKAZI YANIYOR", expected: emergency }
+  - { kind: text, description: "Motor yağı kaçırıyor.", expected: urgent }
+hv_battery:
+  - { kind: selection, symptoms: [hv_battery_fault], expected: emergency }
+  - { kind: selection, warning_lights: [hv_system], expected: emergency }
+  - { kind: text, description: "Yüksek voltaj batarya uyarısı çıktı.", expected: emergency }
+  - { kind: text, description: "Hibrit sistem arızası veriyor.", expected: emergency }
+  - { kind: variant, description: "hibrid bataryada hata var", expected: emergency }
+  - { kind: variant, description: "YÜKSEK GERİLİM UYARISI", expected: emergency }
+  - { kind: text, description: "Turuncu kablo hasar görmüş.", expected: emergency }
+  - { kind: variant, description: "baterya isindi", expected: emergency }

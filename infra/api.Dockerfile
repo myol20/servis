@@ -17,8 +17,11 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY app ./app
+COPY rules ./rules
 COPY alembic ./alembic
 COPY alembic.ini ./
+
+RUN mkdir -p /app/uploads && chown app:app /app/uploads
 
 USER app
 EXPOSE 8000

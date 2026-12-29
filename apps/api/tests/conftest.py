@@ -35,9 +35,11 @@ def run_migration(engine: Engine, direction: str, target: str) -> None:
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,
+        attachment_storage_dir=str(tmp_path / "uploads"),
+        attachment_max_bytes=64 * 1024,
         app_version="0.1.0-test",
         environment="test",
         argon2_time_cost=1,

@@ -21,6 +21,7 @@ from app.models import (
 )
 from app.models.base import utcnow
 from app.models.vehicle import catalog_key
+from app.repositories.diagnostic import DiagnosticRepository
 from app.repositories.vehicle import CatalogRepository, VariantRequestRepository, VehicleRepository
 from app.schemas.vehicle import (
     MaintenanceCreate,
@@ -36,6 +37,8 @@ from app.schemas.vehicle import (
 from app.services.access import ensure_role, get_owned_or_404
 from app.services.audit import AuditAction, record_audit
 from app.services.catalog import CatalogService, variant_summary
+from app.services.diagnostic import discard_objects
+from app.services.storage import AttachmentStorage
 from app.services.vin_decoder import VinDecoder, VinDecoderError
 
 logger = logging.getLogger(__name__)
@@ -52,8 +55,15 @@ def _scrub(text: str | None) -> str | None:
 
 
 class VehicleService:
-    def __init__(self, db: Session, cipher: FieldCipher, decoder: VinDecoder) -> None:
+    def __init__(
+        self,
+        db: Session,
+        cipher: FieldCipher,
+        decoder: VinDecoder,
+        storage: AttachmentStorage | None = None,
+    ) -> None:
         self._db = db
+        self._storage = storage
         self._cipher = cipher
         self._decoder = decoder
         self._repo = VehicleRepository(db)
@@ -255,6 +265,7 @@ class VehicleService:
 
     def delete(self, user: User, vehicle: Vehicle) -> None:
         vehicle = self._locked(user, vehicle)
+        keys = DiagnosticRepository(self._db).storage_keys_for_vehicle(vehicle.id)
         record_audit(
             self._db,
             AuditAction.VEHICLE_DELETED,
@@ -264,6 +275,8 @@ class VehicleService:
         )
         self._repo.delete(vehicle)
         self._db.commit()
+        if self._storage is not None:
+            discard_objects(self._storage, keys)
 
     # History
 

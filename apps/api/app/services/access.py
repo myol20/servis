@@ -8,6 +8,7 @@ from app.core.errors import forbidden, not_found
 from app.models import (
     AuthSession,
     Consent,
+    DiagnosticCase,
     Mechanic,
     RoleName,
     ServiceBranch,
@@ -28,7 +29,7 @@ def ensure_role(user: User, *roles: RoleName) -> User:
 def owner_of(resource: object) -> uuid.UUID | None:
     """Return the user who owns ``resource``; unknown types have no owner."""
     match resource:
-        case Vehicle():
+        case Vehicle() | DiagnosticCase():
             return resource.owner_user_id
         case AuthSession() | Consent() | Mechanic():
             return resource.user_id
@@ -53,7 +54,7 @@ def get_owned_or_404[T](resource: T | None, user: User) -> T:
 
 
 class CaseAccessView(Protocol):
-    """Placeholder contract until diagnostic cases (phase 4) and assignments (phase 8)."""
+    """Placeholder contract until case assignments (phase 8)."""
 
     @property
     def owner_user_id(self) -> uuid.UUID: ...

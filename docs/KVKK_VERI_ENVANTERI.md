@@ -18,6 +18,9 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Kilometre ve bakım geçmişi | `vehicle_mileage_history`, `maintenance_records` | Araç profilinin geçmişini tutma | Karar bekliyor | Karar bekliyor |
 | Varyant doğrulama talebi | `variant_verification_requests` (seçilen katalog alanları, kullanıcı açıklaması, inceleme notu) | Belirsiz araç varyantının doğrulanması | Karar bekliyor | Karar bekliyor |
 | Araç tanımlayıcıları (isteğe bağlı) | `vehicles.vin_encrypted`, `vehicles.plate_encrypted` | Aracın tanımlanması | Karar bekliyor | Karar bekliyor |
+| Arıza vakası | `diagnostic_cases` (açıklama, kilometre, uyarı lambaları, ek soru yanıtları), `case_symptoms` | Arıza bildirimi ve güvenlik triyajı | Karar bekliyor | Karar bekliyor |
+| Triyaj sonucu | `triage_results` (seviye, eşleşen kurallar, kural sürümü, gösterilen mesajlar) | Güvenlik değerlendirmesinin izlenmesi | Karar bekliyor | Karar bekliyor |
+| Vaka ekleri (isteğe bağlı) | `case_attachments` ve özel depodaki fotoğraf/ses dosyaları, `consent_status` | Arızanın belgelenmesi | Karar bekliyor | Karar bekliyor |
 | Servis şirketi ve yöneticisi | `service_companies.legal_name`, `manager_user_id`, `verification_status` | Servis ağı yönetimi ve doğrulama | Karar bekliyor | Karar bekliyor |
 | Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
 | Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `branch_mechanics` | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
@@ -33,6 +36,8 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Oturumun teknik geçerlilik süresi varsayılan 12 saat (2 saat hareketsizlik), sıfırlama token'ının geçerlilik süresi 30 dakikadır. Bu değerler yalnızca kullanım süresini sınırlar; kayıtların saklama veya imha süresi değildir. Süresi dolan kayıtları silen bir iş henüz yoktur.
 - VIN ve plaka isteğe bağlıdır, AES-256-GCM ile şifreli saklanır ve yalnızca araç sahibine maskeli gösterilir. Doğrulama kuyruğunu inceleyen yönetici bu alanları görmez. Araç silindiğinde bu veriler ve bağlı geçmiş kayıtları silinir.
 - VIN çözümleme varsayılan olarak kapalıdır. Harici bir sağlayıcı açılmadan önce alıcı grubu ve aktarım değerlendirmesi bu envantere eklenmelidir.
+- Vaka açıklaması loglara ve denetim kayıtlarına yazılmaz; triyaj logu yalnızca vaka kimliği, seviye, kural kimlikleri ve kural sürümünü içerir. Vaka için konum toplanmaz.
+- Ek dosyalar özel depoda rastgele anahtarla saklanır, özgün dosya adı tutulmaz ve yalnızca onay verilmişse süreli imzalı bağlantıyla indirilebilir. Fotoğraflardaki üst veri (EXIF) henüz temizlenmez.
 - Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
 - E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
 
@@ -41,4 +46,4 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Her veri türü için hukuki dayanak ve saklama süresi (OD-30).
 - Alıcı grupları, veri işleyenler ve yurt dışına aktarım değerlendirmesi (OD-23, OD-26).
 - Aydınlatma metni, onay metinleri ve ilgili kişi başvuru süreci.
-- Sonraki fazlarda eklenecek vaka, ek, randevu, mesaj ve konum verilerinin envantere işlenmesi.
+- Sonraki fazlarda eklenecek randevu, mesaj ve konum verilerinin envantere işlenmesi.

@@ -161,6 +161,8 @@ apps/api/app/services      İş mantığı
 apps/api/app/repositories  Veri erişimi
 apps/api/app/models        SQLAlchemy modelleri
 apps/api/app/schemas       Pydantic şemaları
+apps/api/app/triage        Güvenlik triyajı motoru
+apps/api/rules             Sürümlü güvenlik triyajı kuralları
 apps/api/alembic           Veritabanı migration'ları
 apps/web/tailwind.config.ts  Renk, tipografi ve boşluk token'ları
 apps/web/src/components/ui   Ortak arayüz bileşenleri
@@ -188,7 +190,23 @@ Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app
 | Araç ekleme sihirbazı | http://localhost:3000/araclar/yeni |
 | Katalog yönetimi (`platform_admin`) | http://localhost:3000/yonetim/katalog |
 
-## 11. Sorun giderme
+## 11. Arıza bildirimi ve güvenlik triyajı
+
+| Sayfa | Adres |
+|---|---|
+| Vakalarım | http://localhost:3000/vakalar |
+| Arıza bildir | http://localhost:3000/vakalar/yeni |
+
+Triyaj kuralları, belirti kataloğu ve mesajlar `apps/api/rules/safety_rules.yaml` dosyasındadır. Kuralları değiştirdiğinizde `version` alanını artırın ve altın güvenlik setini çalıştırın:
+
+```bash
+cd apps/api
+uv run --locked pytest tests/test_triage.py
+```
+
+Ek dosyalar Docker Compose'da `case-uploads` biriminde, Docker dışında `ATTACHMENT_STORAGE_DIR` klasöründe saklanır. `ATTACHMENT_SIGNING_KEY` boşsa geliştirme ortamında her açılışta geçici bir anahtar üretilir; canlı ortamda en az 32 karakterlik bir anahtar zorunludur.
+
+## 12. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

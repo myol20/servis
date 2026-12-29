@@ -60,6 +60,10 @@ _SENSITIVE_KEYS = frozenset(
         "plate_masked",
         "vehicle_data_encryption_key",
         "encryption_key",
+        "description",
+        "signature",
+        "attachment_signing_key",
+        "signing_key",
     }
 )
 
@@ -84,6 +88,7 @@ _SENSITIVE_SUFFIXES = (
     "_token_hash",
     "_cookie",
     "_encryption_key",
+    "_signing_key",
 )
 
 _CAMEL_CASE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
@@ -91,7 +96,7 @@ _CAMEL_CASE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _KEY_VALUE = re.compile(
     r"(?i)(?P<key>\b(?:vin|plate|license_plate|plaka|phone|phone_number|telefon|gsm|"
     r"lat|lon|lng|latitude|longitude|enlem|boylam|password|password_hash|new_password|"
-    r"token|token_hash|reset_token|session_token|oto_session|cookie|api_key)\b"
+    r"token|token_hash|reset_token|session_token|oto_session|cookie|api_key|signature)\b"
     r"[\"']?\s*[:=]\s*)"
     r"(?P<value>\"[^\"]*\"|'[^']*'"
     r"|\d{2}[ -]?[A-Za-z]{1,3}[ -]?\d{2,5}\b"

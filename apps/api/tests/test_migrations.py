@@ -38,6 +38,10 @@ EXPECTED_TABLES = {
     "vehicle_mileage_history",
     "maintenance_records",
     "variant_verification_requests",
+    "diagnostic_cases",
+    "case_symptoms",
+    "case_attachments",
+    "triage_results",
 }
 
 

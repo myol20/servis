@@ -21,37 +21,52 @@ export interface Page<T> {
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  raw?: { body: Blob; headers: Record<string, string> };
   signal?: AbortSignal;
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, signal } = options;
-  let response: Response;
+async function send(path: string, options: RequestOptions): Promise<Response> {
+  const { method = "GET", body, raw, signal } = options;
   try {
-    response = await fetch(`${API_URL}/api/v1${path}`, {
+    return await fetch(`${API_URL}/api/v1${path}`, {
       method,
       signal,
       credentials: "include",
       cache: "no-store",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: raw
+        ? raw.headers
+        : body === undefined
+          ? undefined
+          : { "Content-Type": "application/json" },
+      body: raw ? raw.body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiError(0, "network_error", "Sunucuya şu anda ulaşılamıyor.");
   }
+}
 
+function failure(response: Response, payload: unknown): ApiError {
+  const error = (payload ?? {}) as { code?: string; message?: string };
+  return new ApiError(
+    response.status,
+    error.code ?? "http_error",
+    error.message ?? "Bir hata oluştu. Lütfen tekrar deneyin.",
+  );
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options);
   if (response.status === 204) return undefined as T;
   const payload: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = (payload ?? {}) as { code?: string; message?: string };
-    throw new ApiError(
-      response.status,
-      error.code ?? "http_error",
-      error.message ?? "Bir hata oluştu. Lütfen tekrar deneyin.",
-    );
-  }
+  if (!response.ok) throw failure(response, payload);
   return payload as T;
+}
+
+export async function apiBlob(path: string): Promise<Blob> {
+  const response = await send(path, {});
+  if (!response.ok) throw failure(response, await response.json().catch(() => null));
+  return response.blob();
 }
 
 export async function fetchAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {

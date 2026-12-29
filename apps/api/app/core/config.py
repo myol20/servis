@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     catalog_import_max_per_user: int = Field(default=60, ge=1)
     case_writes_max_per_user: int = Field(default=300, ge=1)
     attachment_uploads_max_per_user: int = Field(default=60, ge=1)
+    knowledge_writes_max_per_user: int = Field(default=300, ge=1)
 
     attachment_storage_dir: str = "uploads/case-attachments"
     attachment_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=50 * 1024 * 1024)

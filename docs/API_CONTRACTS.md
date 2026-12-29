@@ -78,6 +78,28 @@ Sonraki fazlar:
 - `POST /diagnostic-cases/{case_id}/evaluate`
 - `POST /diagnostic-cases/{case_id}/feedback`
 
+## Bilgi tabanı
+
+`/admin/knowledge-base` altındaki uçlar `technical_editor` ve `platform_admin` rollerine açıktır. `review` yalnızca `technical_editor` tarafından yapılabilir.
+
+- `GET /admin/knowledge-base/faults?review_status=` — sayfalı liste.
+- `POST /admin/knowledge-base/faults` → `201`. `{title, description, severity, verification_steps?, safe_user_actions?, professional_actions?, evidence_level?, mileage_min_km?, mileage_max_km?, fault_codes?, warning_lights?, is_synthetic?, scopes?, symptoms?, sources?}`.
+- `GET /admin/knowledge-base/faults/{fault_id}`
+- `PATCH /admin/knowledge-base/faults/{fault_id}` — yalnızca `draft`. `scopes`, `symptoms` ve `sources` gönderildiğinde liste tümüyle değiştirilir. Yayımlanmış kayıt `409 published_version_immutable` döner.
+- `DELETE /admin/knowledge-base/faults/{fault_id}` → `204`. Yalnızca hiç yayımlanmamış taslaklar.
+- `GET /admin/knowledge-base/faults/{fault_id}/publish-gate` — `{publishable, issues: [{code, message}]}`.
+- `POST /admin/knowledge-base/faults/{fault_id}/submit-review` — `draft → in_review`.
+- `POST /admin/knowledge-base/faults/{fault_id}/review` — `{decision: approved | changes_requested, notes?}`. `changes_requested` için `notes` zorunludur. Kendi kaydını inceleme `403 self_approval` döner.
+- `POST /admin/knowledge-base/faults/{fault_id}/publish` — `{notes?}`. `approved → published`.
+- `POST /admin/knowledge-base/faults/{fault_id}/deprecate` — `{reason}`. Yayındaki sürümü kaldırır.
+- `POST /admin/knowledge-base/faults/{fault_id}/new-draft` — yeni sürüm numarasıyla taslak açar.
+- `GET /admin/knowledge-base/faults/{fault_id}/reviews`
+- `GET /admin/knowledge-base/faults/{fault_id}/versions`
+- `GET /admin/knowledge-base/releases`
+- `POST /admin/knowledge-base/match` — `{variant_id?, symptoms: [code]}`. Yanıt `{status, message, kb_version, candidates}`. `status`: `matched | missing_input | no_published_knowledge | no_match`. Her aday `why_matched: [{rule, text}]` ve `source_ids` içerir.
+
+Yayın kapısı hataları `422` ile döner: `source_required`, `license_required`, `forum_only_source`, `foreign_source_unverified`, `scope_required`, `scope_matches_no_variant`, `symptom_required`, `evidence_level_required`, `verification_required`, `critical_user_actions`, `synthetic_not_allowed`, `synthetic_marking_required`, `synthetic_source_mismatch`, `approval_required`, `self_approval`, `reviewer_not_authorized`, `approval_stale`. Uygun olmayan durum geçişi `409 invalid_transition` döner.
+
 ## Servis ve usta
 - `GET /services/nearby?lat=&lon=&radius_km=&specialty=`
 - `GET /services/{branch_id}`

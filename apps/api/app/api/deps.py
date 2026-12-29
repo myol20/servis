@@ -22,6 +22,7 @@ from app.services.catalog_import import CatalogImportService
 from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
+from app.services.knowledge import KnowledgeService
 from app.services.variant_review import VariantReviewService
 from app.services.vehicle import VehicleService
 
@@ -107,6 +108,12 @@ def get_diagnostic_service(request: Request, db: DbSession) -> DiagnosticService
     )
 
 
+def get_knowledge_service(request: Request, db: DbSession) -> KnowledgeService:
+    state = request.app.state
+    return KnowledgeService(db, state.settings, state.triage_engine.rules)
+
+
+Knowledge = Annotated[KnowledgeService, Depends(get_knowledge_service)]
 Catalog = Annotated[CatalogService, Depends(get_catalog_service)]
 CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_service)]
 VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]

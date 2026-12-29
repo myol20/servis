@@ -25,6 +25,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
 | Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `branch_mechanics` | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
 | Onay kayıtları | `consents` (amaç, politika sürümü, verilme ve geri çekilme zamanı) | Kullanıcı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
+| Bilgi tabanı editör izleri | `fault_knowledge`, `knowledge_reviews`, `knowledge_versions`, `kb_releases` (oluşturan, inceleyen ve yayımlayan kullanıcı kimlikleri, inceleme notları) | Bilgi tabanı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Denetim kayıtları | `audit_logs` (işlemi yapan, işlem, hedef kayıt, zaman, `request_id`) | Güvenlik denetimi ve hesap verebilirlik | Karar bekliyor | Karar bekliyor |
 | Uygulama logları | JSON loglar (`user_id`, `request_id`, istek yolu, durum kodu) | İşletim ve hata ayıklama | Karar bekliyor | Karar bekliyor |
 

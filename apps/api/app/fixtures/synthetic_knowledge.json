@@ -1,0 +1,258 @@
+{
+  "faults": [
+    {
+      "title": "SENTETİK Örnek Kayıt A",
+      "description": "SENTETİK açıklama A: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "low",
+      "evidence_level": "low",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı A"
+      ],
+      "safe_user_actions": [
+        "SENTETİK kullanıcı adımı A"
+      ],
+      "professional_actions": [
+        "SENTETİK uzman adımı A"
+      ],
+      "fault_codes": [
+        "SNT-001"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "year_from": 2020,
+        "year_to": 2021,
+        "engine_code": "SNT-100"
+      },
+      "symptoms": [
+        {
+          "code": "interior_rattle",
+          "is_primary": true
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak A",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-001",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Örnek Kayıt B",
+      "description": "SENTETİK açıklama B: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "medium",
+      "evidence_level": "medium",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı B"
+      ],
+      "safe_user_actions": [
+        "SENTETİK kullanıcı adımı B"
+      ],
+      "professional_actions": [
+        "SENTETİK uzman adımı B"
+      ],
+      "fault_codes": [
+        "SNT-002"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "year_from": 2020,
+        "year_to": 2020,
+        "transmission": "automatic"
+      },
+      "symptoms": [
+        {
+          "code": "gear_shift_issue",
+          "is_primary": true,
+          "when": "acceleration"
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak B",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-002",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Örnek Kayıt C",
+      "description": "SENTETİK açıklama C: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "medium",
+      "evidence_level": "high",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı C"
+      ],
+      "safe_user_actions": [
+        "SENTETİK kullanıcı adımı C"
+      ],
+      "professional_actions": [
+        "SENTETİK uzman adımı C"
+      ],
+      "fault_codes": [
+        "SNT-003"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "engine_code": "SNT-200"
+      },
+      "symptoms": [
+        {
+          "code": "engine_vibration",
+          "is_primary": true,
+          "when": "idle"
+        },
+        {
+          "code": "loss_of_power",
+          "is_primary": false
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak C",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-003",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Örnek Kayıt D",
+      "description": "SENTETİK açıklama D: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "low",
+      "evidence_level": "medium",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı D"
+      ],
+      "safe_user_actions": [
+        "SENTETİK kullanıcı adımı D"
+      ],
+      "professional_actions": [
+        "SENTETİK uzman adımı D"
+      ],
+      "fault_codes": [
+        "SNT-004"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "fuel_type": "diesel"
+      },
+      "symptoms": [
+        {
+          "code": "ac_not_working",
+          "is_primary": true
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak D",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-004",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Örnek Kayıt E",
+      "description": "SENTETİK açıklama E: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "high",
+      "evidence_level": "low",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı E"
+      ],
+      "safe_user_actions": [
+        "SENTETİK kullanıcı adımı E"
+      ],
+      "professional_actions": [
+        "SENTETİK uzman adımı E"
+      ],
+      "fault_codes": [
+        "SNT-005"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "year_from": 2021,
+        "year_to": 2021
+      },
+      "symptoms": [
+        {
+          "code": "suspension_noise",
+          "is_primary": true
+        },
+        {
+          "code": "interior_rattle",
+          "is_primary": false
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak E",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-005",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Örnek Kayıt F",
+      "description": "SENTETİK açıklama F: yalnızca geliştirme ve test için yer tutucu içeriktir.",
+      "severity": "critical",
+      "evidence_level": "medium",
+      "verification_steps": [
+        "SENTETİK doğrulama adımı F"
+      ],
+      "safe_user_actions": [],
+      "professional_actions": [
+        "SENTETİK uzman adımı F"
+      ],
+      "fault_codes": [
+        "SNT-006"
+      ],
+      "scope": {
+        "make": "Sentetik Marka A",
+        "model": "Model 1",
+        "body_type": "Sentetik Kasa Y"
+      },
+      "symptoms": [
+        {
+          "code": "brake_noise",
+          "is_primary": true,
+          "when": "braking"
+        }
+      ],
+      "sources": [
+        {
+          "source_name": "SENTETİK Kaynak F",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-REF-006",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş test verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    }
+  ]
+}

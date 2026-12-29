@@ -42,6 +42,13 @@ EXPECTED_TABLES = {
     "case_symptoms",
     "case_attachments",
     "triage_results",
+    "fault_knowledge",
+    "fault_variant_scopes",
+    "fault_symptom_links",
+    "knowledge_sources",
+    "knowledge_reviews",
+    "knowledge_versions",
+    "kb_releases",
 }
 
 

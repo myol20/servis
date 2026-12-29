@@ -7,7 +7,7 @@
 | [2](./FAZ_02_VERITABAN_VE_KIMLIK_DO_RULAMA.md) | Veritabanı ve kimlik doğrulama | H1·G4-5 | 1 | ✅ Tamamlandı |
 | [3](./FAZ_03_ARA_KATALO_U_VE_ARA_PROFILI.md) | Araç kataloğu ve profili | H2·G1-2 | 2 | ✅ Tamamlandı |
 | [4](./FAZ_04_AR_ZA_BILDIRIMI_VE_G_VENLIK_TRIYAJ.md) | Arıza bildirimi ve güvenlik triyajı | H2·G3-4 | 3 | ✅ Tamamlandı |
-| [5](./FAZ_05_KRONIK_AR_ZA_BILGI_TABAN.md) | Kronik arıza bilgi tabanı | H2·G5 | 3,4 |
+| [5](./FAZ_05_KRONIK_AR_ZA_BILGI_TABAN.md) | Kronik arıza bilgi tabanı | H2·G5 | 3,4 | ✅ Tamamlandı |
 | [6](./FAZ_06_LK_TE_HIS_MOTORU.md) | İlk teşhis motoru | H3·G1-2 | 3-5 |
 | [7](./FAZ_07_SERVIS_A_VE_HARITA.md) | Servis ağı ve harita | H3·G3-4 | 2,4 |
 | [8](./FAZ_08_USTA_PANELI_VE_VAKA_DEVRI.md) | Usta paneli ve vaka devri | H3·G5 (+H4 tampon) | 4,6,7 |

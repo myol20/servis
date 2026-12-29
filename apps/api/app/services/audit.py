@@ -35,6 +35,14 @@ class AuditAction(StrEnum):
     ATTACHMENT_CONSENT_CHANGED = "case.attachment_consent_changed"
     ATTACHMENT_ACCESSED = "case.attachment_accessed"
     ATTACHMENT_DELETED = "case.attachment_deleted"
+    KNOWLEDGE_CREATED = "knowledge.created"
+    KNOWLEDGE_UPDATED = "knowledge.updated"
+    KNOWLEDGE_DELETED = "knowledge.deleted"
+    KNOWLEDGE_SUBMITTED = "knowledge.submitted"
+    KNOWLEDGE_REVIEWED = "knowledge.reviewed"
+    KNOWLEDGE_PUBLISHED = "knowledge.published"
+    KNOWLEDGE_DEPRECATED = "knowledge.deprecated"
+    KNOWLEDGE_DRAFT_OPENED = "knowledge.draft_opened"
 
 
 def record_audit(

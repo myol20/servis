@@ -162,6 +162,7 @@ apps/api/app/repositories  Veri erişimi
 apps/api/app/models        SQLAlchemy modelleri
 apps/api/app/schemas       Pydantic şemaları
 apps/api/app/triage        Güvenlik triyajı motoru
+apps/api/app/knowledge     Bilgi tabanı yayın kapısı ve aday eşleştirme
 apps/api/rules             Sürümlü güvenlik triyajı kuralları
 apps/api/alembic           Veritabanı migration'ları
 apps/web/tailwind.config.ts  Renk, tipografi ve boşluk token'ları
@@ -206,7 +207,17 @@ uv run --locked pytest tests/test_triage.py
 
 Ek dosyalar Docker Compose'da `case-uploads` biriminde, Docker dışında `ATTACHMENT_STORAGE_DIR` klasöründe saklanır. `ATTACHMENT_SIGNING_KEY` boşsa geliştirme ortamında her açılışta geçici bir anahtar üretilir; canlı ortamda en az 32 karakterlik bir anahtar zorunludur.
 
-## 12. Sorun giderme
+## 12. Bilgi tabanı
+
+Geliştirme ortamında sentetik bilgi tabanını yüklemek için:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml exec api python -m app.fixtures.seed_knowledge
+```
+
+Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed_knowledge` çalıştırın. Komut sentetik kataloğu da yükler ve yalnızca `development` ve `test` ortamlarında çalışır. Ayrıntılar [KNOWLEDGE_BASE_GUIDE.md](KNOWLEDGE_BASE_GUIDE.md) içindedir.
+
+## 13. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

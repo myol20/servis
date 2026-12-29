@@ -12,7 +12,7 @@
 Kaynaksız/lisanssız/forum-tek-kaynaklı kayıt yayımlanamaz · kendi kaydını onaylayamaz · kapsamsız kayıt yayımlanamaz · yayımlanmış sürüm değişmez, yeni taslak açılır · `deprecated` kayıt motor tarafından kullanılmaz.
 
 ## Kabul kriterleri
-- [ ] Kaynaksız kronik arıza bilgisi yayınlanamıyor; her kayıt kaynak/tarih/kapsam/onay/sürüm içeriyor.
+- [x] Kaynaksız kronik arıza bilgisi yayınlanamıyor; her kayıt kaynak/tarih/kapsam/onay/sürüm içeriyor.
 
 **Çıkış kriteri:** Örnek araç grubu için uzman onaylı, kaynaklı kayıtlar var (bu planda sentetik).
 

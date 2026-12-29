@@ -55,6 +55,48 @@ class CaseStatus(StrEnum):
     CLOSED = "closed"
 
 
+class ReviewStatus(StrEnum):
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    PUBLISHED = "published"
+    DEPRECATED = "deprecated"
+
+
+class FaultSeverity(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class EvidenceLevel(StrEnum):
+    """Provisional scale until OD-11 is decided."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class SourceType(StrEnum):
+    MANUFACTURER_BULLETIN = "manufacturer_bulletin"
+    LICENSED_PROVIDER = "licensed_provider"
+    SERVICE_RECORD = "service_record"
+    PUBLIC_FOREIGN = "public_foreign"
+    FORUM_OR_SOCIAL = "forum_or_social"
+    SYNTHETIC = "synthetic"
+
+
+class ReviewDecision(StrEnum):
+    APPROVED = "approved"
+    CHANGES_REQUESTED = "changes_requested"
+
+
+class ReleaseAction(StrEnum):
+    PUBLISH = "publish"
+    DEPRECATE = "deprecate"
+
+
 class ConsentStatus(StrEnum):
     PENDING = "pending"
     GRANTED = "granted"

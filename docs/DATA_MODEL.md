@@ -18,9 +18,13 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `case_symptoms`: case_id, symptom_id, severity, conditions_json
 - `case_attachments`: id, case_id, storage_key, media_type, consent_status
 - `diagnostic_suggestions`: id, case_id, fault_id, rank, confidence_band, explanation, engine_version
-- `fault_knowledge`: id, variant_scope_id, title, description, severity, verification_steps, safe_user_actions, professional_actions, review_status
-- `knowledge_sources`: id, fault_id, source_name, source_url, source_type, published_at, accessed_at, license_notes
-- `knowledge_reviews`: id, fault_id, reviewer_user_id, decision, notes, reviewed_at
+- `fault_knowledge`: id, title, description, severity, verification_steps, safe_user_actions, professional_actions, review_status, evidence_level, mileage_min_km, mileage_max_km, fault_codes, warning_lights, is_synthetic, revision, active_revision, created_by_user_id, contributor_user_ids, submitted_at, created_at, updated_at
+- `fault_variant_scopes`: id, fault_id, make_id, model_id, variant_id, year_from, year_to, generation, body_type, engine_code, engine_displacement, fuel_type, transmission, market, created_at
+- `fault_symptom_links`: id, fault_id, symptom_code, is_primary, conditions_json, created_at
+- `knowledge_sources`: id, fault_id, source_name, source_url, document_reference, source_type, published_at, accessed_at, license_notes, usage_scope, market_match_verified, created_at
+- `knowledge_reviews`: id, fault_id, revision, reviewer_user_id, decision, notes, content_hash, reviewed_at
+- `knowledge_versions`: id, fault_id, revision, content_json, content_hash, review_id, approved_by_user_id, approved_at, published_by_user_id, published_at
+- `kb_releases`: id, sequence, kb_version, action, knowledge_version_id, released_by_user_id, notes, created_at
 - `service_companies`: id, legal_name, verification_status
 - `service_branches`: id, company_id, name, address, city, district, location_geography, phone, hours_json, active
 - `service_specialties`: branch_id, specialty_code
@@ -69,6 +73,21 @@ Faz 4 tabloları `apps/api/alembic/versions/0003_faz04_diagnostic_cases_and_tria
 - `case_attachments`: id, case_id, storage_key, media_type, size_bytes, consent_status (`pending | granted | revoked`), consent_updated_at, created_at. Özgün dosya adı saklanmaz.
 - `triage_results`: id, case_id, level (`normal | caution | urgent | emergency`), matched_rule_ids, rules_version, result_json, created_at. Her değerlendirme yeni bir kayıt olarak eklenir; `result_json` kullanıcıya gösterilen mesajları içerir.
 - Araç silindiğinde bağlı vakalar, vaka silindiğinde belirti, ek ve triyaj kayıtları ile depodaki dosyalar silinir.
+
+## Faz 5 uygulaması
+
+Faz 5 tabloları `apps/api/alembic/versions/0004_faz05_knowledge_base.py` ile oluşturulur. İşleyiş [KNOWLEDGE_BASE_GUIDE.md](KNOWLEDGE_BASE_GUIDE.md) içinde anlatılır.
+
+- `fault_knowledge` kaydın çalışma kopyasıdır. `review_status`: `draft | in_review | approved | published | deprecated`. `severity`: `low | medium | high | critical`. `evidence_level`: `low | medium | high` (OD-11 kararına kadar geçici ölçek); taslakta boş olabilir, yayında zorunludur.
+- `verification_steps`, `safe_user_actions`, `professional_actions`, `fault_codes` ve `warning_lights` metin listeleridir.
+- `revision` çalışma kopyasının sürüm numarasıdır. `active_revision` motorun kullanabildiği yayımlanmış sürümdür; yayında sürüm yoksa boştur.
+- `fault_variant_scopes` bir kayda birden çok kapsam bağlar. `make_id` ve `model_id` zorunludur; diğer alanlar boşsa kısıt uygulanmaz.
+- `fault_symptom_links.symptom_code` triyaj kural setindeki belirti kataloğunu kullanır. `(fault_id, symptom_code)` benzersizdir. `conditions_json` `when` koşulunu tutar.
+- `knowledge_sources.source_type`: `manufacturer_bulletin | licensed_provider | service_record | public_foreign | forum_or_social | synthetic`. `license_notes` ve `usage_scope` zorunludur. `source_url` veya `document_reference` alanlarından en az biri dolu olmalıdır.
+- `knowledge_reviews.decision`: `approved | changes_requested`. `content_hash` incelenen içeriğin özetidir.
+- `knowledge_versions` yayımlanan her sürümün değiştirilemez kopyasıdır. `(fault_id, revision)` benzersizdir.
+- `kb_releases` canlı bilgi tabanındaki her değişikliği (`publish | deprecate`) kaydeder. `kb_version` `kb-000001` biçimindedir ve benzersizdir.
+- `knowledge_versions` ve `kb_releases` üzerindeki güncelleme ve silme işlemleri veritabanı tetikleyicileriyle reddedilir. Kullanıcı bağlantıları bu nedenle `RESTRICT` olarak tanımlıdır.
 
 ## Veri ilkeleri
 

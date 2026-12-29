@@ -12,6 +12,15 @@ from app.models.enums import (
     VariantStatus,
     VerificationStatus,
 )
+from app.models.knowledge import (
+    FaultKnowledge,
+    FaultSymptomLink,
+    FaultVariantScope,
+    KbRelease,
+    KnowledgeReview,
+    KnowledgeSource,
+    KnowledgeVersion,
+)
 from app.models.service import BranchMechanic, Mechanic, ServiceBranch, ServiceCompany
 from app.models.user import AuthSession, PasswordResetToken, Role, User, UserRole
 from app.models.vehicle import (
@@ -35,6 +44,13 @@ __all__ = [
     "Consent",
     "ConsentStatus",
     "DiagnosticCase",
+    "FaultKnowledge",
+    "FaultSymptomLink",
+    "FaultVariantScope",
+    "KbRelease",
+    "KnowledgeReview",
+    "KnowledgeSource",
+    "KnowledgeVersion",
     "MaintenanceRecord",
     "MaintenanceType",
     "Mechanic",

@@ -1,0 +1,41 @@
+# KVKK Veri Envanteri (Taslak)
+
+Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki görüş değildir. Hukuki dayanaklar ve saklama süreleri [OD-30](OPEN_DECISIONS.md) kapsamında hukuk danışmanı tarafından belirlenecektir; netleşmemiş her alan "Karar bekliyor" olarak bırakılmıştır.
+
+## Envanter
+
+| Veri türü | Alanlar / konum | Amaç | Hukuki dayanak adayı | Saklama süresi |
+|---|---|---|---|---|
+| Kimlik | `users.name` | Hesap sahibini tanımlama | Karar bekliyor | Karar bekliyor |
+| İletişim (e-posta) | `users.email` | Giriş, parola sıfırlama ve hesap bildirimleri | Karar bekliyor | Karar bekliyor |
+| İletişim (telefon, isteğe bağlı) | `users.phone` | Kullanıcıyla iletişim | Karar bekliyor | Karar bekliyor |
+| Kimlik doğrulama sırrı | `users.password_hash` (Argon2id) | Kullanıcının kimliğini doğrulama | Karar bekliyor | Karar bekliyor |
+| Hesap durumu ve yetki | `users.status`, `users.created_at`, `user_roles` | Erişim kontrolü ve hesap yönetimi | Karar bekliyor | Karar bekliyor |
+| Oturum kaydı | `auth_sessions` (token hash'i, zaman damgaları), oturum çerezi | Oturumun sürdürülmesi ve iptali | Karar bekliyor | Karar bekliyor |
+| Parola sıfırlama kaydı | `password_reset_tokens` (token hash'i, zaman damgaları) | Hesap kurtarma | Karar bekliyor | Karar bekliyor |
+| İşlem güvenliği (IP ve hesap sayaçları) | Uygulama belleğindeki rate limit sayaçları (özet değer) | Kaba kuvvet ve kötüye kullanım önleme | Karar bekliyor | Karar bekliyor |
+| Araç bilgisi | `vehicles.variant_id`, `mileage_km`, `nickname`, `owner_user_id` | Araca bağlı ön değerlendirme | Karar bekliyor | Karar bekliyor |
+| Araç tanımlayıcıları (isteğe bağlı) | `vehicles.vin_encrypted`, `vehicles.plate_encrypted` | Aracın tanımlanması | Karar bekliyor | Karar bekliyor |
+| Servis şirketi ve yöneticisi | `service_companies.legal_name`, `manager_user_id`, `verification_status` | Servis ağı yönetimi ve doğrulama | Karar bekliyor | Karar bekliyor |
+| Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
+| Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `branch_mechanics` | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
+| Onay kayıtları | `consents` (amaç, politika sürümü, verilme ve geri çekilme zamanı) | Kullanıcı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
+| Denetim kayıtları | `audit_logs` (işlemi yapan, işlem, hedef kayıt, zaman, `request_id`) | Güvenlik denetimi ve hesap verebilirlik | Karar bekliyor | Karar bekliyor |
+| Uygulama logları | JSON loglar (`user_id`, `request_id`, istek yolu, durum kodu) | İşletim ve hata ayıklama | Karar bekliyor | Karar bekliyor |
+
+`vehicle_makes`, `vehicle_models` ve `vehicle_variants` katalog tablolarıdır ve tek başlarına kişiye bağlı veri içermez.
+
+## Teknik notlar
+
+- Parolalar Argon2id ile, oturum ve sıfırlama token'ları SHA-256 özetiyle saklanır.
+- Oturumun teknik geçerlilik süresi varsayılan 12 saat (2 saat hareketsizlik), sıfırlama token'ının geçerlilik süresi 30 dakikadır. Bu değerler yalnızca kullanım süresini sınırlar; kayıtların saklama veya imha süresi değildir. Süresi dolan kayıtları silen bir iş henüz yoktur.
+- VIN ve plaka sütunları şifreli veri için ayrılmıştır. Bu fazda bu alanlara veri yazan bir API yoktur.
+- Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
+- E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
+
+## Açık noktalar
+
+- Her veri türü için hukuki dayanak ve saklama süresi (OD-30).
+- Alıcı grupları, veri işleyenler ve yurt dışına aktarım değerlendirmesi (OD-23, OD-26).
+- Aydınlatma metni, onay metinleri ve ilgili kişi başvuru süreci.
+- Sonraki fazlarda eklenecek vaka, ek, randevu, mesaj ve konum verilerinin envantere işlenmesi.

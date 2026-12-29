@@ -1,6 +1,6 @@
 # Kurulum Rehberi
 
-Bu belge, Akıllı Oto Servis Platformu geliştirme ortamını temiz bir makinede sıfırdan kurmayı anlatır. Kapsam `docs/ROADMAP.md` Faz 1 ile sınırlıdır. Arayüz [ADR-001](decisions/ADR-001-mvp-kapsami.md) uyarınca Türkçe ve erişilebilirdir; [ADR-005](decisions/ADR-005-saglayicilar.md) uyarınca bu aşamada hiçbir harici sağlayıcı anahtarı gerekmez.
+Bu belge, Akıllı Oto Servis Platformu geliştirme ortamını temiz bir makinede sıfırdan kurmayı anlatır. Kapsam `docs/ROADMAP.md` Faz 1 ve Faz 2 ile sınırlıdır. Arayüz [ADR-001](decisions/ADR-001-mvp-kapsami.md) uyarınca Türkçe ve erişilebilirdir; [ADR-005](decisions/ADR-005-saglayicilar.md) uyarınca bu aşamada hiçbir harici sağlayıcı anahtarı gerekmez.
 
 ## 1. Ön koşullar
 
@@ -58,7 +58,7 @@ Windows PowerShell'de `Copy-Item .env.example .env` kullanın.
 make up
 ```
 
-Komut imajları derler ve üç servisin sağlık kontrolü geçene kadar bekler.
+Komut imajları derler, `migrate` servisiyle Alembic migration'larını uygular ve üç servisin sağlık kontrolü geçene kadar bekler. Migration'ları ayrıca çalıştırmak için `make migrate` kullanın.
 
 | Servis | Adres |
 |---|---|
@@ -103,7 +103,7 @@ API testleri varsayılan olarak bellek içi SQLite kullanır. Gerçek PostgreSQL
 TEST_DATABASE_URL=postgresql+psycopg://oto_servis:<parola>@localhost:5432/oto_servis make test-api
 ```
 
-CI bu testleri PostgreSQL + PostGIS üzerinde çalıştırır.
+Her test kendi geçici PostgreSQL şemasında çalışır ve sonunda bu şema silinir. CI bu testleri PostgreSQL + PostGIS üzerinde çalıştırır.
 
 ## 7. Pre-commit kancaları
 
@@ -127,6 +127,7 @@ API:
 
 ```bash
 cd apps/api
+uv run --env-file ../../.env alembic upgrade head
 uv run --env-file ../../.env uvicorn app.main:app --reload --port 8000
 ```
 
@@ -153,7 +154,9 @@ infra/                     Docker Compose ve Dockerfile'lar
 .github/workflows/ci.yml   Sürekli entegrasyon
 ```
 
-Hata yanıtları `{code, message, request_id}` biçimindedir. Her yanıtta `X-Request-ID` başlığı bulunur. Loglar JSON biçimindedir ve VIN, plaka, telefon ile koordinat değerleri maskelenir.
+Hata yanıtları `{code, message, request_id}` biçimindedir. Her yanıtta `X-Request-ID` başlığı bulunur. Loglar JSON biçimindedir ve VIN, plaka, telefon, e-posta, parola, token ile koordinat değerleri maskelenir.
+
+Kimlik doğrulama uçları [API_CONTRACTS.md](API_CONTRACTS.md) içinde listelenir. Oturum çerezi `Secure` olduğundan tarayıcı dışı istemcilerde HTTPS kullanın veya yalnızca yerel geliştirmede `SESSION_COOKIE_SECURE=false` ayarlayın. E-postalar geliştirme ortamında bellekteki sahte adapter'da tutulur ve dışarı gönderilmez.
 
 ## 10. Sorun giderme
 

@@ -47,6 +47,13 @@ _SENSITIVE_KEYS = frozenset(
         "cookie",
         "secret",
         "api_key",
+        "email",
+        "e_posta",
+        "eposta",
+        "password_hash",
+        "token_hash",
+        "set_cookie",
+        "session",
     }
 )
 
@@ -66,13 +73,18 @@ _SENSITIVE_SUFFIXES = (
     "_token",
     "_secret",
     "_api_key",
+    "_email",
+    "_password_hash",
+    "_token_hash",
+    "_cookie",
 )
 
 _CAMEL_CASE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 _KEY_VALUE = re.compile(
     r"(?i)(?P<key>\b(?:vin|plate|license_plate|plaka|phone|phone_number|telefon|gsm|"
-    r"lat|lon|lng|latitude|longitude|enlem|boylam|password|token|api_key)\b"
+    r"lat|lon|lng|latitude|longitude|enlem|boylam|password|password_hash|new_password|"
+    r"token|token_hash|reset_token|session_token|oto_session|cookie|api_key)\b"
     r"[\"']?\s*[:=]\s*)"
     r"(?P<value>\"[^\"]*\"|'[^']*'"
     r"|\d{2}[ -]?[A-Za-z]{1,3}[ -]?\d{2,5}\b"
@@ -99,6 +111,10 @@ _COORD_PAIR = re.compile(r"(?<![\w.])-?\d{1,3}\.\d{3,}\s*[,;/]\s*-?\d{1,3}\.\d{3
 
 _WKT_POINT = re.compile(r"(?i)\bPOINT\s*Z?\s*\([^)]*\)")
 
+_EMAIL = re.compile(r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
+
+_ARGON2 = re.compile(r"\$argon2(?:id|i|d)\$[^\s'\"]+")
+
 
 def _normalize_key(key: str) -> str:
     return _CAMEL_CASE.sub("_", key).lower().replace("-", "_").replace(" ", "_")
@@ -111,6 +127,8 @@ def is_sensitive_key(key: str) -> bool:
 
 def redact_text(text: str) -> str:
     text = _KEY_VALUE.sub(lambda m: f"{m.group('key')}{MASK}", text)
+    text = _ARGON2.sub(MASK, text)
+    text = _EMAIL.sub(MASK, text)
     text = _WKT_POINT.sub(MASK, text)
     text = _COORD_PAIR.sub(MASK, text)
     text = _VIN.sub(MASK, text)

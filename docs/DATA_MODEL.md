@@ -30,6 +30,19 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `consents`: id, user_id, purpose, policy_version, granted_at, withdrawn_at
 - `audit_logs`: id, actor_user_id, action, entity_type, entity_id, created_at, metadata_json
 
+## Faz 2 uygulaması
+
+Faz 2 tabloları `apps/api/alembic/versions/0001_faz02_faz_02_initial_schema.py` ile oluşturulur. Tüm birincil anahtarlar UUID `id` alanıdır; `user_roles` ve `branch_mechanics` çiftleri ayrıca benzersizdir.
+
+- `roles`: id, name
+- `user_roles`: id, user_id, role_id, granted_by_user_id, granted_at
+- `auth_sessions`: id, user_id, token_hash, expires_at, last_seen_at, revoked_at, created_at
+- `password_reset_tokens`: id, user_id, token_hash, expires_at, used_at, created_at
+- `vehicles.vin_encrypted` ve `vehicles.plate_encrypted` isteğe bağlı ikili alanlardır. `variant_id` bilinmeyen varyant için boş bırakılabilir.
+- `vehicle_variants.engine_displacement` cm³ cinsindendir.
+- `service_companies.manager_user_id`, servis yöneticisinin hangi şirketi yönettiğini belirler (varsayım: şirket başına bir yönetici).
+- `service_branches.location_geography` Faz 7'de PostGIS alanıyla eklenecektir.
+
 ## Veri ilkeleri
 
 - VIN/plaka gibi tanımlayıcılar gerekmiyorsa toplanmaz; gerekiyorsa şifreleme, erişim kısıtı ve saklama süresi uygulanır.

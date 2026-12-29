@@ -33,5 +33,5 @@ Bu doküman hukuki görüş değildir. Canlıya çıkmadan önce Türkiye'de KVK
 ## Canlıya çıkış öncesi
 - Aydınlatma metni, gizlilik politikası, çerez yönetimi ve gerekli açık rıza metinleri.
 - Veri işleyenlerle sözleşmeler ve yurt dışına veri aktarımı değerlendirmesi.
-- Veri envanteri, saklama-imha politikası ve ilgili kişi başvuru süreci.
+- Veri envanteri ([taslak](KVKK_VERI_ENVANTERI.md)), saklama-imha politikası ve ilgili kişi başvuru süreci.
 - Güvenlik testi ve olay müdahale planı.

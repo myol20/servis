@@ -3,10 +3,21 @@
 Tüm endpoint'ler `/api/v1` altında; JSON; Pydantic validasyonu; standart hata formatı.
 
 ## Auth
-- `POST /auth/register`
-- `POST /auth/login`
-- `POST /auth/logout`
-- `POST /auth/forgot-password`
+- `POST /auth/register` — `{name, email, password, phone?}` → `202`. Mevcut e-posta için de aynı yanıt döner.
+- `POST /auth/login` — `{email, password}` → `200` kullanıcı özeti ve `oto_session` çerezi. Hata `401 invalid_credentials`, sınır aşımı `429`.
+- `POST /auth/logout` → `204`.
+- `GET /auth/me` → oturumdaki kullanıcı.
+- `POST /auth/forgot-password` — `{email}` → `202`.
+- `POST /auth/reset-password` — `{token, new_password}` → `204`. Geçersiz, süresi geçmiş veya kullanılmış token `400 invalid_reset_token`.
+
+Parola 12–128 karakter olmalıdır. Oturum çereziyle yapılan isteklerde istemci `credentials: "include"` kullanır.
+
+## Yönetici (`platform_admin`)
+- `POST /admin/users/{user_id}/roles` — `{role}`
+- `DELETE /admin/users/{user_id}/roles/{role}`
+- `PATCH /admin/users/{user_id}/status` — `{status: active | suspended}`
+
+Yetki yanıtları: oturum yoksa `401`, rol yetersizse `403`, kaynak yoksa veya başkasına aitse `404`. Ayrıntılar [ADR-006](decisions/ADR-006-oturum-ve-yetki.md) içindedir.
 
 ## Araçlar
 - `GET /vehicle-catalog/makes`

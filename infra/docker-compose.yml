@@ -20,6 +20,23 @@ services:
       retries: 10
       start_period: 10s
 
+  migrate:
+    build:
+      context: ../apps/api
+      dockerfile: ../../infra/api.Dockerfile
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-oto_servis}
+      POSTGRES_USER: ${POSTGRES_USER:-oto_servis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlanmalı}
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build:
       context: ../apps/api
@@ -35,11 +52,19 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-oto_servis}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlanmalı}
       CORS_ORIGINS: '["http://localhost:${WEB_PORT:-3000}"]'
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-lax}
+      SESSION_TTL_MINUTES: ${SESSION_TTL_MINUTES:-720}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
+      PASSWORD_RESET_TTL_MINUTES: ${PASSWORD_RESET_TTL_MINUTES:-30}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-http://localhost:${WEB_PORT:-3000}/sifre-sifirla}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD

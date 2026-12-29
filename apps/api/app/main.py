@@ -10,11 +10,18 @@ from app.core.config import Settings, get_settings
 from app.core.db import build_engine
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
-from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.middleware import REQUEST_ID_HEADER, CsrfOriginMiddleware, RequestContextMiddleware
+from app.core.rate_limit import RateLimiter
+from app.core.security import PasswordHasher
 from app.schemas.error import ErrorResponse
+from app.services.email import EmailSender, build_email_sender
 
 
-def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    engine: Engine | None = None,
+    email_sender: EmailSender | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     engine = engine or build_engine(settings)
@@ -32,9 +39,14 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     )
     app.state.settings = settings
     app.state.engine = engine
+    app.state.password_hasher = PasswordHasher(settings)
+    app.state.rate_limiter = RateLimiter(settings.rate_limit_window_seconds)
+    app.state.email_sender = email_sender or build_email_sender(settings.environment)
 
     register_error_handlers(app)
     app.include_router(api_router)
+
+    app.add_middleware(CsrfOriginMiddleware, allowed_origins=settings.cors_origins)
 
     app.add_middleware(
         CORSMiddleware,

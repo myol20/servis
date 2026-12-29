@@ -26,11 +26,39 @@ _DEFAULT_MESSAGES = {
 class AppError(Exception):
     """Domain error raised by services and rendered in the standard format."""
 
-    def __init__(self, code: str, message: str, status_code: int = 400) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        status_code: int = 400,
+        headers: Mapping[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
+        self.headers = headers
+
+
+def unauthorized(message: str = _DEFAULT_MESSAGES[401], code: str = "unauthorized") -> AppError:
+    return AppError(code, message, 401)
+
+
+def forbidden(message: str = _DEFAULT_MESSAGES[403], code: str = "forbidden") -> AppError:
+    return AppError(code, message, 403)
+
+
+def not_found() -> AppError:
+    return AppError("not_found", _DEFAULT_MESSAGES[404], 404)
+
+
+def too_many_requests(retry_after: int) -> AppError:
+    return AppError(
+        "too_many_requests",
+        _DEFAULT_MESSAGES[429],
+        429,
+        headers={"Retry-After": str(max(1, retry_after))},
+    )
 
 
 def error_response(
@@ -50,7 +78,7 @@ def internal_error_response() -> JSONResponse:
 async def _app_error_handler(_: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, AppError):
         return internal_error_response()
-    return error_response(exc.status_code, exc.code, exc.message)
+    return error_response(exc.status_code, exc.code, exc.message, exc.headers)
 
 
 async def _http_error_handler(_: Request, exc: Exception) -> JSONResponse:

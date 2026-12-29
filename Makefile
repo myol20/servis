@@ -4,7 +4,7 @@ UV := uv run --directory $(API) --locked
 NPM := npm --prefix $(WEB)
 COMPOSE := docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: install up down logs lint format typecheck test test-api test-web test-e2e
+.PHONY: install up down logs migrate lint format typecheck test test-api test-web test-e2e
 
 install:
 	uv sync --directory $(API) --locked
@@ -19,6 +19,9 @@ down:
 
 logs:
 	$(COMPOSE) logs --follow
+
+migrate:
+	$(COMPOSE) run --rm migrate
 
 lint:
 	$(UV) ruff check .

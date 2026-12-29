@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -21,6 +22,40 @@ class Settings(BaseSettings):
     db_connect_timeout: int = Field(default=3, ge=1, le=30)
 
     cors_origins: list[str] = ["http://localhost:3000"]
+
+    session_cookie_name: str = "oto_session"
+    session_cookie_secure: bool = True
+    session_cookie_samesite: Literal["lax", "strict"] = "lax"
+    session_ttl_minutes: int = Field(default=720, ge=5, le=10080)
+    session_idle_minutes: int = Field(default=120, ge=5, le=10080)
+
+    password_reset_ttl_minutes: int = Field(default=30, ge=5, le=1440)
+    password_reset_url: str = "http://localhost:3000/sifre-sifirla"  # noqa: S105
+
+    argon2_time_cost: int = Field(default=3, ge=1)
+    argon2_memory_cost: int = Field(default=65536, ge=8)
+    argon2_parallelism: int = Field(default=4, ge=1)
+
+    rate_limit_window_seconds: int = Field(default=900, ge=1)
+    login_max_failures_per_pair: int = Field(default=5, ge=1)
+    login_max_failures_per_account: int = Field(default=10, ge=1)
+    login_max_failures_per_ip: int = Field(default=30, ge=1)
+    register_max_per_ip: int = Field(default=10, ge=1)
+    forgot_password_max_per_ip: int = Field(default=10, ge=1)
+    forgot_password_max_per_account: int = Field(default=3, ge=1)
+    reset_password_max_per_ip: int = Field(default=10, ge=1)
+
+    @model_validator(mode="after")
+    def _enforce_production_security(self) -> Self:
+        if self.environment in {"development", "test"}:
+            return self
+        if not self.session_cookie_secure:
+            raise ValueError("session_cookie_secure must be enabled outside development/test")
+        if self.argon2_memory_cost < 19456 or self.argon2_time_cost < 2:
+            raise ValueError("Argon2id parameters are below the OWASP minimum")
+        if "*" in self.cors_origins:
+            raise ValueError("Wildcard CORS origin is not allowed with credentialed sessions")
+        return self
 
     @property
     def database_url(self) -> URL:

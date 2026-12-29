@@ -6,7 +6,7 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.errors import internal_error_response
+from app.core.errors import error_response, internal_error_response
 from app.core.logging import request_id_var
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -66,3 +66,33 @@ class RequestContextMiddleware:
             )
         finally:
             request_id_var.reset(token)
+
+
+_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+class CsrfOriginMiddleware:
+    """Rejects state-changing browser requests coming from untrusted origins."""
+
+    def __init__(self, app: ASGIApp, allowed_origins: list[str]) -> None:
+        self.app = app
+        self._allowed = frozenset(origin.rstrip("/") for origin in allowed_origins)
+
+    def _is_trusted(self, scope: Scope) -> bool:
+        headers = Headers(scope=scope)
+        origin = headers.get("origin")
+        if origin is None:
+            return headers.get("sec-fetch-site") not in {"cross-site", "same-site"}
+        own_origin = f"{scope.get('scheme', 'http')}://{headers.get('host', '')}"
+        return origin in self._allowed or origin == own_origin
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] == "http"
+            and scope["method"] not in _SAFE_METHODS
+            and not self._is_trusted(scope)
+        ):
+            response = error_response(403, "csrf_rejected", "İstek kaynağı doğrulanamadı.")
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)

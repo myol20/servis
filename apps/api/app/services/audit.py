@@ -1,0 +1,47 @@
+import uuid
+from collections.abc import Mapping
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.core.logging import request_id_var
+from app.core.redaction import redact
+from app.models import AuditLog
+from app.repositories.resources import AuditRepository
+
+
+class AuditAction(StrEnum):
+    USER_REGISTERED = "auth.register"
+    LOGIN = "auth.login"
+    LOGOUT = "auth.logout"
+    RESET_REQUESTED = "auth.password_reset_requested"
+    RESET_COMPLETED = "auth.password_reset"
+    ROLE_GRANTED = "role.granted"
+    ROLE_REVOKED = "role.revoked"
+    ADMIN_USER_STATUS_CHANGED = "admin.user_status_changed"
+
+
+def record_audit(
+    db: Session,
+    action: AuditAction,
+    *,
+    actor_user_id: uuid.UUID | None,
+    entity_type: str,
+    entity_id: uuid.UUID | None,
+    metadata: Mapping[str, Any] | None = None,
+) -> AuditLog:
+    """Add an audit entry to the caller's transaction; the caller commits."""
+    details: dict[str, Any] = redact(dict(metadata or {}))
+    request_id = request_id_var.get()
+    if request_id:
+        details["request_id"] = request_id
+    entry = AuditLog(
+        actor_user_id=actor_user_id,
+        action=action.value,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        metadata_json=details,
+    )
+    AuditRepository(db).add(entry)
+    return entry

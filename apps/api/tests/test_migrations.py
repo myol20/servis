@@ -59,7 +59,10 @@ EXPECTED_TABLES = {
 
 
 def _tables(engine: Engine) -> set[str]:
-    return set(inspect(engine).get_table_names()) - {"alembic_version"}
+    inspector = inspect(engine)
+    # Naming the schema keeps PostGIS tables from ``public`` out of the listing.
+    schema = inspector.default_schema_name if engine.dialect.name == "postgresql" else None
+    return set(inspector.get_table_names(schema=schema)) - {"alembic_version"}
 
 
 def test_migration_upgrade_downgrade_upgrade(engine: Engine) -> None:
@@ -122,7 +125,16 @@ def test_faz03_migration_backfills_existing_rows(engine: Engine) -> None:
 
 def test_models_match_migrations(migrated_engine: Engine) -> None:
     with migrated_engine.connect() as connection:
-        context = MigrationContext.configure(connection, opts={"compare_type": True})
+        context = MigrationContext.configure(
+            connection,
+            opts={
+                "compare_type": True,
+                # Ignore tables owned by extensions such as PostGIS.
+                "include_object": lambda obj, name, type_, reflected, compare_to: (
+                    not (type_ == "table" and name == "spatial_ref_sys")
+                ),
+            },
+        )
         assert compare_metadata(context, Base.metadata) == []
 
 

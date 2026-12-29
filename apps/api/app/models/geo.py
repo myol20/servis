@@ -50,8 +50,12 @@ def distance_m(a: GeoPoint, b: GeoPoint) -> float:
 class Geography(UserDefinedType[str]):
     cache_ok = True
 
+    def __init__(self, geometry_type: str = "Point", srid: int | str = 4326) -> None:
+        self.geometry_type = geometry_type
+        self.srid = int(srid)
+
     def get_col_spec(self, **_: Any) -> str:
-        return "geography(Point,4326)"
+        return f"geography({self.geometry_type},{self.srid})"
 
 
 # Lets reflection recognise the column so migrations can be compared with the models.

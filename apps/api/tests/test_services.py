@@ -28,7 +28,7 @@ from app.models import (
     User,
 )
 from app.models.base import utcnow
-from app.models.geo import GeoPoint, GeoPointType
+from app.models.geo import Geography, GeoPoint, GeoPointType
 from app.services.appointments import SHARE_POLICY_VERSION
 from app.services.geocoding import (
     FixtureGeocoder,
@@ -637,3 +637,5 @@ def test_service_fixture_is_explicitly_synthetic(network: FastAPI, engine: Engin
 def test_geography_reads_postgis_ewkb(engine: Engine) -> None:
     ewkb = struct.pack("<BIIdd", 1, 0x20000001, 4326, 35.25, 39.5).hex()
     assert GeoPointType().process_result_value(ewkb, engine.dialect) == GeoPoint(39.5, 35.25)
+    # Reflection passes the column's type arguments as strings.
+    assert Geography("Point", "4326").get_col_spec() == Geography().get_col_spec()

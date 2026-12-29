@@ -2,6 +2,8 @@
 
 Bu doküman hukuki görüş değildir. Canlıya çıkmadan önce Türkiye'de KVKK ve ilgili tüketici/elektronik ticaret mevzuatını bilen hukuk danışmanı incelemesi gerekir.
 
+Faz 10 çıktıları: [THREAT_MODEL](THREAT_MODEL.md), [OWASP_CHECKLIST](OWASP_CHECKLIST.md), [INCIDENT_RESPONSE](INCIDENT_RESPONSE.md), [OPERATIONS_RUNBOOK](OPERATIONS_RUNBOOK.md), [GO_LIVE_CHECKLIST](GO_LIVE_CHECKLIST.md), [Aydınlatma metni](kvkk/AYDINLATMA_METNI.md), [Gizlilik politikası](kvkk/GIZLILIK_POLITIKASI.md), [Açık rıza metinleri](kvkk/ACIK_RIZA_METINLERI.md).
+
 ## Tasarım ilkeleri
 - Amaçla sınırlı ve gerekli kadar veri topla.
 - Konum iznini açıkça iste; izin reddedilirse il/ilçe ile arama sun.

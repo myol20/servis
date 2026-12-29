@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import AuthSession, PasswordResetToken, Role, RoleName, User
+from app.models import AuthSession, MfaCredential, PasswordResetToken, Role, RoleName, User
 
 
 class UserRepository:
@@ -84,3 +84,22 @@ class PasswordResetRepository:
             .where(PasswordResetToken.user_id == user_id, PasswordResetToken.used_at.is_(None))
             .values(used_at=now)
         )
+
+
+class MfaRepository:
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    def get(self, user_id: uuid.UUID, *, lock: bool = False) -> MfaCredential | None:
+        query = select(MfaCredential).where(MfaCredential.user_id == user_id)
+        if lock:
+            query = query.with_for_update()
+        return self._db.scalar(query)
+
+    def add(self, credential: MfaCredential) -> None:
+        self._db.add(credential)
+        self._db.flush()
+
+    def delete(self, credential: MfaCredential) -> None:
+        self._db.delete(credential)
+        self._db.flush()

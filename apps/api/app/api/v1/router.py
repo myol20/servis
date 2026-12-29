@@ -10,6 +10,7 @@ from app.api.v1 import (
     feedback,
     health,
     mechanic,
+    privacy,
     service_management,
     services,
     vehicle_catalog,
@@ -30,3 +31,4 @@ api_router.include_router(service_management.router)
 api_router.include_router(appointments.router)
 api_router.include_router(mechanic.router)
 api_router.include_router(feedback.router)
+api_router.include_router(privacy.router)

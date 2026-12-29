@@ -66,6 +66,14 @@ _SENSITIVE_KEYS = frozenset(
         "signing_key",
         "ml_export_salt",
         "salt",
+        "mfa_code",
+        "otp",
+        "totp",
+        "otpauth_uri",
+        "recovery_code",
+        "recovery_codes",
+        "recovery_code_hashes",
+        "secret_encrypted",
     }
 )
 
@@ -98,7 +106,8 @@ _CAMEL_CASE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _KEY_VALUE = re.compile(
     r"(?i)(?P<key>\b(?:vin|plate|license_plate|plaka|phone|phone_number|telefon|gsm|"
     r"lat|lon|lng|latitude|longitude|enlem|boylam|password|password_hash|new_password|"
-    r"token|token_hash|reset_token|session_token|oto_session|cookie|api_key|signature)\b"
+    r"token|token_hash|reset_token|session_token|oto_session|cookie|api_key|signature|"
+    r"secret|mfa_code|otp|totp|recovery_code)\b"
     r"[\"']?\s*[:=]\s*)"
     r"(?P<value>\"[^\"]*\"|'[^']*'"
     r"|\d{2}[ -]?[A-Za-z]{1,3}[ -]?\d{2,5}\b"
@@ -129,6 +138,10 @@ _EMAIL = re.compile(r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
 
 _ARGON2 = re.compile(r"\$argon2(?:id|i|d)\$[^\s'\"]+")
 
+_BEARER = re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}")
+
+_OTPAUTH = re.compile(r"(?i)otpauth://\S+")
+
 
 def _normalize_key(key: str) -> str:
     return _CAMEL_CASE.sub("_", key).lower().replace("-", "_").replace(" ", "_")
@@ -140,6 +153,8 @@ def is_sensitive_key(key: str) -> bool:
 
 
 def redact_text(text: str) -> str:
+    text = _OTPAUTH.sub(MASK, text)
+    text = _BEARER.sub(rf"\1 {MASK}", text)
     text = _KEY_VALUE.sub(lambda m: f"{m.group('key')}{MASK}", text)
     text = _ARGON2.sub(MASK, text)
     text = _EMAIL.sub(MASK, text)

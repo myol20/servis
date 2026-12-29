@@ -42,7 +42,7 @@ from app.services.diagnostic import discard_objects
 from app.services.geocoding import GeocodeQuery, Geocoder, safe_geocode
 from app.services.service_search import coordinates_of
 from app.services.sms import CodeHasher, SmsMessage, SmsSender, generate_code
-from app.services.storage import AttachmentStorage, StorageError
+from app.services.storage import AttachmentStorage, StorageError, scan_upload
 
 logger = logging.getLogger(__name__)
 
@@ -417,6 +417,7 @@ class ServiceNetworkService:
             ApplicationStatus.IN_REVIEW.value,
         }:
             raise AppError("application_closed", "Bu başvuruya belge eklenemez.", 409)
+        scan_upload(self._storage, content, self._settings.attachment_max_bytes)
         media_type = validate_document(
             content, content_type, extension, self._settings.attachment_max_bytes
         )

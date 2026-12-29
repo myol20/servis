@@ -1,12 +1,11 @@
 import json
 import logging
-import urllib.request
 from typing import Protocol
-from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.core.ssrf import Destination, UnsafeUrlError, parse_destination, post_json
 from app.schemas.vehicle import VinSuggestion
 
 logger = logging.getLogger(__name__)
@@ -36,19 +35,16 @@ class NullVinDecoder:
         return None
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args: object, **kwargs: object) -> None:
-        return None
-
-
 class HttpVinDecoder:
     """Optional adapter for a JSON provider that accepts ``{"vin": ...}`` via POST."""
 
-    def __init__(self, url: str, api_key: str, timeout: float) -> None:
-        self._url = url
+    def __init__(
+        self, destination: Destination, api_key: str, timeout: float, *, allow_private: bool
+    ) -> None:
+        self._destination = destination
         self._api_key = api_key
         self._timeout = timeout
-        self._opener = urllib.request.build_opener(_NoRedirect())
+        self._allow_private = allow_private
 
     @property
     def enabled(self) -> bool:
@@ -58,12 +54,16 @@ class HttpVinDecoder:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
-        request = urllib.request.Request(  # noqa: S310 - scheme is validated in build_vin_decoder
-            self._url, data=json.dumps({"vin": vin}).encode(), headers=headers, method="POST"
-        )
         try:
-            with self._opener.open(request, timeout=self._timeout) as response:
-                payload = json.loads(response.read(_MAX_RESPONSE_BYTES))
+            raw = post_json(
+                self._destination,
+                json.dumps({"vin": vin}).encode(),
+                headers,
+                timeout=self._timeout,
+                max_bytes=_MAX_RESPONSE_BYTES,
+                allow_private=self._allow_private,
+            )
+            payload = json.loads(raw)
         except (OSError, ValueError) as exc:
             logger.warning("vin_decoder_failed", extra={"error_type": type(exc).__name__})
             raise VinDecoderError from None
@@ -81,12 +81,18 @@ class HttpVinDecoder:
 def build_vin_decoder(settings: Settings) -> VinDecoder:
     if settings.vin_decoder_provider == "none":
         return NullVinDecoder()
-    parts = urlsplit(settings.vin_decoder_url)
-    allowed = {"https", "http"} if settings.environment in {"development", "test"} else {"https"}
-    if parts.scheme not in allowed or not parts.netloc:
-        raise ValueError("VIN_DECODER_URL must be a valid HTTPS URL")
+    allow_private = settings.is_development and settings.outbound_allow_private_hosts
+    try:
+        destination = parse_destination(
+            settings.vin_decoder_url,
+            allow_http=settings.is_development,
+            allow_private=allow_private,
+        )
+    except UnsafeUrlError:
+        raise ValueError("VIN_DECODER_URL must be a valid public HTTPS URL") from None
     return HttpVinDecoder(
-        settings.vin_decoder_url,
+        destination,
         settings.vin_decoder_api_key.get_secret_value(),
         settings.vin_decoder_timeout_seconds,
+        allow_private=allow_private,
     )

@@ -46,7 +46,14 @@ from app.models.service import (
     ServiceDocument,
     ServiceSpecialty,
 )
-from app.models.user import AuthSession, PasswordResetToken, Role, User, UserRole
+from app.models.user import (
+    AuthSession,
+    MfaCredential,
+    PasswordResetToken,
+    Role,
+    User,
+    UserRole,
+)
 from app.models.vehicle import (
     MaintenanceRecord,
     VariantVerificationRequest,
@@ -85,6 +92,7 @@ __all__ = [
     "MaintenanceType",
     "Mechanic",
     "MechanicDocument",
+    "MfaCredential",
     "PasswordResetToken",
     "PhoneVerification",
     "RepairOutcome",

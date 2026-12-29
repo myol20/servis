@@ -330,7 +330,13 @@ def test_http_vin_decoder_is_enabled_by_configuration(settings: Settings) -> Non
     try:
         url = f"http://127.0.0.1:{server.server_port}/decode"
         decoder = build_vin_decoder(
-            settings.model_copy(update={"vin_decoder_provider": "http", "vin_decoder_url": url})
+            settings.model_copy(
+                update={
+                    "vin_decoder_provider": "http",
+                    "vin_decoder_url": url,
+                    "outbound_allow_private_hosts": True,
+                }
+            )
         )
         assert isinstance(decoder, HttpVinDecoder)
         result = decoder.decode(VIN)

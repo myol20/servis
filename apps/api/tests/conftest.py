@@ -47,6 +47,8 @@ def settings(tmp_path: Path) -> Settings:
         argon2_memory_cost=8,
         argon2_parallelism=1,
         register_max_per_ip=100,
+        # Feature suites act as staff directly; tests/test_security.py enables enforcement.
+        mfa_enforced=False,
         vehicle_data_encryption_key=SecretStr(base64.b64encode(os.urandom(32)).decode()),
     )
 

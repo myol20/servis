@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -7,7 +8,9 @@ export const metadata: Metadata = {
   description: "Aracınız için arıza ön değerlendirmesi ve doğrulanmış servis ağı.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Render per request so the CSP nonce from proxy.ts is applied to every script.
+  await connection();
   return (
     <html lang="tr">
       <body>

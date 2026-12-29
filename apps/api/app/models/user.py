@@ -1,10 +1,17 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, CreatedAt, UUIDPrimaryKey, enum_check, utcnow
+from app.models.base import Base, CreatedAt, JsonType, UUIDPrimaryKey, enum_check, utcnow
 from app.models.enums import RoleName, UserStatus
 
 
@@ -45,10 +52,19 @@ class User(UUIDPrimaryKey, CreatedAt, Base):
     status: Mapped[str] = mapped_column(
         String(16), default=UserStatus.ACTIVE.value, server_default=UserStatus.ACTIVE.value
     )
+    # Set when the account holder deleted the account; the row stays as an anonymized tombstone.
+    deleted_at: Mapped[datetime | None]
 
     user_roles: Mapped[list[UserRole]] = relationship(
         foreign_keys=[UserRole.user_id], cascade="all, delete-orphan", lazy="selectin"
     )
+    mfa_credential: Mapped["MfaCredential | None"] = relationship(
+        lazy="selectin", viewonly=True, uselist=False
+    )
+
+    @property
+    def mfa_enabled(self) -> bool:
+        return self.mfa_credential is not None and self.mfa_credential.confirmed_at is not None
 
     @property
     def roles(self) -> frozenset[str]:
@@ -68,8 +84,23 @@ class AuthSession(UUIDPrimaryKey, CreatedAt, Base):
     expires_at: Mapped[datetime]
     last_seen_at: Mapped[datetime] = mapped_column(default=utcnow)
     revoked_at: Mapped[datetime | None]
+    mfa_verified_at: Mapped[datetime | None]
 
     user: Mapped[User] = relationship(lazy="joined")
+
+
+class MfaCredential(UUIDPrimaryKey, CreatedAt, Base):
+    __tablename__ = "mfa_credentials"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    # AES-256-GCM ciphertext of the base32 TOTP secret.
+    secret_encrypted: Mapped[bytes] = mapped_column(LargeBinary)
+    confirmed_at: Mapped[datetime | None]
+    # Last accepted TOTP time step, so a code cannot be replayed.
+    last_used_step: Mapped[int | None] = mapped_column(BigInteger)
+    recovery_code_hashes: Mapped[list[str]] = mapped_column(JsonType, default=list)
 
 
 class PasswordResetToken(UUIDPrimaryKey, CreatedAt, Base):

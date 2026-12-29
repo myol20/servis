@@ -28,6 +28,8 @@ from app.services.feedback import FeedbackService
 from app.services.health import HealthService
 from app.services.knowledge import KnowledgeService
 from app.services.mechanics import MechanicService
+from app.services.mfa import MfaService, ensure_mfa
+from app.services.privacy import PrivacyService
 from app.services.service_network import ServiceNetworkService
 from app.services.service_search import ServiceSearchService
 from app.services.variant_review import VariantReviewService
@@ -193,6 +195,30 @@ def get_feedback_service(request: Request, db: DbSession) -> FeedbackService:
 Feedback = Annotated[FeedbackService, Depends(get_feedback_service)]
 
 
+def get_mfa_service(request: Request, db: DbSession) -> MfaService:
+    state = request.app.state
+    return MfaService(
+        db, state.settings, state.field_cipher, state.password_hasher, state.rate_limiter
+    )
+
+
+def get_privacy_service(request: Request, db: DbSession) -> PrivacyService:
+    state = request.app.state
+    return PrivacyService(
+        db,
+        state.settings,
+        state.field_cipher,
+        state.password_hasher,
+        state.rate_limiter,
+        state.attachment_storage,
+        state.document_storage,
+    )
+
+
+Mfa = Annotated[MfaService, Depends(get_mfa_service)]
+Privacy = Annotated[PrivacyService, Depends(get_privacy_service)]
+
+
 @dataclass(frozen=True)
 class Pagination:
     limit: int
@@ -226,12 +252,17 @@ def get_current_session(token: SessionToken, auth: Auth) -> AuthSession:
 CurrentSession = Annotated[AuthSession, Depends(get_current_session)]
 
 
-def require_role(*roles: RoleName) -> Callable[[AuthSession], User]:
-    """Dependency that admits users holding at least one of ``roles``."""
+def require_role(*roles: RoleName, mfa: bool = True) -> Callable[[AuthSession, Settings], User]:
+    """Dependency that admits users holding at least one of ``roles``.
+
+    ``mfa=False`` is reserved for the endpoints needed to complete or leave a session.
+    """
     if not roles:
         raise ValueError("require_role needs at least one role")
 
-    def dependency(session: CurrentSession) -> User:
+    def dependency(session: CurrentSession, settings: AppSettings) -> User:
+        if mfa:
+            ensure_mfa(settings, session)
         return ensure_role(session.user, *roles)
 
     dependency.required_roles = roles  # type: ignore[attr-defined]

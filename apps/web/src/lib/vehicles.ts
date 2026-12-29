@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   roles: string[];
+  mfa_pending?: boolean;
 }
 
 export interface Make {

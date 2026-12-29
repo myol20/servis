@@ -159,3 +159,10 @@ Faz 9 değişiklikleri `apps/api/alembic/versions/0008_faz09_feedback_and_labels
 - Kullanıcı/usta geri bildirimi ayrı saklanır; ham metin otomatik olarak eğitim etiketi sayılmaz.
 - Konum için mümkün olduğunca arama anında ve izinli kullanım; sürekli takip yok.
 - Her kritik öneride kullanılan bilgi tabanı sürümü kaydedilir.
+
+## Faz 10 uygulaması
+
+- `mfa_credentials`: id, user_id, secret_encrypted, confirmed_at, last_used_step, recovery_code_hashes, created_at
+- `auth_sessions.mfa_verified_at`: oturumun ikinci faktörü geçtiği zaman.
+- `users.deleted_at`: hesap silindiğinde anonimleştirilen kullanıcı satırının zamanı.
+- `audit_logs` kayıtları veritabanı tetikleyicisiyle değiştirilemez.

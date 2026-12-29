@@ -45,6 +45,34 @@ class UserResponse(BaseModel):
     email: str
     status: UserStatus
     roles: list[RoleName]
+    # True while this session still has to complete the second factor.
+    mfa_pending: bool = False
+
+
+MfaCode = Annotated[SecretStr, Field(min_length=6, max_length=32)]
+
+
+class MfaEnrollRequest(StrictRequest):
+    password: Password
+
+
+class MfaCodeRequest(StrictRequest):
+    code: MfaCode
+
+
+class MfaStatusResponse(BaseModel):
+    required: bool
+    enabled: bool
+    verified: bool
+
+
+class MfaEnrollResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class MfaConfirmResponse(BaseModel):
+    recovery_codes: list[str]
 
 
 class RoleGrantRequest(StrictRequest):

@@ -20,8 +20,9 @@ from app.services.attachments import build_url_signer
 from app.services.diagnosis import DiagnosisEngine, default_config, load_config
 from app.services.email import EmailSender, build_email_sender
 from app.services.geocoding import build_geocoder
+from app.services.malware import build_scanner
 from app.services.sms import build_code_hasher, build_sms_sender
-from app.services.storage import LocalAttachmentStorage, build_attachment_storage
+from app.services.storage import LocalAttachmentStorage, ScannedStorage, build_attachment_storage
 from app.services.vin_decoder import VinDecoder, build_vin_decoder
 from app.triage import default_engine
 
@@ -45,6 +46,9 @@ def create_app(
         title=settings.app_name,
         version=settings.app_version,
         lifespan=lifespan,
+        docs_url="/docs" if settings.is_development else None,
+        redoc_url="/redoc" if settings.is_development else None,
+        openapi_url="/openapi.json" if settings.is_development else None,
         responses={422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
     )
     app.state.settings = settings
@@ -63,12 +67,16 @@ def create_app(
         else default_config(),
         allow_synthetic=settings.environment in {"development", "test"},
     )
-    app.state.attachment_storage = build_attachment_storage(settings)
+    app.state.malware_scanner = build_scanner(settings)
+    app.state.attachment_storage = build_attachment_storage(settings, app.state.malware_scanner)
     app.state.url_signer = build_url_signer(settings)
     app.state.geocoder = build_geocoder(settings)
     app.state.sms_sender = build_sms_sender(settings)
     app.state.code_hasher = build_code_hasher(settings)
-    app.state.document_storage = LocalAttachmentStorage(Path(settings.service_document_storage_dir))
+    app.state.document_storage = ScannedStorage(
+        LocalAttachmentStorage(Path(settings.service_document_storage_dir)),
+        app.state.malware_scanner,
+    )
 
     register_error_handlers(app)
     app.include_router(api_router)
@@ -83,7 +91,7 @@ def create_app(
         allow_headers=["*"],
         expose_headers=[REQUEST_ID_HEADER],
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, hsts_max_age=settings.hsts_max_age_seconds)
     return app
 
 

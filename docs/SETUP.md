@@ -164,6 +164,7 @@ apps/api/app/schemas       Pydantic şemaları
 apps/api/app/triage        Güvenlik triyajı motoru
 apps/api/app/knowledge     Bilgi tabanı yayın kapısı ve aday eşleştirme
 apps/api/app/ml            ML veri hazırlığı, anonim aktarım ve offline değerlendirme
+apps/api/app/ops           Şifreli yedekleme ve geri yükleme tatbikatı
 apps/api/rules             Sürümlü güvenlik triyajı kuralları
 apps/api/alembic           Veritabanı migration'ları
 apps/web/tailwind.config.ts  Renk, tipografi ve boşluk token'ları
@@ -269,7 +270,34 @@ uv run --locked python -m app.ml.cli evaluate --dataset ml-exports/deneme/datase
 
 `make ml-export OUT=ml-exports/deneme` aynı dışa aktarımı çalıştırır. `ml-exports/` Git tarafından yok sayılır. Eşikler `apps/api/config/ml_readiness.yaml` dosyasındadır ve `ML_READINESS_CONFIG_PATH` veya `--config` ile değiştirilebilir. Bu komutlar model eğitmez. Ayrıntılar [ML_LABEL_GUIDE.md](ML_LABEL_GUIDE.md) ve [DATA_DICTIONARY.md](DATA_DICTIONARY.md) içindedir.
 
-## 17. Sorun giderme
+## 17. Güvenlik, gizlilik ve yedekleme
+
+`platform_admin`, `service_manager`, `technical_editor` ve `mechanic` rolleri girişten sonra iki adımlı doğrulama kurmak zorundadır. Kurulum `VEHICLE_DATA_ENCRYPTION_KEY` gerektirir. Yalnızca yerel geliştirmede `MFA_ENFORCED=false` ile kapatılabilir.
+
+Yükleme taraması için ClamAV:
+
+```bash
+# .env içinde CLAMAV_HOST=clamav ayarlayın
+docker compose --env-file .env -f infra/docker-compose.yml --profile clamav up --build --detach --wait
+```
+
+`CLAMAV_HOST` boşsa geliştirme ortamında yalnızca EICAR test imzasını tanıyan tarayıcı kullanılır. Canlı ortamda ClamAV zorunludur. Testleri gerçek bir clamd ile çalıştırmak için `TEST_CLAMAV_PORT=3310` verin.
+
+| Sayfa | Adres |
+|---|---|
+| Hesabım (verilerimi indir, hesabı sil) | http://localhost:3000/hesap |
+
+Şifreli yedek ve geri yükleme tatbikatı için `BACKUP_ENCRYPTION_KEY` ve gerekirse `PG_BIN_DIR` tanımlayın:
+
+```bash
+make backup OUT=backups/oto.otobkp
+make restore-drill OUT=backups/tatbikat.otobkp
+make audit
+```
+
+Ayrıntılar [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) ve [GO_LIVE_CHECKLIST.md](GO_LIVE_CHECKLIST.md) içindedir.
+
+## 18. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

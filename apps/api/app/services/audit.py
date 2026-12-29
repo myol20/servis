@@ -77,6 +77,12 @@ class AuditAction(StrEnum):
     LABEL_DISPUTED = "ml.label_disputed"
     ML_DATASET_EXPORTED = "ml.dataset_exported"
     ML_EXPORT_BLOCKED = "ml.export_blocked"
+    MFA_ENABLED = "auth.mfa_enabled"
+    MFA_VERIFIED = "auth.mfa_verified"
+    MFA_DISABLED = "auth.mfa_disabled"
+    MFA_RECOVERY_USED = "auth.mfa_recovery_used"
+    DATA_EXPORTED = "privacy.data_exported"
+    ACCOUNT_DELETED = "privacy.account_deleted"
 
 
 def record_audit(

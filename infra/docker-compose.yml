@@ -71,6 +71,11 @@ services:
       GEOCODER_PROVIDER: ${GEOCODER_PROVIDER:-auto}
       SMS_PROVIDER: ${SMS_PROVIDER:-auto}
       SERVICE_DOCUMENT_STORAGE_DIR: /app/uploads/service-documents
+      MFA_ENFORCED: ${MFA_ENFORCED:-true}
+      MALWARE_SCANNER: ${MALWARE_SCANNER:-auto}
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+      HSTS_MAX_AGE_SECONDS: ${HSTS_MAX_AGE_SECONDS:-31536000}
     volumes:
       - case-uploads:/app/uploads
     ports:
@@ -90,6 +95,15 @@ services:
       timeout: 8s
       retries: 5
       start_period: 10s
+
+  # Optional in development: docker compose ... --profile clamav up
+  clamav:
+    image: clamav/clamav:1.5
+    platform: linux/amd64
+    profiles: ["clamav"]
+    restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
 
   web:
     build:
@@ -117,3 +131,4 @@ services:
 volumes:
   db-data:
   case-uploads:
+  clamav-data:

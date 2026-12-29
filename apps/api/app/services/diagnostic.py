@@ -48,7 +48,7 @@ from app.services.attachments import (
     validate_attachment,
 )
 from app.services.audit import AuditAction, record_audit
-from app.services.storage import AttachmentStorage, StorageError
+from app.services.storage import AttachmentStorage, StorageError, scan_upload
 from app.triage import (
     SymptomInput,
     SymptomSeverity,
@@ -453,6 +453,7 @@ class DiagnosticService:
         consent: bool,
     ) -> CaseAttachment:
         case = self._locked(user, case)
+        scan_upload(self._storage, content, self._settings.attachment_max_bytes)
         media_type = validate_attachment(
             content, content_type, extension, self._settings.attachment_max_bytes
         )

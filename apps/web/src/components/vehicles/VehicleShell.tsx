@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { MfaGate } from "@/components/account/MfaGate";
 import { Alert, Button, Card, Input } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { vehicleApi, type User } from "@/lib/vehicles";
@@ -139,6 +140,11 @@ export function VehicleShell({
               </Link>
             )}
             {user && (
+              <Link href="/hesap" className="hover:text-brand-700">
+                Hesabım
+              </Link>
+            )}
+            {user && (
               <Button variant="ghost" onClick={logout}>
                 Çıkış
               </Button>
@@ -174,12 +180,19 @@ export function VehicleShell({
         {session.status === "anonymous" && (
           <LoginForm onLogin={(loggedIn) => setSession({ status: "ready", user: loggedIn })} />
         )}
-        {user && requireAdmin && !isAdmin && (
+        {user?.mfa_pending && (
+          <MfaGate
+            onVerified={() =>
+              setSession({ status: "ready", user: { ...user, mfa_pending: false } })
+            }
+          />
+        )}
+        {user && !user.mfa_pending && requireAdmin && !isAdmin && (
           <Alert title="Yetkiniz yok" tone="error">
             Bu sayfa yalnızca platform yöneticileri içindir.
           </Alert>
         )}
-        {user && (!requireAdmin || isAdmin) && children(user)}
+        {user && !user.mfa_pending && (!requireAdmin || isAdmin) && children(user)}
       </main>
     </>
   );

@@ -62,6 +62,7 @@ EXPECTED_TABLES = {
     "repair_outcomes",
     "suggestion_feedback",
     "label_records",
+    "mfa_credentials",
 }
 
 
@@ -147,7 +148,10 @@ def test_models_match_migrations(migrated_engine: Engine) -> None:
 
 def test_application_queries_use_sqlalchemy_expressions() -> None:
     raw_sql = re.compile(r"\btext\(|exec_driver_sql|\.execute\(\s*f?[\"']")
-    allowed = {API_ROOT / "app" / "repositories" / "health.py"}  # constant SELECT 1 ping
+    allowed = {
+        API_ROOT / "app" / "repositories" / "health.py",  # constant SELECT 1 ping
+        API_ROOT / "app" / "ops" / "backup.py",  # constant or psycopg.sql-composed statements
+    }
     for path in (API_ROOT / "app").rglob("*.py"):
         if path not in allowed:
             assert not raw_sql.search(path.read_text(encoding="utf-8")), path

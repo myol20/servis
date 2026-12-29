@@ -96,10 +96,42 @@ class Settings(BaseSettings):
     # Optional path to an alternative ML readiness configuration.
     ml_readiness_config_path: str = ""
 
+    # Staff roles must pass TOTP before using the API. May only be disabled in development/test.
+    mfa_enforced: bool = True
+    mfa_max_failures_per_user: int = Field(default=5, ge=1, le=20)
+    mfa_issuer: str = "Akilli Oto Servis"
+
+    # "auto" uses ClamAV when CLAMAV_HOST is set; otherwise a signature-only scanner in
+    # development/test. Outside development/test ClamAV is mandatory.
+    malware_scanner: Literal["auto", "clamav", "signature"] = "auto"
+    clamav_host: str = ""
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=15.0, gt=0, le=120)
+
+    hsts_max_age_seconds: int = Field(default=31_536_000, ge=0)
+    # Lets the VIN decoder reach loopback/private hosts; development/test only.
+    outbound_allow_private_hosts: bool = False
+
+    privacy_exports_max_per_user: int = Field(default=5, ge=1)
+    account_deletion_max_per_user: int = Field(default=5, ge=1)
+
+    # Base64-encoded 32-byte AES-256 key for encrypted database backups.
+    backup_encryption_key: SecretStr = SecretStr("")
+    # Directory holding pg_dump and pg_restore; empty means PATH.
+    pg_bin_dir: str = ""
+
     @model_validator(mode="after")
     def _enforce_production_security(self) -> Self:
         if self.environment in {"development", "test"}:
             return self
+        if not self.mfa_enforced:
+            raise ValueError("mfa_enforced must be enabled outside development/test")
+        if self.malware_scanner == "signature":
+            raise ValueError("The signature-only scanner is only allowed in development/test")
+        if self.outbound_allow_private_hosts:
+            raise ValueError("outbound_allow_private_hosts is only allowed in development/test")
+        if self.hsts_max_age_seconds < 15_552_000:
+            raise ValueError("hsts_max_age_seconds must be at least 180 days")
         if not self.session_cookie_secure:
             raise ValueError("session_cookie_secure must be enabled outside development/test")
         if self.argon2_memory_cost < 19456 or self.argon2_time_cost < 2:

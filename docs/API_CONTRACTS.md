@@ -10,7 +10,21 @@ Tüm endpoint'ler `/api/v1` altında; JSON; Pydantic validasyonu; standart hata 
 - `POST /auth/forgot-password` — `{email}` → `202`.
 - `POST /auth/reset-password` — `{token, new_password}` → `204`. Geçersiz, süresi geçmiş veya kullanılmış token `400 invalid_reset_token`.
 
+- `GET /auth/mfa` → `{required, enabled, verified}`
+- `POST /auth/mfa/enroll` — `{password}` → `{secret, otpauth_uri}`
+- `POST /auth/mfa/confirm` — `{code}` → `{recovery_codes}`
+- `POST /auth/mfa/verify` — `{code}` (TOTP veya kurtarma kodu) → `204`
+- `POST /auth/mfa/disable` — `{code}` → `204`; zorunlu rollerde `403 mfa_mandatory`
+
+`platform_admin`, `service_manager`, `technical_editor` ve `mechanic` rolleri için MFA zorunludur. Kullanıcı özetindeki `mfa_pending` doğruysa `/auth/me`, `/auth/logout` ve `/auth/mfa*` dışındaki uçlar `403 mfa_required` döner.
+
 Parola 12–128 karakter olmalıdır. Oturum çereziyle yapılan isteklerde istemci `credentials: "include"` kullanır.
+
+## Gizlilik (oturum açmış her kullanıcı)
+- `GET /privacy/export` → hesabın verilerini içeren JSON dosyası. Sır içermez; VIN ve plaka maskelidir.
+- `POST /privacy/account-deletion` — `{password, confirmation: "HESABIMI SIL"}` → `204`. Hatalı parola `400 invalid_credentials`.
+
+Yükleme uçları zararlı içerikte `422 malware_detected`, tarayıcıya ulaşılamazsa `503 scanner_unavailable` döner.
 
 ## Yönetici (`platform_admin`)
 - `POST /admin/users/{user_id}/roles` — `{role}`

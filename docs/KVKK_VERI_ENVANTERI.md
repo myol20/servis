@@ -12,6 +12,9 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Kimlik doğrulama sırrı | `users.password_hash` (Argon2id) | Kullanıcının kimliğini doğrulama | Karar bekliyor | Karar bekliyor |
 | Hesap durumu ve yetki | `users.status`, `users.created_at`, `user_roles` | Erişim kontrolü ve hesap yönetimi | Karar bekliyor | Karar bekliyor |
 | Oturum kaydı | `auth_sessions` (token hash'i, zaman damgaları), oturum çerezi | Oturumun sürdürülmesi ve iptali | Karar bekliyor | Karar bekliyor |
+| İki adımlı doğrulama | `mfa_credentials` (şifreli TOTP sırrı, kurtarma kodu özetleri), `auth_sessions.mfa_verified_at` | Personel hesaplarının korunması | Karar bekliyor | Karar bekliyor |
+| Hesap silme izi | `users.deleted_at` ve anonimleştirilmiş kullanıcı satırı | Denetim kayıtlarının bütünlüğü | Karar bekliyor | Karar bekliyor |
+| Veritabanı yedekleri | Şifreli `.otobkp` dosyaları | Felaket kurtarma | Karar bekliyor | Karar bekliyor |
 | Parola sıfırlama kaydı | `password_reset_tokens` (token hash'i, zaman damgaları) | Hesap kurtarma | Karar bekliyor | Karar bekliyor |
 | İşlem güvenliği (IP ve hesap sayaçları) | Uygulama belleğindeki rate limit sayaçları (özet değer) | Kaba kuvvet ve kötüye kullanım önleme | Karar bekliyor | Karar bekliyor |
 | Araç bilgisi | `vehicles.variant_id`, `variant_status`, `mileage_km`, `nickname`, `owner_user_id` | Araca bağlı ön değerlendirme | Karar bekliyor | Karar bekliyor |
@@ -61,5 +64,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 
 - Her veri türü için hukuki dayanak ve saklama süresi (OD-30).
 - Alıcı grupları, veri işleyenler ve yurt dışına aktarım değerlendirmesi (OD-23, OD-26).
-- Aydınlatma metni, onay metinleri ve ilgili kişi başvuru süreci.
+- [Aydınlatma metni](kvkk/AYDINLATMA_METNI.md), [gizlilik politikası](kvkk/GIZLILIK_POLITIKASI.md) ve [açık rıza metinleri](kvkk/ACIK_RIZA_METINLERI.md) taslaklarının hukuk onayı.
+- Veri indirme ve hesap silme `/hesap` sayfasında çalışır; diğer ilgili kişi başvurularının süreci bekliyor.
+- Hesap silindiğinde onay kayıtları da silinir. Onay kanıtının saklanması gerekip gerekmediği hukuk danışmanınca değerlendirilmelidir.
 - `ml_training_data` izin metninin hukuk incelemesi ve dışa aktarılmış veri setlerinin saklama/imha süresi.

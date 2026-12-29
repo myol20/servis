@@ -35,6 +35,10 @@ htmlcov/
 dumps/
 dump*.sql
 *_dump.sql
+*.otobkp
+*.otobkp.partial
+backups/
+.requirements-audit.txt
 
 # Kullanıcı yüklemeleri
 uploads/

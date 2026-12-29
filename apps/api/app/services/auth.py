@@ -17,6 +17,7 @@ from app.schemas.auth import RegisterRequest
 from app.services.access import get_owned_or_404
 from app.services.audit import AuditAction, record_audit
 from app.services.email import EmailMessage
+from app.services.mfa import mfa_required
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ def _invalid_reset_token() -> AppError:
 class LoginResult:
     user: User
     token: str
+    mfa_pending: bool = False
 
 
 class AuthService:
@@ -152,7 +154,8 @@ class AuthService:
         )
         self._db.commit()
         logger.info("login_succeeded", extra={"user_id": str(user.id)})
-        return LoginResult(user=user, token=token)
+        pending = mfa_required(self._settings, user) or user.mfa_enabled
+        return LoginResult(user=user, token=token, mfa_pending=pending)
 
     def authenticate(self, token: str | None) -> AuthSession:
         if not token or len(token) > 256:

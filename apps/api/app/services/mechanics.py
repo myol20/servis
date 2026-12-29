@@ -38,7 +38,7 @@ from app.services.case_access import CaseAccessPolicy
 from app.services.diagnostic import discard_objects
 from app.services.service_network import DOCUMENT_FORMATS, validate_document
 from app.services.service_search import SPECIALTY_LABELS
-from app.services.storage import AttachmentStorage, StorageError
+from app.services.storage import AttachmentStorage, StorageError, scan_upload
 
 
 def storage_unavailable() -> AppError:
@@ -178,6 +178,7 @@ class MechanicService:
             raise AppError(
                 "mechanic_not_pending", "Belge yalnızca doğrulama beklerken yüklenebilir.", 409
             )
+        scan_upload(self._storage, content, self._settings.attachment_max_bytes)
         media_type = validate_document(
             content, content_type, extension, self._settings.attachment_max_bytes
         )

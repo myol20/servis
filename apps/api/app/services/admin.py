@@ -20,7 +20,7 @@ class AdminService:
         if actor.id == user_id:
             raise forbidden("Kendi hesabınızın rolünü veya durumunu değiştiremezsiniz.")
         target = self._users.get(user_id)
-        if target is None:
+        if target is None or target.deleted_at is not None:
             raise not_found()
         return target
 

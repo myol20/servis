@@ -2,11 +2,13 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, column
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, column, event
+from sqlalchemy.engine import Connection
+from sqlalchemy.orm import Mapped, Mapper, mapped_column
 
 from app.models.base import Base, CreatedAt, JsonType, UUIDPrimaryKey, utcnow
 from app.models.enums import ConsentPurpose
+from app.models.knowledge import ImmutableRecordError
 
 _ACTIVE_ML_CONSENT = (column("purpose") == ConsentPurpose.ML_TRAINING_DATA.value) & column(
     "withdrawn_at"
@@ -51,3 +53,12 @@ class AuditLog(UUIDPrimaryKey, CreatedAt, Base):
     entity_type: Mapped[str] = mapped_column(String(64))
     entity_id: Mapped[uuid.UUID | None]
     metadata_json: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+
+def _reject_audit_change(_: Mapper[Any], __: Connection, target: AuditLog) -> None:
+    # Database triggers installed by migration 0009_faz10 enforce the same rule.
+    raise ImmutableRecordError(f"{target.__tablename__} records are immutable")
+
+
+event.listen(AuditLog, "before_update", _reject_audit_change)
+event.listen(AuditLog, "before_delete", _reject_audit_change)

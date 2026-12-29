@@ -18,3 +18,33 @@ class VerificationStatus(StrEnum):
     PENDING = "pending"
     VERIFIED = "verified"
     SUSPENDED = "suspended"
+
+
+class VariantStatus(StrEnum):
+    VERIFIED = "verified"
+    PENDING = "pending"
+    REJECTED = "rejected"
+
+
+class VariantRequestStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    CANCELLED = "cancelled"
+
+
+class VariantRequestReason(StrEnum):
+    UNKNOWN = "unknown"
+    NOT_LISTED = "not_listed"
+    UNSURE = "unsure"
+
+
+class MaintenanceType(StrEnum):
+    PERIODIC = "periodic"
+    OIL_CHANGE = "oil_change"
+    BRAKES = "brakes"
+    TIRES = "tires"
+    BATTERY = "battery"
+    INSPECTION = "inspection"
+    REPAIR = "repair"
+    OTHER = "other"

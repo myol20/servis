@@ -20,13 +20,35 @@ Parola 12–128 karakter olmalıdır. Oturum çereziyle yapılan isteklerde iste
 Yetki yanıtları: oturum yoksa `401`, rol yetersizse `403`, kaynak yoksa veya başkasına aitse `404`. Ayrıntılar [ADR-006](decisions/ADR-006-oturum-ve-yetki.md) içindedir.
 
 ## Araçlar
+
+Liste yanıtları `{items, total, limit, offset}` biçimindedir; `limit` (1–500) ve `offset` sorgu parametreleriyle sayfalanır.
+
+Katalog (oturum açmış her kullanıcı):
 - `GET /vehicle-catalog/makes`
 - `GET /vehicle-catalog/models?make_id=`
-- `GET /vehicle-catalog/variants?model_id=&year=`
+- `GET /vehicle-catalog/variants?model_id=&year=` — `year` isteğe bağlıdır.
+
+Araç profili (`vehicle_owner`, yalnızca kendi araçları):
 - `GET /vehicles`
-- `POST /vehicles`
-- `PATCH /vehicles/{vehicle_id}`
-- `DELETE /vehicles/{vehicle_id}`
+- `POST /vehicles` → `201`. Ya `variant_id` ya da `verification_reason` (`unknown | not_listed | unsure`) gönderilir. `make_id`, `model_id` ve diğer seçim alanları varyantla uyuşmazsa `422` döner (ör. `model_make_mismatch`). `verification_reason` ile araç `variant_id=null`, `variant_status=pending` olarak oluşur ve doğrulama talebi açılır.
+- `GET /vehicles/{vehicle_id}`
+- `PATCH /vehicles/{vehicle_id}` — `nickname`, `mileage_km`, `vin`, `plate`, `variant_id` veya `verification_reason`. Kilometre düşüşü `409 mileage_decrease_confirmation_required` döner; `confirm_mileage_decrease: true` ile onaylanır.
+- `DELETE /vehicles/{vehicle_id}` → `204`
+- `GET /vehicles/{vehicle_id}/mileage-history`
+- `GET /vehicles/{vehicle_id}/maintenance-records`
+- `POST /vehicles/{vehicle_id}/maintenance-records` — `{performed_on, mileage_km?, maintenance_type, notes?}`
+- `DELETE /vehicles/{vehicle_id}/maintenance-records/{record_id}` → `204`
+- `GET /vehicles/vin-decode` — `{enabled}`
+- `POST /vehicles/vin-decode` — `{vin}` → `{enabled, suggestion, candidates}`. Sonuç yalnızca öneridir; hiçbir kayıt oluşturulmaz.
+
+`vin` ve `plate` yalnızca istekte kabul edilir. Yanıtlarda `vin_masked` ve `plate_masked` (`••••1234`) bulunur. Şifreleme anahtarı yoksa bu alanların kaydı `503 encryption_unavailable` döner.
+
+Katalog yönetimi (`platform_admin`):
+- `POST /admin/vehicle-catalog/import` — `{format: csv | json, content, dry_run=true}`. Yanıt `{dry_run, total_rows, valid_rows, created_rows, failed_rows, errors: [{row, field, code, message}]}`. Hata kodları: `invalid_value`, `invalid_row`, `duplicate_in_file`, `duplicate_in_catalog`. Geçerli satırlar hatalı satırlardan bağımsız işlenir. Dry-run veritabanını değiştirmez.
+- `GET /admin/variant-requests?status=pending`
+- `PATCH /admin/variant-requests/{request_id}` — `{action: approve, variant_id}`, `{action: reject, review_note}` veya `{action: create_variant, new_variant}`. Sonuçlanmış talep `409` döner.
+
+İçe aktarma alanları: `make`, `country?`, `model`, `model_year`, `generation?`, `body_type`, `engine_code?`, `engine_displacement?`, `fuel_type`, `transmission`, `market`, `notes?`. JSON bir liste veya `{"variants": [...]}` nesnesidir.
 
 ## Arıza vakası
 - `POST /diagnostic-cases`

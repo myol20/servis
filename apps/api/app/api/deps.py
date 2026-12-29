@@ -1,21 +1,28 @@
 import logging
 import uuid
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import BackgroundTasks, Depends, Request
+from fastapi import BackgroundTasks, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.errors import not_found
+from app.core.rate_limit import Limit, RateLimiter
 from app.models import AuthSession, Base, RoleName, User
 from app.repositories.health import HealthRepository
 from app.repositories.resources import ResourceRepository
+from app.schemas.vehicle import Page
 from app.services.access import ensure_role, get_owned_or_404
 from app.services.admin import AdminService
 from app.services.auth import AuthService
+from app.services.catalog import CatalogService
+from app.services.catalog_import import CatalogImportService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
+from app.services.variant_review import VariantReviewService
+from app.services.vehicle import VehicleService
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +82,48 @@ def get_admin_service(db: DbSession) -> AdminService:
 Admin = Annotated[AdminService, Depends(get_admin_service)]
 
 
+def get_catalog_service(db: DbSession) -> CatalogService:
+    return CatalogService(db)
+
+
+def get_catalog_import_service(db: DbSession) -> CatalogImportService:
+    return CatalogImportService(db)
+
+
+def get_variant_review_service(db: DbSession) -> VariantReviewService:
+    return VariantReviewService(db)
+
+
+def get_vehicle_service(request: Request, db: DbSession) -> VehicleService:
+    state = request.app.state
+    return VehicleService(db, state.field_cipher, state.vin_decoder)
+
+
+Catalog = Annotated[CatalogService, Depends(get_catalog_service)]
+CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_service)]
+VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]
+Vehicles = Annotated[VehicleService, Depends(get_vehicle_service)]
+
+
+@dataclass(frozen=True)
+class Pagination:
+    limit: int
+    offset: int
+
+    def wrap[T](self, items: list[T], total: int) -> Page[T]:
+        return Page[T](items=items, total=total, limit=self.limit, offset=self.offset)
+
+
+def get_pagination(
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Pagination:
+    return Pagination(limit, offset)
+
+
+Paging = Annotated[Pagination, Depends(get_pagination)]
+
+
 def get_session_token(request: Request, settings: AppSettings) -> str | None:
     return request.cookies.get(settings.session_cookie_name)
 
@@ -98,6 +147,20 @@ def require_role(*roles: RoleName) -> Callable[[AuthSession], User]:
         return ensure_role(session.user, *roles)
 
     dependency.required_roles = roles  # type: ignore[attr-defined]
+    return dependency
+
+
+def rate_limited(scope: str, setting: str, *roles: RoleName) -> Callable[..., User]:
+    """``require_role`` plus a per-user limit taken from ``Settings.<setting>``."""
+    role_check = require_role(*roles)
+
+    def dependency(
+        request: Request, settings: AppSettings, user: Annotated[User, Depends(role_check)]
+    ) -> User:
+        limiter: RateLimiter = request.app.state.rate_limiter
+        limiter.consume(Limit(scope, str(user.id), getattr(settings, setting)))
+        return user
+
     return dependency
 
 

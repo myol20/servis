@@ -44,6 +44,17 @@ class Settings(BaseSettings):
     forgot_password_max_per_ip: int = Field(default=10, ge=1)
     forgot_password_max_per_account: int = Field(default=3, ge=1)
     reset_password_max_per_ip: int = Field(default=10, ge=1)
+    vehicle_writes_max_per_user: int = Field(default=300, ge=1)
+    vin_decode_max_per_user: int = Field(default=10, ge=1)
+    catalog_import_max_per_user: int = Field(default=60, ge=1)
+
+    # Base64-encoded 32-byte AES-256 key for VIN and plate.
+    vehicle_data_encryption_key: SecretStr = SecretStr("")
+
+    vin_decoder_provider: Literal["none", "http"] = "none"
+    vin_decoder_url: str = ""
+    vin_decoder_api_key: SecretStr = SecretStr("")
+    vin_decoder_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
 
     @model_validator(mode="after")
     def _enforce_production_security(self) -> Self:

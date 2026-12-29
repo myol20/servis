@@ -1,0 +1,499 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Alert, Button, Card, EmptyState, Input, Select, Spinner, Textarea } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
+import { useResource } from "@/lib/useResource";
+import {
+  isValidPlate,
+  isValidVin,
+  parseKm,
+  reasonLabels,
+  variantLabel,
+  vehicleApi,
+  type VariantSummary,
+  type Vehicle,
+  type VehicleCreate,
+  type VerificationReason,
+  type VinDecodeResult,
+} from "@/lib/vehicles";
+import {
+  choicesForVariant,
+  nextStep,
+  optionsFor,
+  selectedVariant,
+  selectionPayload,
+  stepTitles,
+  type Choice,
+  type Option,
+  type StepKey,
+} from "@/lib/wizard";
+import { LinkButton, StatusBadge } from "./shared";
+
+const reasonOptions = (Object.keys(reasonLabels) as VerificationReason[]).map((value) => ({
+  value,
+  label: reasonLabels[value],
+}));
+
+function VinLookup({
+  onApply,
+}: {
+  onApply: (variant: VariantSummary, vin: string) => Promise<void>;
+}) {
+  const [vin, setVin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<VinDecodeResult | null>(null);
+
+  async function decode(event: FormEvent) {
+    event.preventDefault();
+    setResult(null);
+    if (!isValidVin(vin)) {
+      setError("VIN 17 karakter olmalı ve I, O, Q harflerini içermemeli.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await vehicleApi.decodeVin(vin));
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function apply(candidate: VariantSummary) {
+    setBusy(true);
+    setError(null);
+    try {
+      await onApply(candidate, vin);
+    } catch (caught) {
+      setError(errorMessage(caught));
+      setBusy(false);
+    }
+  }
+
+  const suggestion = result?.suggestion
+    ? Object.values(result.suggestion)
+        .filter((value) => value !== null)
+        .join(" · ")
+    : null;
+
+  return (
+    <Card title="VIN ile öneri al (isteğe bağlı)">
+      <form className="flex flex-col gap-space-sm sm:flex-row sm:items-end" onSubmit={decode}>
+        <div className="flex-1">
+          <Input
+            label="VIN"
+            autoComplete="off"
+            maxLength={20}
+            value={vin}
+            onChange={(event) => setVin(event.target.value)}
+          />
+        </div>
+        <Button type="submit" variant="secondary" disabled={busy}>
+          {busy ? "Sorgulanıyor…" : "Öneri getir"}
+        </Button>
+      </form>
+      {error && (
+        <Alert title="Öneri alınamadı" tone="error">
+          {error}
+        </Alert>
+      )}
+      {result && !suggestion && (
+        <Alert title="Öneri bulunamadı">Aracınızı aşağıdaki adımlarla seçebilirsiniz.</Alert>
+      )}
+      {result && suggestion && (
+        <div className="flex flex-col gap-space-sm">
+          <Alert title="VIN önerisi">
+            {suggestion}. Bu yalnızca bir öneridir; seçiminiz otomatik değiştirilmez.
+          </Alert>
+          {result.candidates.length === 0 && (
+            <p className="text-caption text-ink-muted">
+              Katalogda bu öneriyle eşleşen varyant bulunamadı.
+            </p>
+          )}
+          <ul className="flex flex-col gap-space-xs">
+            {result.candidates.map((candidate) => (
+              <li
+                key={candidate.id}
+                className="flex flex-col gap-space-xs rounded-control border border-surface-border p-space-sm sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span>
+                  {candidate.make_name} {candidate.model_name} / {variantLabel(candidate)}
+                </span>
+                <Button variant="secondary" disabled={busy} onClick={() => apply(candidate)}>
+                  Bu öneriyi kullan
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function StepPicker({
+  step,
+  options,
+  onChoose,
+  onUnknown,
+}: {
+  step: StepKey;
+  options: Option[];
+  onChoose: (option: Option) => void;
+  onUnknown: (reason: VerificationReason) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-space-md">
+      {options.length === 0 ? (
+        <EmptyState
+          title="Seçenek bulunamadı"
+          description="Bu adım için katalogda kayıt yok. Aracınızı doğrulama için gönderebilirsiniz."
+        />
+      ) : (
+        <ul
+          aria-label={`${stepTitles[step]} seçenekleri`}
+          className="grid grid-cols-1 gap-space-xs sm:grid-cols-2"
+        >
+          {options.map((option) => (
+            <li key={option.value}>
+              <button
+                type="button"
+                onClick={() => onChoose(option)}
+                className="min-h-12 w-full rounded-control border border-surface-border bg-surface px-space-md py-space-sm text-left font-medium hover:border-brand-500 hover:bg-brand-50"
+              >
+                {option.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-col gap-space-xs border-t border-surface-border pt-space-md sm:flex-row sm:flex-wrap">
+        <Button variant="secondary" onClick={() => onUnknown("unknown")}>
+          Bilmiyorum
+        </Button>
+        <Button variant="ghost" onClick={() => onUnknown("not_listed")}>
+          Listede yok / emin değilim
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function VehicleWizard() {
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const [reason, setReason] = useState<VerificationReason | null>(null);
+  const [created, setCreated] = useState<Vehicle | null>(null);
+
+  const [nickname, setNickname] = useState("");
+  const [mileage, setMileage] = useState("");
+  const [vin, setVin] = useState("");
+  const [plate, setPlate] = useState("");
+  const [details, setDetails] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const makeId = choices.find((choice) => choice.step === "make")?.value ?? null;
+  const modelId = choices.find((choice) => choice.step === "model")?.value ?? null;
+
+  const makes = useResource("makes", (signal) => vehicleApi.makes(signal));
+  const models = useResource(makeId, (signal) => vehicleApi.models(makeId ?? "", signal));
+  const variants = useResource(modelId, (signal) =>
+    vehicleApi.variants(modelId ?? "", undefined, signal),
+  );
+  const vinStatus = useResource("vin-status", (signal) => vehicleApi.vinStatus(signal));
+
+  const variantList = variants.data ?? [];
+  const step = nextStep(choices, variantList);
+  const variant = reason ? null : selectedVariant(choices, variantList);
+  const showDetails = reason !== null || step === null;
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const stage = created ? "done" : showDetails ? "details" : step;
+  const previousStage = useRef(stage);
+  useEffect(() => {
+    if (previousStage.current !== stage) {
+      previousStage.current = stage;
+      headingRef.current?.focus();
+    }
+  }, [stage]);
+
+  function choose(option: Option) {
+    if (!step) return;
+    setChoices((current) => [...current, { step, ...option }]);
+  }
+
+  function back() {
+    setSaveError(null);
+    if (reason) {
+      setReason(null);
+      return;
+    }
+    setChoices((current) => current.slice(0, -1));
+  }
+
+  function jumpTo(index: number) {
+    setReason(null);
+    setSaveError(null);
+    setChoices((current) => current.slice(0, index));
+  }
+
+  async function applySuggestion(candidate: VariantSummary, suggestedVin: string) {
+    setVin(suggestedVin);
+    setReason(null);
+    setChoices(choicesForVariant(candidate));
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    const km = parseKm(mileage);
+    if (km === undefined) nextErrors.mileage = "Geçerli bir kilometre değeri girin.";
+    if (vin.trim() && !isValidVin(vin)) {
+      nextErrors.vin = "VIN 17 karakter olmalı ve I, O, Q harflerini içermemeli.";
+    }
+    if (plate.trim() && !isValidPlate(plate)) nextErrors.plate = "Geçerli bir plaka girin.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+
+    const body: VehicleCreate = selectionPayload(choices, variantList);
+    if (variant) {
+      body.variant_id = variant.id;
+    } else {
+      body.verification_reason = reason ?? "unknown";
+      if (details.trim()) body.verification_details = details.trim();
+    }
+    if (nickname.trim()) body.nickname = nickname.trim();
+    if (km !== null && km !== undefined) body.mileage_km = km;
+    if (vin.trim()) body.vin = vin.trim();
+    if (plate.trim()) body.plate = plate.trim();
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const vehicle = await vehicleApi.create(body);
+      setVin("");
+      setPlate("");
+      setCreated(vehicle);
+    } catch (caught) {
+      setSaveError(errorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (created) {
+    const pending = created.variant_status !== "verified";
+    return (
+      <Card
+        state="success"
+        stateMessage="Aracınız kaydedildi."
+        footer={
+          <div className="flex flex-wrap gap-space-sm">
+            <LinkButton href={`/araclar/${created.id}`}>Araç profiline git</LinkButton>
+            <LinkButton href="/araclar" variant="secondary">
+              Araçlarım
+            </LinkButton>
+          </div>
+        }
+      >
+        <h2 ref={headingRef} tabIndex={-1} className="text-title">
+          Kayıt tamamlandı
+        </h2>
+        <StatusBadge status={created.variant_status} />
+        {pending && (
+          <p className="text-ink-muted">
+            Araç bilgileriniz doğrulama kuyruğuna alındı. Doğrulama tamamlanana kadar varyanta özel
+            değerlendirme yapılmaz.
+          </p>
+        )}
+      </Card>
+    );
+  }
+
+  const resource = step === "make" ? makes : step === "model" ? models : variants;
+  const waitingForSuggestion =
+    showDetails && !reason && modelId !== null && variants.status !== "ready";
+
+  return (
+    <div className="flex flex-col gap-space-md">
+      {vinStatus.data?.enabled && choices.length === 0 && !reason && (
+        <VinLookup onApply={applySuggestion} />
+      )}
+
+      {choices.length > 0 && (
+        <nav aria-label="Seçimleriniz">
+          <ol className="flex flex-wrap gap-space-xs">
+            {choices.map((choice, index) => (
+              <li key={choice.step}>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(index)}
+                  aria-label={`${stepTitles[choice.step]}: ${choice.label}. Değiştir`}
+                  className="min-h-10 rounded-full border border-brand-200 bg-brand-50 px-space-sm text-caption text-brand-800 hover:bg-brand-100"
+                >
+                  {stepTitles[choice.step]}: {choice.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <Card>
+        {!showDetails && step && (
+          <>
+            <p className="text-caption text-ink-muted">
+              Adım {choices.length + 1} / {step === "market" ? 8 : 7}
+            </p>
+            <h2 ref={headingRef} tabIndex={-1} className="text-title">
+              {stepTitles[step]} seçin
+            </h2>
+            {resource.status === "loading" && (
+              <Spinner showLabel label={`${stepTitles[step]} seçenekleri yükleniyor…`} />
+            )}
+            {resource.status === "error" && (
+              <div className="flex flex-col gap-space-sm">
+                <Alert title="Seçenekler yüklenemedi" tone="error">
+                  {resource.error}
+                </Alert>
+                <div className="flex flex-wrap gap-space-xs">
+                  <Button variant="secondary" onClick={resource.reload}>
+                    Tekrar dene
+                  </Button>
+                  <Button variant="ghost" onClick={() => setReason("unknown")}>
+                    Bilmiyorum
+                  </Button>
+                </div>
+              </div>
+            )}
+            {resource.status === "ready" && (
+              <StepPicker
+                step={step}
+                options={optionsFor(step, choices, {
+                  makes: makes.data ?? [],
+                  models: models.data ?? [],
+                  variants: variantList,
+                })}
+                onChoose={choose}
+                onUnknown={setReason}
+              />
+            )}
+          </>
+        )}
+
+        {showDetails && waitingForSuggestion && (
+          <>
+            {variants.status === "loading" ? (
+              <Spinner showLabel label="Varyant bilgileri yükleniyor…" />
+            ) : (
+              <div className="flex flex-col gap-space-sm">
+                <Alert title="Varyant bilgileri yüklenemedi" tone="error">
+                  {variants.error}
+                </Alert>
+                <Button variant="secondary" onClick={variants.reload}>
+                  Tekrar dene
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+
+        {showDetails && !waitingForSuggestion && (
+          <form className="flex flex-col gap-space-md" onSubmit={submit} noValidate>
+            <h2 ref={headingRef} tabIndex={-1} className="text-title">
+              Araç bilgileri
+            </h2>
+            {variant ? (
+              <Alert title="Seçilen varyant" tone="info">
+                {choices
+                  .slice(0, 2)
+                  .map((choice) => choice.label)
+                  .join(" ")}{" "}
+                / {variantLabel(variant)}
+              </Alert>
+            ) : (
+              <>
+                <Alert title="Doğrulama gerekiyor" tone="warning">
+                  Araç varyantı tahmin edilmez. Aracınız “Doğrulanmadı” durumunda kaydedilir ve
+                  inceleme için doğrulama kuyruğuna gönderilir.
+                </Alert>
+                <Select
+                  label="Neden"
+                  options={reasonOptions}
+                  value={reason ?? "unknown"}
+                  onChange={(event) =>
+                    setReason((event.target.value || "unknown") as VerificationReason)
+                  }
+                />
+                <Textarea
+                  label="Bildiğiniz ek bilgiler (isteğe bağlı)"
+                  hint="Örneğin ruhsattaki motor bilgisi. VIN veya plakayı buraya yazmayın."
+                  maxLength={1000}
+                  value={details}
+                  onChange={(event) => setDetails(event.target.value)}
+                />
+              </>
+            )}
+            <div className="grid gap-space-md sm:grid-cols-2">
+              <Input
+                label="Araç adı (isteğe bağlı)"
+                maxLength={100}
+                value={nickname}
+                onChange={(event) => setNickname(event.target.value)}
+              />
+              <Input
+                label="Kilometre (isteğe bağlı)"
+                inputMode="numeric"
+                value={mileage}
+                state={errors.mileage ? "error" : "idle"}
+                stateMessage={errors.mileage}
+                onChange={(event) => setMileage(event.target.value)}
+              />
+              <Input
+                label="VIN (isteğe bağlı)"
+                hint="Şifreli saklanır ve maskeli gösterilir."
+                autoComplete="off"
+                maxLength={20}
+                value={vin}
+                state={errors.vin ? "error" : "idle"}
+                stateMessage={errors.vin}
+                onChange={(event) => setVin(event.target.value)}
+              />
+              <Input
+                label="Plaka (isteğe bağlı)"
+                hint="Şifreli saklanır ve maskeli gösterilir."
+                autoComplete="off"
+                maxLength={16}
+                value={plate}
+                state={errors.plate ? "error" : "idle"}
+                stateMessage={errors.plate}
+                onChange={(event) => setPlate(event.target.value)}
+              />
+            </div>
+            {saveError && (
+              <Alert title="Araç kaydedilemedi" tone="error">
+                {saveError}
+              </Alert>
+            )}
+            <Button type="submit" state={saving ? "loading" : "idle"} stateMessage="Kaydediliyor…">
+              Aracı kaydet
+            </Button>
+          </form>
+        )}
+
+        {(choices.length > 0 || reason) && (
+          <div>
+            <Button variant="ghost" onClick={back} disabled={saving}>
+              Geri
+            </Button>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -341,7 +341,8 @@ def _api_routes(routes: Sequence[BaseRoute]) -> Iterator[APIRoute]:
 
 def test_every_non_public_endpoint_uses_require_role(app: FastAPI) -> None:
     routes = list(_api_routes(app.routes))
-    assert len(routes) == len(app.openapi()["paths"])
+    operations = sum(len(methods) for methods in app.openapi()["paths"].values())
+    assert sum(len(route.methods or ()) for route in routes) == operations
     for route in routes:
         path = f"/api/v1{route.path}"
         if path in PUBLIC_ROUTES:

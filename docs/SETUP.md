@@ -1,6 +1,6 @@
 # Kurulum Rehberi
 
-Bu belge, Akıllı Oto Servis Platformu geliştirme ortamını temiz bir makinede sıfırdan kurmayı anlatır. Kapsam `docs/ROADMAP.md` Faz 1 ve Faz 2 ile sınırlıdır. Arayüz [ADR-001](decisions/ADR-001-mvp-kapsami.md) uyarınca Türkçe ve erişilebilirdir; [ADR-005](decisions/ADR-005-saglayicilar.md) uyarınca bu aşamada hiçbir harici sağlayıcı anahtarı gerekmez.
+Bu belge, Akıllı Oto Servis Platformu geliştirme ortamını temiz bir makinede sıfırdan kurmayı anlatır. Kapsam `docs/ROADMAP.md` Faz 1–3 ile sınırlıdır. Arayüz [ADR-001](decisions/ADR-001-mvp-kapsami.md) uyarınca Türkçe ve erişilebilirdir; [ADR-005](decisions/ADR-005-saglayicilar.md) uyarınca bu aşamada hiçbir harici sağlayıcı anahtarı gerekmez.
 
 ## 1. Ön koşullar
 
@@ -51,6 +51,20 @@ cp .env.example .env
 Windows PowerShell'de `Copy-Item .env.example .env` kullanın.
 
 `.env` dosyasını açın ve `POSTGRES_PASSWORD` alanına yalnızca yerel geliştirmede kullanacağınız bir parola yazın. `.env` Git tarafından yok sayılır. Sağlayıcı API anahtarları yalnızca ortam değişkenlerinde veya secret manager'da tutulur.
+
+VIN ve plaka kaydedebilmek için `VEHICLE_DATA_ENCRYPTION_KEY` alanına base64 kodlu 32 baytlık bir anahtar yazın:
+
+```bash
+openssl rand -base64 32
+```
+
+PowerShell'de:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
+Anahtar değişirse daha önce kaydedilmiş VIN ve plaka değerleri okunamaz. `VIN_DECODER_PROVIDER` varsayılan olarak `none` değerindedir.
 
 ## 4. Ortamı ayağa kaldırın
 
@@ -158,7 +172,23 @@ Hata yanıtları `{code, message, request_id}` biçimindedir. Her yanıtta `X-Re
 
 Kimlik doğrulama uçları [API_CONTRACTS.md](API_CONTRACTS.md) içinde listelenir. Oturum çerezi `Secure` olduğundan tarayıcı dışı istemcilerde HTTPS kullanın veya yalnızca yerel geliştirmede `SESSION_COOKIE_SECURE=false` ayarlayın. E-postalar geliştirme ortamında bellekteki sahte adapter'da tutulur ve dışarı gönderilmez.
 
-## 10. Sorun giderme
+## 10. Araç kataloğu ve araç profili
+
+Katalog başlangıçta boştur. Geliştirme ortamında sentetik örnek kataloğu yüklemek için:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml exec api python -m app.fixtures.seed
+```
+
+Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed` çalıştırın. Bu komut yalnızca `development` ve `test` ortamlarında çalışır.
+
+| Sayfa | Adres |
+|---|---|
+| Araçlarım | http://localhost:3000/araclar |
+| Araç ekleme sihirbazı | http://localhost:3000/araclar/yeni |
+| Katalog yönetimi (`platform_admin`) | http://localhost:3000/yonetim/katalog |
+
+## 11. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

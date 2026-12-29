@@ -6,10 +6,13 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 
 - `users`: id, name, email, phone, password_hash, status, created_at
 - `roles`, `user_roles`: rol bazlı erişim
-- `vehicles`: id, owner_user_id, variant_id, vin_encrypted_nullable, plate_encrypted_nullable, mileage_km, nickname, created_at
+- `vehicles`: id, owner_user_id, variant_id, variant_status, vin_encrypted_nullable, plate_encrypted_nullable, mileage_km, nickname, created_at
+- `vehicle_mileage_history`: id, vehicle_id, mileage_km, previous_mileage_km, decrease_confirmed, recorded_by_user_id, created_at
+- `maintenance_records`: id, vehicle_id, performed_on, mileage_km, maintenance_type, notes, created_at
+- `variant_verification_requests`: id, vehicle_id, requested_by_user_id, reason, selection_json, details, status, variant_id, reviewed_by_user_id, reviewed_at, review_note, created_at
 - `vehicle_makes`: id, name, country
 - `vehicle_models`: id, make_id, name
-- `vehicle_variants`: id, model_id, model_year, generation, engine_code, engine_displacement, fuel_type, transmission, market, notes
+- `vehicle_variants`: id, model_id, model_year, generation, body_type, engine_code, engine_displacement, fuel_type, transmission, market, notes, identity_key
 - `symptom_categories`: id, code, label, safety_level
 - `diagnostic_cases`: id, vehicle_id, owner_user_id, description, mileage_km, status, severity, created_at
 - `case_symptoms`: case_id, symptom_id, severity, conditions_json
@@ -42,6 +45,20 @@ Faz 2 tabloları `apps/api/alembic/versions/0001_faz02_faz_02_initial_schema.py`
 - `vehicle_variants.engine_displacement` cm³ cinsindendir.
 - `service_companies.manager_user_id`, servis yöneticisinin hangi şirketi yönettiğini belirler (varsayım: şirket başına bir yönetici).
 - `service_branches.location_geography` Faz 7'de PostGIS alanıyla eklenecektir.
+
+## Faz 3 uygulaması
+
+Faz 3 değişiklikleri `apps/api/alembic/versions/0002_faz03_vehicle_catalog_and_profile.py` ile uygulanır.
+
+- `vehicle_variants.body_type` kasa tipini tutar. Seçim sırası marka → model → yıl → kasa (nesil + kasa tipi) → motor (kod + hacim) → yakıt → şanzımandır; aynı seçimde birden fazla pazar kalırsa pazar da sorulur.
+- `vehicle_variants.identity_key`, tanımlayıcı alanların normalize edilmiş özetidir ve `model_id` ile birlikte benzersizdir. `notes` kimliğe dahil değildir.
+- `fuel_type`: `petrol | diesel | lpg | cng | hybrid | electric`. `transmission`: `manual | automatic | cvt | dct`. İçe aktarmada motor kodu veya motor hacminden en az biri zorunludur.
+- `vehicles.variant_status`: `verified | pending | rejected`. `verified` yalnızca `variant_id` doluyken kullanılabilir.
+- `vehicles.vin_encrypted` ve `plate_encrypted` AES-256-GCM ile şifrelenir. Anahtar `VEHICLE_DATA_ENCRYPTION_KEY` ortam değişkeninden gelir.
+- `vehicle_mileage_history` her kilometre değişikliğini kaydeder. Düşüş yalnızca kullanıcı onayıyla ve `decrease_confirmed=true` olarak yazılır.
+- `maintenance_records.maintenance_type`: `periodic | oil_change | brakes | tires | battery | inspection | repair | other`.
+- `variant_verification_requests.reason`: `unknown | not_listed | unsure`. `status`: `pending | approved | rejected | cancelled`. `selection_json` kullanıcının seçebildiği katalog alanlarını içerir.
+- Araç silindiğinde kilometre, bakım ve doğrulama kayıtları da silinir.
 
 ## Veri ilkeleri
 

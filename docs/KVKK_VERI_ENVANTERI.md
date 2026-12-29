@@ -14,7 +14,9 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Oturum kaydı | `auth_sessions` (token hash'i, zaman damgaları), oturum çerezi | Oturumun sürdürülmesi ve iptali | Karar bekliyor | Karar bekliyor |
 | Parola sıfırlama kaydı | `password_reset_tokens` (token hash'i, zaman damgaları) | Hesap kurtarma | Karar bekliyor | Karar bekliyor |
 | İşlem güvenliği (IP ve hesap sayaçları) | Uygulama belleğindeki rate limit sayaçları (özet değer) | Kaba kuvvet ve kötüye kullanım önleme | Karar bekliyor | Karar bekliyor |
-| Araç bilgisi | `vehicles.variant_id`, `mileage_km`, `nickname`, `owner_user_id` | Araca bağlı ön değerlendirme | Karar bekliyor | Karar bekliyor |
+| Araç bilgisi | `vehicles.variant_id`, `variant_status`, `mileage_km`, `nickname`, `owner_user_id` | Araca bağlı ön değerlendirme | Karar bekliyor | Karar bekliyor |
+| Kilometre ve bakım geçmişi | `vehicle_mileage_history`, `maintenance_records` | Araç profilinin geçmişini tutma | Karar bekliyor | Karar bekliyor |
+| Varyant doğrulama talebi | `variant_verification_requests` (seçilen katalog alanları, kullanıcı açıklaması, inceleme notu) | Belirsiz araç varyantının doğrulanması | Karar bekliyor | Karar bekliyor |
 | Araç tanımlayıcıları (isteğe bağlı) | `vehicles.vin_encrypted`, `vehicles.plate_encrypted` | Aracın tanımlanması | Karar bekliyor | Karar bekliyor |
 | Servis şirketi ve yöneticisi | `service_companies.legal_name`, `manager_user_id`, `verification_status` | Servis ağı yönetimi ve doğrulama | Karar bekliyor | Karar bekliyor |
 | Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
@@ -29,7 +31,8 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 
 - Parolalar Argon2id ile, oturum ve sıfırlama token'ları SHA-256 özetiyle saklanır.
 - Oturumun teknik geçerlilik süresi varsayılan 12 saat (2 saat hareketsizlik), sıfırlama token'ının geçerlilik süresi 30 dakikadır. Bu değerler yalnızca kullanım süresini sınırlar; kayıtların saklama veya imha süresi değildir. Süresi dolan kayıtları silen bir iş henüz yoktur.
-- VIN ve plaka sütunları şifreli veri için ayrılmıştır. Bu fazda bu alanlara veri yazan bir API yoktur.
+- VIN ve plaka isteğe bağlıdır, AES-256-GCM ile şifreli saklanır ve yalnızca araç sahibine maskeli gösterilir. Doğrulama kuyruğunu inceleyen yönetici bu alanları görmez. Araç silindiğinde bu veriler ve bağlı geçmiş kayıtları silinir.
+- VIN çözümleme varsayılan olarak kapalıdır. Harici bir sağlayıcı açılmadan önce alıcı grubu ve aktarım değerlendirmesi bu envantere eklenmelidir.
 - Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
 - E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
 

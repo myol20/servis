@@ -1,3 +1,4 @@
+import base64
 import os
 import uuid
 from collections.abc import Iterator
@@ -8,6 +9,7 @@ import pytest
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.schema import CreateSchema, DropSchema
@@ -42,6 +44,7 @@ def settings() -> Settings:
         argon2_memory_cost=8,
         argon2_parallelism=1,
         register_max_per_ip=100,
+        vehicle_data_encryption_key=SecretStr(base64.b64encode(os.urandom(32)).decode()),
     )
 
 

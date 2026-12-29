@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ApiStatus } from "@/components/ApiStatus";
 import { ComponentShowcase } from "@/components/ComponentShowcase";
 import { Alert, Card } from "@/components/ui";
@@ -26,7 +27,12 @@ export default function HomePage() {
           className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-space-sm px-space-md py-space-md"
         >
           <span className="text-title text-brand-800">Akıllı Oto Servis</span>
-          <ul className="flex gap-space-md text-ink-muted">
+          <ul className="flex flex-wrap gap-space-md text-ink-muted">
+            <li>
+              <Link href="/araclar" className="hover:text-brand-700">
+                Araçlarım
+              </Link>
+            </li>
             <li>
               <a href="#nasil-calisir" className="hover:text-brand-700">
                 Nasıl çalışır

@@ -54,6 +54,12 @@ _SENSITIVE_KEYS = frozenset(
         "token_hash",
         "set_cookie",
         "session",
+        "vin_encrypted",
+        "plate_encrypted",
+        "vin_masked",
+        "plate_masked",
+        "vehicle_data_encryption_key",
+        "encryption_key",
     }
 )
 
@@ -77,6 +83,7 @@ _SENSITIVE_SUFFIXES = (
     "_password_hash",
     "_token_hash",
     "_cookie",
+    "_encryption_key",
 )
 
 _CAMEL_CASE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")

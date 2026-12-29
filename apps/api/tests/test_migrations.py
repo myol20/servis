@@ -1,10 +1,21 @@
 import re
+import uuid
+from datetime import UTC, datetime
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import Engine, Uuid, inspect, select
+from sqlalchemy import Engine, MetaData, Uuid, inspect, select
 
-from app.models import Base, Role, RoleName
+from app.models import (
+    Base,
+    Role,
+    RoleName,
+    VariantVerificationRequest,
+    Vehicle,
+    VehicleMileageEntry,
+    VehicleVariant,
+)
+from app.models.vehicle import variant_identity
 from tests.conftest import API_ROOT, run_migration
 from tests.helpers import db_session
 
@@ -24,6 +35,9 @@ EXPECTED_TABLES = {
     "audit_logs",
     "password_reset_tokens",
     "auth_sessions",
+    "vehicle_mileage_history",
+    "maintenance_records",
+    "variant_verification_requests",
 }
 
 
@@ -42,6 +56,51 @@ def test_migration_upgrade_downgrade_upgrade(engine: Engine) -> None:
     assert _tables(engine) == EXPECTED_TABLES
     with db_session(engine) as db:
         assert set(db.scalars(select(Role.name))) == {role.value for role in RoleName}
+
+
+def test_faz03_migration_backfills_existing_rows(engine: Engine) -> None:
+    run_migration(engine, "upgrade", "0001_faz02")
+    old = MetaData()
+    old.reflect(engine)
+    now = datetime.now(UTC)
+    user_id, make_id, model_id, variant_id = (uuid.uuid4() for _ in range(4))
+    known_id, unknown_id = uuid.uuid4(), uuid.uuid4()
+
+    def insert(table: str, **values: object) -> None:
+        target = old.tables[table]
+        row = {
+            key: value.hex
+            if isinstance(value, uuid.UUID) and engine.dialect.name == "sqlite"
+            else value
+            for key, value in values.items()
+        }
+        with engine.begin() as connection:
+            connection.execute(target.insert().values(**row))
+
+    insert("users", id=user_id, name="S", email="s@example.com", password_hash="x", created_at=now)
+    insert("vehicle_makes", id=make_id, name="Sentetik Marka A")
+    insert("vehicle_models", id=model_id, make_id=make_id, name="Model 1")
+    insert("vehicle_variants", id=variant_id, model_id=model_id, model_year=2020)
+    insert(
+        "vehicles",
+        id=known_id,
+        owner_user_id=user_id,
+        variant_id=variant_id,
+        mileage_km=100,
+        created_at=now,
+    )
+    insert("vehicles", id=unknown_id, owner_user_id=user_id, created_at=now)
+
+    run_migration(engine, "upgrade", "head")
+    with db_session(engine) as db:
+        variant = db.get(VehicleVariant, variant_id)
+        assert variant is not None
+        assert variant.identity_key == variant_identity({"model_year": 2020})
+        statuses = dict(db.execute(select(Vehicle.id, Vehicle.variant_status)).all())
+        assert statuses == {known_id: "verified", unknown_id: "pending"}
+        assert db.scalars(select(VehicleMileageEntry.mileage_km)).one() == 100
+        assert db.scalars(select(VariantVerificationRequest.vehicle_id)).one() == unknown_id
+    run_migration(engine, "downgrade", "0001_faz02")
 
 
 def test_models_match_migrations(migrated_engine: Engine) -> None:

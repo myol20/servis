@@ -8,6 +8,7 @@ from sqlalchemy import Engine
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.db import build_engine
+from app.core.encryption import build_field_cipher
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, CsrfOriginMiddleware, RequestContextMiddleware
@@ -15,12 +16,14 @@ from app.core.rate_limit import RateLimiter
 from app.core.security import PasswordHasher
 from app.schemas.error import ErrorResponse
 from app.services.email import EmailSender, build_email_sender
+from app.services.vin_decoder import VinDecoder, build_vin_decoder
 
 
 def create_app(
     settings: Settings | None = None,
     engine: Engine | None = None,
     email_sender: EmailSender | None = None,
+    vin_decoder: VinDecoder | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -42,6 +45,8 @@ def create_app(
     app.state.password_hasher = PasswordHasher(settings)
     app.state.rate_limiter = RateLimiter(settings.rate_limit_window_seconds)
     app.state.email_sender = email_sender or build_email_sender(settings.environment)
+    app.state.field_cipher = build_field_cipher(settings)
+    app.state.vin_decoder = vin_decoder or build_vin_decoder(settings)
 
     register_error_handlers(app)
     app.include_router(api_router)

@@ -20,6 +20,13 @@ class AuditAction(StrEnum):
     ROLE_GRANTED = "role.granted"
     ROLE_REVOKED = "role.revoked"
     ADMIN_USER_STATUS_CHANGED = "admin.user_status_changed"
+    CATALOG_IMPORTED = "catalog.imported"
+    VEHICLE_CREATED = "vehicle.created"
+    VEHICLE_UPDATED = "vehicle.updated"
+    VEHICLE_DELETED = "vehicle.deleted"
+    MAINTENANCE_ADDED = "vehicle.maintenance_added"
+    MAINTENANCE_DELETED = "vehicle.maintenance_deleted"
+    VARIANT_REQUEST_REVIEWED = "variant_request.reviewed"
 
 
 def record_audit(

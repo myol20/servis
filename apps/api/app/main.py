@@ -19,7 +19,9 @@ from app.schemas.error import ErrorResponse
 from app.services.attachments import build_url_signer
 from app.services.diagnosis import DiagnosisEngine, default_config, load_config
 from app.services.email import EmailSender, build_email_sender
-from app.services.storage import build_attachment_storage
+from app.services.geocoding import build_geocoder
+from app.services.sms import build_code_hasher, build_sms_sender
+from app.services.storage import LocalAttachmentStorage, build_attachment_storage
 from app.services.vin_decoder import VinDecoder, build_vin_decoder
 from app.triage import default_engine
 
@@ -63,6 +65,10 @@ def create_app(
     )
     app.state.attachment_storage = build_attachment_storage(settings)
     app.state.url_signer = build_url_signer(settings)
+    app.state.geocoder = build_geocoder(settings)
+    app.state.sms_sender = build_sms_sender(settings)
+    app.state.code_hasher = build_code_hasher(settings)
+    app.state.document_storage = LocalAttachmentStorage(Path(settings.service_document_storage_dir))
 
     register_error_handlers(app)
     app.include_router(api_router)

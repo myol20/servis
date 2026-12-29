@@ -1,0 +1,152 @@
+{
+  "notice": "SENTETİK test verisi. Gerçek işletme, adres veya telefon içermez.",
+  "origin": {"lat": 39.0, "lon": 35.0},
+  "hours": {
+    "mon": {"open": "08:00", "close": "18:00"},
+    "tue": {"open": "08:00", "close": "18:00"},
+    "wed": {"open": "08:00", "close": "18:00"},
+    "thu": {"open": "08:00", "close": "18:00"},
+    "fri": {"open": "08:00", "close": "18:00"},
+    "sat": {"open": "09:00", "close": "14:00"}
+  },
+  "companies": [
+    {
+      "legal_name": "SENTETİK Servis Şirketi A",
+      "verification_status": "verified",
+      "branches": [
+        {
+          "name": "SENTETİK Şube A1",
+          "address": "SENTETİK Adres 1",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 1",
+          "phone": "0000 000 0001",
+          "lat": 39.009,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 5,
+          "service_area_km": 20,
+          "is_sponsored": false,
+          "specialties": ["general", "engine", "brakes"]
+        },
+        {
+          "name": "SENTETİK Şube A2",
+          "address": "SENTETİK Adres 2",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 2",
+          "phone": "0000 000 0002",
+          "lat": 39.045,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 3,
+          "service_area_km": 20,
+          "is_sponsored": false,
+          "specialties": ["general", "engine", "electrical"]
+        },
+        {
+          "name": "SENTETİK Şube A3",
+          "address": "SENTETİK Adres 3",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 1",
+          "phone": "0000 000 0003",
+          "lat": 39.002,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": false,
+          "capacity_per_day": 3,
+          "service_area_km": 20,
+          "is_sponsored": false,
+          "specialties": ["general", "engine"]
+        },
+        {
+          "name": "SENTETİK Şube A4",
+          "address": "SENTETİK Adres 4",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 1",
+          "phone": "0000 000 0004",
+          "lat": 39.003,
+          "lon": 35.0,
+          "verification_status": "pending",
+          "active": true,
+          "capacity_per_day": 3,
+          "service_area_km": 20,
+          "is_sponsored": false,
+          "specialties": ["general", "engine"]
+        }
+      ]
+    },
+    {
+      "legal_name": "SENTETİK Servis Şirketi B",
+      "verification_status": "verified",
+      "branches": [
+        {
+          "name": "SENTETİK Şube B1",
+          "address": "SENTETİK Adres 5",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 1",
+          "phone": "0000 000 0005",
+          "lat": 39.0,
+          "lon": 35.035,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 4,
+          "service_area_km": 15,
+          "is_sponsored": true,
+          "specialties": ["engine", "transmission", "climate"]
+        },
+        {
+          "name": "SENTETİK Şube B2",
+          "address": "SENTETİK Adres 6",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 2",
+          "phone": "0000 000 0006",
+          "lat": 38.98,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 2,
+          "service_area_km": 10,
+          "is_sponsored": false,
+          "specialties": ["tires", "body"]
+        },
+        {
+          "name": "SENTETİK Şube B3",
+          "address": "SENTETİK Adres 7",
+          "city": "SENTETİK İl 2",
+          "district": "SENTETİK İlçe 3",
+          "phone": "0000 000 0007",
+          "lat": 40.0,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 2,
+          "service_area_km": 10,
+          "is_sponsored": false,
+          "specialties": ["general", "engine", "suspension"]
+        }
+      ]
+    },
+    {
+      "legal_name": "SENTETİK Servis Şirketi C",
+      "verification_status": "pending",
+      "branches": [
+        {
+          "name": "SENTETİK Şube C1",
+          "address": "SENTETİK Adres 8",
+          "city": "SENTETİK İl 1",
+          "district": "SENTETİK İlçe 1",
+          "phone": "0000 000 0008",
+          "lat": 39.001,
+          "lon": 35.0,
+          "verification_status": "verified",
+          "active": true,
+          "capacity_per_day": 2,
+          "service_area_km": 10,
+          "is_sponsored": false,
+          "specialties": ["general", "engine"]
+        }
+      ]
+    }
+  ]
+}

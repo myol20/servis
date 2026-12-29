@@ -6,11 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import forbidden, not_found
 from app.models import (
+    Appointment,
     AuthSession,
     Consent,
     DiagnosticCase,
     Mechanic,
     RoleName,
+    ServiceApplication,
     ServiceBranch,
     ServiceCompany,
     User,
@@ -31,7 +33,7 @@ def owner_of(resource: object) -> uuid.UUID | None:
     match resource:
         case Vehicle() | DiagnosticCase():
             return resource.owner_user_id
-        case AuthSession() | Consent() | Mechanic():
+        case AuthSession() | Consent() | Mechanic() | Appointment():
             return resource.user_id
         case User():
             return resource.id
@@ -39,6 +41,8 @@ def owner_of(resource: object) -> uuid.UUID | None:
             return resource.manager_user_id
         case ServiceBranch():
             return resource.company.manager_user_id
+        case ServiceApplication():
+            return resource.branch.company.manager_user_id
         case _:
             return None
 

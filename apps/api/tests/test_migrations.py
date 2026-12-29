@@ -50,6 +50,11 @@ EXPECTED_TABLES = {
     "knowledge_versions",
     "kb_releases",
     "diagnostic_suggestions",
+    "service_specialties",
+    "service_applications",
+    "service_documents",
+    "phone_verifications",
+    "appointments",
 }
 
 

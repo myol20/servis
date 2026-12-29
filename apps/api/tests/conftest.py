@@ -39,6 +39,7 @@ def settings(tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,
         attachment_storage_dir=str(tmp_path / "uploads"),
+        service_document_storage_dir=str(tmp_path / "documents"),
         attachment_max_bytes=64 * 1024,
         app_version="0.1.0-test",
         environment="test",
@@ -58,9 +59,18 @@ def engine() -> Iterator[Engine]:
         schema = f"test_{uuid.uuid4().hex}"
         admin = create_engine(url)
         with admin.begin() as connection:
+            # PostGIS lives in ``public`` so dropping a test schema never removes it.
+            occupied = connection.exec_driver_sql(
+                "SELECT to_regclass('public.alembic_version') IS NOT NULL"
+            ).scalar()
+            if occupied:
+                pytest.fail("TEST_DATABASE_URL must point to a database without app tables")
+            connection.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS postgis SCHEMA public")
             connection.execute(CreateSchema(schema))
         db_engine = create_engine(
-            url, hide_parameters=True, connect_args={"options": f"-csearch_path={schema}"}
+            url,
+            hide_parameters=True,
+            connect_args={"options": f"-csearch_path={schema},public"},
         )
         try:
             yield db_engine

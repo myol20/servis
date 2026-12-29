@@ -25,12 +25,15 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `knowledge_reviews`: id, fault_id, revision, reviewer_user_id, decision, notes, content_hash, reviewed_at
 - `knowledge_versions`: id, fault_id, revision, content_json, content_hash, review_id, approved_by_user_id, approved_at, published_by_user_id, published_at
 - `kb_releases`: id, sequence, kb_version, action, knowledge_version_id, released_by_user_id, notes, created_at
-- `service_companies`: id, legal_name, verification_status
-- `service_branches`: id, company_id, name, address, city, district, location_geography, phone, hours_json, active
-- `service_specialties`: branch_id, specialty_code
+- `service_companies`: id, legal_name, verification_status, manager_user_id, is_synthetic
+- `service_branches`: id, company_id, name, address, city, district, location_geography, phone, hours_json, active, verification_status, capacity_per_day, service_area_km, is_sponsored
+- `service_specialties`: id, branch_id, specialty_code, created_at
+- `service_applications`: id, company_id, branch_id, applicant_user_id, status, notes, review_note, reviewed_by_user_id, reviewed_at, created_at, updated_at
+- `service_documents`: id, application_id, document_type, storage_key, media_type, size_bytes, uploaded_by_user_id, created_at
+- `phone_verifications`: id, branch_id, requested_by_user_id, phone, code_hash, attempts, expires_at, verified_at, created_at
 - `mechanics`: id, user_id, verification_status, credentials_summary
 - `branch_mechanics`: branch_id, mechanic_id
-- `appointments`: id, case_id, branch_id, requested_at, confirmed_at, status
+- `appointments`: id, case_id, branch_id, user_id, consent_id, requested_at, confirmed_at, status, shared_data_json, created_at
 - `case_assignments`: id, case_id, mechanic_id, assigned_at, status
 - `case_messages`: id, case_id, sender_user_id, body, created_at
 - `repair_outcomes`: id, case_id, mechanic_id, confirmed_fault_id, work_summary, parts_json, resolved, customer_confirmed, created_at
@@ -48,7 +51,7 @@ Faz 2 tabloları `apps/api/alembic/versions/0001_faz02_faz_02_initial_schema.py`
 - `vehicles.vin_encrypted` ve `vehicles.plate_encrypted` isteğe bağlı ikili alanlardır. `variant_id` bilinmeyen varyant için boş bırakılabilir.
 - `vehicle_variants.engine_displacement` cm³ cinsindendir.
 - `service_companies.manager_user_id`, servis yöneticisinin hangi şirketi yönettiğini belirler (varsayım: şirket başına bir yönetici).
-- `service_branches.location_geography` Faz 7'de PostGIS alanıyla eklenecektir.
+- `service_branches.location_geography` Faz 7'de eklendi.
 
 ## Faz 3 uygulaması
 
@@ -99,6 +102,24 @@ Faz 6 tablosu `apps/api/alembic/versions/0005_faz06_diagnostic_suggestions.py` i
 - `engine_version` motor uygulamasının ve `config/engine.yaml` ayarlarının sürümüdür. `kb_version` değerlendirme anındaki canlı bilgi tabanı sürümüdür.
 - Öneri üretmeyen değerlendirmeler yalnızca `audit_logs` içinde `case.evaluated` olarak izlenir.
 - Vaka silindiğinde öneriler de silinir.
+
+## Faz 7 uygulaması
+
+Faz 7 değişiklikleri `apps/api/alembic/versions/0006_faz07_service_network.py` ile uygulanır. İşleyiş [SERVICE_NETWORK.md](SERVICE_NETWORK.md) içinde anlatılır.
+
+- `service_branches.location_geography` PostGIS `geography(Point,4326)` alanıdır ve GiST indeksi (`ix_service_branches_location_geography`) vardır. Adres çözümlenemezse boş kalır. SQLite testlerinde WKT metni olarak tutulur.
+- `service_branches.verification_status` (`pending | verified | suspended`) şube bazında doğrulamayı tutar. Migration öncesi şubeler şirketin durumunu devralır.
+- `hours_json` gün (`mon`–`sun`) → `{"open": "HH:MM", "close": "HH:MM"}` eşlemesidir. Listede olmayan gün kapalıdır; alan boşsa çalışma saati bilinmiyor kabul edilir.
+- `capacity_per_day` günlük randevu kapasitesidir. Boş veya 0 ise randevu alınamaz. `service_area_km` şubenin bildirdiği hizmet alanıdır.
+- `is_sponsored` yalnızca platform yöneticisi tarafından değiştirilir.
+- `service_companies.is_synthetic` sentetik kayıtları işaretler.
+- `service_specialties.specialty_code`: `general | engine | transmission | brakes | suspension | electrical | climate | tires | body`. `(branch_id, specialty_code)` benzersizdir.
+- `service_applications.status`: `submitted | in_review | approved | rejected | suspended`.
+- `service_documents.document_type`: `tax_certificate | business_license | other`. Dosya özel depoda rastgele `storage_key` ile tutulur; özgün dosya adı saklanmaz.
+- `phone_verifications.code_hash` tek kullanımlık kodun anahtarlı özetidir. Doğrulama yalnızca şubenin güncel telefonu için geçerlidir.
+- `appointments.status`: `requested | confirmed | rejected | cancelled`. Her randevu zorunlu ve benzersiz bir `consent_id` ile `consents` kaydına bağlıdır. `shared_data_json` kullanıcının onayladığı alanların kopyasıdır; onay geri alınınca boşaltılır.
+- `consents.purpose` değerleri: `location_search` ve `appointment_share`. Kullanıcının arama konumu hiçbir tabloda tutulmaz.
+- Vaka silindiğinde bağlı randevular da silinir.
 
 ## Veri ilkeleri
 

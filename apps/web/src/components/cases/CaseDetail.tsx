@@ -379,6 +379,11 @@ function Detail({
           }
         />
       )}
+      {item.status === "open" && (
+        <LinkButton href={`/servisler?vaka=${encodeURIComponent(item.id)}`}>
+          Bu vaka için servis bul
+        </LinkButton>
+      )}
       <Card title={vehicleTitle(vehicle)}>
         <p className="text-caption text-ink-muted">
           {formatDate(item.created_at)} · {formatKm(item.mileage_km)} ·{" "}

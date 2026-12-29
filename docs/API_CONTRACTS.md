@@ -100,10 +100,51 @@ Sonraki fazlar:
 
 Yayın kapısı hataları `422` ile döner: `source_required`, `license_required`, `forum_only_source`, `foreign_source_unverified`, `scope_required`, `scope_matches_no_variant`, `symptom_required`, `evidence_level_required`, `verification_required`, `critical_user_actions`, `synthetic_not_allowed`, `synthetic_marking_required`, `synthetic_source_mismatch`, `approval_required`, `self_approval`, `reviewer_not_authorized`, `approval_stale`. Uygun olmayan durum geçişi `409 invalid_transition` döner.
 
-## Servis ve usta
-- `GET /services/nearby?lat=&lon=&radius_km=&specialty=`
-- `GET /services/{branch_id}`
-- `POST /appointments`
+## Servis arama
+
+`vehicle_owner` rolü gerekir. Yalnızca şirketi ve kendisi doğrulanmış, aktif şubeler döner.
+
+- `GET /services/catalog` — uzmanlıklar, il/ilçe listesi, konum izni durumu ve yarıçap sınırları.
+- `GET /services/location-consent` → `{granted, policy_version}`
+- `POST /services/location-consent` — `{granted: true, policy_version}`
+- `DELETE /services/location-consent` → `204`
+- `GET /services/nearby?lat=&lon=&radius_km=10&specialty=` — konum izni yoksa `403 location_consent_required`. `radius_km` 0–100. Geçersiz konum `422 invalid_coordinates`. Koordinatlar saklanmaz ve loglanmaz.
+- `GET /services/search?city=&district=&specialty=` — koordinat istemez; `lat` veya `lon` gönderilirse `422 coordinates_not_accepted`.
+- `GET /services/{branch_id}` — şube ayrıntısı ve 14 günlük `availability`.
+
+Arama yanıtı `{mode, organic, sponsored, total, limit, offset}`. `organic` yakın aramada mesafeye, bölge aramasında ada göre sıralanır. `sponsored` en fazla 3 kayıt içerir ve her biri `label: "Sponsorlu"` taşır.
+
+## Randevu
+
+- `POST /appointments/preview` — `{case_id, branch_id, requested_at, share_fields?}` → `{branch_name, company_name, items, policy_version, preview_hash}`. Hiçbir kayıt oluşturmaz. `share_fields`: `vehicle | symptoms | description | phone`.
+- `POST /appointments` → `201`. Önizleme gövdesine ek olarak `consent_granted: true`, `policy_version` ve `preview_hash`. Onay yoksa `403 consent_required`, önizleme değiştiyse `409 preview_outdated`.
+- `GET /appointments`, `GET /appointments/{appointment_id}`
+- `POST /appointments/{appointment_id}/cancel` — talebi iptal eder ve paylaşım onayını geri alır.
+
+Diğer hatalar: `422 invalid_appointment_time`, `422 phone_missing`, `409 case_closed`, `409 branch_closed`, `409 capacity_full`, `409 appointment_exists`, `409 consent_policy_outdated`.
+
+## Servis yönetimi
+
+`/service-management` uçları `service_manager` rolüne açıktır. Başka şirketin kaydı `404` döner.
+
+- `GET /service-management/branches`, `GET /service-management/branches/{branch_id}`
+- `PATCH /service-management/branches/{branch_id}` — `name`, `address`, `city`, `district`, `phone`, `hours`, `capacity_per_day`, `service_area_km`, `specialties`, `active`. Doğrulanmamış şube etkinleştirilemez (`409 branch_not_verified`).
+- `POST /service-management/branches/{branch_id}/phone-verification` → `201`
+- `POST /service-management/branches/{branch_id}/phone-verification/confirm` — `{code}`
+- `GET /service-management/branches/{branch_id}/appointments`
+- `PATCH /service-management/branches/{branch_id}/appointments/{appointment_id}` — `{decision: confirm | reject}`
+- `GET /service-management/applications`
+- `POST /service-management/applications` → `201`. `{legal_name | company_id, branch, notes?}` veya mevcut şube için `{branch_id, notes?}`.
+- `GET /service-management/applications/{application_id}`
+- `POST /service-management/applications/{application_id}/documents?document_type=` → `201`. Gövde ham dosyadır; `X-File-Extension` gerekir. PDF, JPEG ve PNG kabul edilir.
+- `GET /service-management/applications/{application_id}/documents/{document_id}/content` — başvuru sahibi veya `platform_admin`.
+
+`platform_admin`:
+- `GET /admin/service-applications?status=`
+- `PATCH /admin/service-applications/{application_id}` — `{action: start_review | approve | reject | suspend, review_note?}`. Hatalar: `409 invalid_transition`, `422 document_required`, `422 phone_verification_required`, `403 self_approval`.
+- `PATCH /admin/service-branches/{branch_id}/sponsorship` — `{is_sponsored}`
+
+## Usta (sonraki faz)
 - `GET /mechanic/cases`
 - `POST /cases/{case_id}/assignments`
 - `POST /cases/{case_id}/messages`

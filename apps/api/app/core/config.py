@@ -68,6 +68,24 @@ class Settings(BaseSettings):
     vin_decoder_api_key: SecretStr = SecretStr("")
     vin_decoder_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
 
+    service_searches_max_per_user: int = Field(default=300, ge=1)
+    service_writes_max_per_user: int = Field(default=300, ge=1)
+    appointment_writes_max_per_user: int = Field(default=60, ge=1)
+    service_document_storage_dir: str = "uploads/service-documents"
+    service_document_max_per_application: int = Field(default=10, ge=1, le=50)
+    # "auto" uses fixture coordinates in development/test and no geocoder elsewhere.
+    geocoder_provider: Literal["auto", "none", "fixture"] = "auto"
+    sms_provider: Literal["auto", "none", "fake"] = "auto"
+    phone_verification_ttl_seconds: int = Field(default=600, ge=60, le=3600)
+    phone_verification_max_attempts: int = Field(default=5, ge=1, le=10)
+    phone_verification_max_per_user: int = Field(default=5, ge=1)
+    phone_verification_max_per_phone: int = Field(default=3, ge=1)
+    phone_verification_max_total: int = Field(default=200, ge=1)
+    # OD-16 keeps sponsored listings off in the MVP; unset enables them only in development/test.
+    sponsored_listings_enabled: bool | None = None
+    service_utc_offset_minutes: int = Field(default=180, ge=-720, le=840)
+    appointment_max_days_ahead: int = Field(default=60, ge=1, le=365)
+
     @model_validator(mode="after")
     def _enforce_production_security(self) -> Self:
         if self.environment in {"development", "test"}:
@@ -78,7 +96,19 @@ class Settings(BaseSettings):
             raise ValueError("Argon2id parameters are below the OWASP minimum")
         if "*" in self.cors_origins:
             raise ValueError("Wildcard CORS origin is not allowed with credentialed sessions")
+        if self.geocoder_provider == "fixture" or self.sms_provider == "fake":
+            raise ValueError("Fixture adapters are only allowed in development/test")
         return self
+
+    @property
+    def is_development(self) -> bool:
+        return self.environment in {"development", "test"}
+
+    @property
+    def sponsored_listings(self) -> bool:
+        if self.sponsored_listings_enabled is None:
+            return self.is_development
+        return self.sponsored_listings_enabled
 
     @property
     def database_url(self) -> URL:

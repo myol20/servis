@@ -114,10 +114,10 @@ Bu komut `apps/api/uv.lock` ve `apps/web/package-lock.json` dosyalarındaki kili
 API testleri varsayılan olarak bellek içi SQLite kullanır. Gerçek PostgreSQL'e karşı çalıştırmak için `TEST_DATABASE_URL` tanımlayın:
 
 ```bash
-TEST_DATABASE_URL=postgresql+psycopg://oto_servis:<parola>@localhost:5432/oto_servis make test-api
+TEST_DATABASE_URL=postgresql+psycopg://oto_servis:<parola>@localhost:5432/oto_servis_test make test-api
 ```
 
-Her test kendi geçici PostgreSQL şemasında çalışır ve sonunda bu şema silinir. CI bu testleri PostgreSQL + PostGIS üzerinde çalıştırır.
+Test için uygulama tabloları bulunmayan ayrı bir veritabanı kullanın. Her test kendi geçici PostgreSQL şemasında çalışır ve sonunda bu şema silinir. CI bu testleri PostgreSQL + PostGIS üzerinde çalıştırır.
 
 ## 7. Pre-commit kancaları
 
@@ -228,7 +228,23 @@ uv run --locked pytest tests/test_diagnosis.py
 
 Ayrıntılar [DIAGNOSIS_ENGINE.md](DIAGNOSIS_ENGINE.md) içindedir.
 
-## 14. Sorun giderme
+## 14. Servis ağı
+
+Geliştirme ortamında sentetik servisleri yüklemek için:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml exec api python -m app.fixtures.seed_services
+```
+
+Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed_services` çalıştırın. Sentetik şubeler `39.0, 35.0` çevresindedir; yakın aramayı denemek için tarayıcı geliştirici araçlarından bu konumu verebilirsiniz.
+
+| Sayfa | Adres |
+|---|---|
+| Servis bul | http://localhost:3000/servisler |
+
+Ayrıntılar [SERVICE_NETWORK.md](SERVICE_NETWORK.md) içindedir.
+
+## 15. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

@@ -107,3 +107,36 @@ class ConsentStatus(StrEnum):
     PENDING = "pending"
     GRANTED = "granted"
     REVOKED = "revoked"
+
+
+class ServiceSpecialtyCode(StrEnum):
+    GENERAL = "general"
+    ENGINE = "engine"
+    TRANSMISSION = "transmission"
+    BRAKES = "brakes"
+    SUSPENSION = "suspension"
+    ELECTRICAL = "electrical"
+    CLIMATE = "climate"
+    TIRES = "tires"
+    BODY = "body"
+
+
+class ApplicationStatus(StrEnum):
+    SUBMITTED = "submitted"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    SUSPENDED = "suspended"
+
+
+class DocumentType(StrEnum):
+    TAX_CERTIFICATE = "tax_certificate"
+    BUSINESS_LICENSE = "business_license"
+    OTHER = "other"
+
+
+class AppointmentStatus(StrEnum):
+    REQUESTED = "requested"
+    CONFIRMED = "confirmed"
+    REJECTED = "rejected"
+    CANCELLED = "cancelled"

@@ -68,6 +68,9 @@ services:
       ATTACHMENT_URL_TTL_SECONDS: ${ATTACHMENT_URL_TTL_SECONDS:-300}
       ATTACHMENT_SIGNING_KEY: ${ATTACHMENT_SIGNING_KEY:-}
       DIAGNOSIS_CONFIG_PATH: ${DIAGNOSIS_CONFIG_PATH:-}
+      GEOCODER_PROVIDER: ${GEOCODER_PROVIDER:-auto}
+      SMS_PROVIDER: ${SMS_PROVIDER:-auto}
+      SERVICE_DOCUMENT_STORAGE_DIR: /app/uploads/service-documents
     volumes:
       - case-uploads:/app/uploads
     ports:

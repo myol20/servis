@@ -23,7 +23,11 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Ön değerlendirme önerisi | `diagnostic_suggestions` (olası neden, güven bandı, eşleşme gerekçeleri, motor ve bilgi tabanı sürümü) | Kullanıcıya gösterilen önerilerin izlenmesi | Karar bekliyor | Karar bekliyor |
 | Vaka ekleri (isteğe bağlı) | `case_attachments` ve özel depodaki fotoğraf/ses dosyaları, `consent_status` | Arızanın belgelenmesi | Karar bekliyor | Karar bekliyor |
 | Servis şirketi ve yöneticisi | `service_companies.legal_name`, `manager_user_id`, `verification_status` | Servis ağı yönetimi ve doğrulama | Karar bekliyor | Karar bekliyor |
-| Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
+| Şube bilgisi | `service_branches` adres, il/ilçe, şube konumu, telefon, çalışma saatleri, kapasite, `service_specialties` | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |
+| Servis başvurusu ve belgeleri | `service_applications`, `service_documents` ve özel depodaki belgeler | Servis doğrulama | Karar bekliyor | Karar bekliyor |
+| Telefon doğrulama | `phone_verifications` (telefon, kod özeti, deneme sayısı) | Şube telefonunun doğrulanması | Karar bekliyor | Karar bekliyor |
+| Randevu | `appointments` (zaman, durum, onaylanan paylaşım alanlarının kopyası) | Randevu talebinin servise iletilmesi | Karar bekliyor | Karar bekliyor |
+| Arama konumu | Yalnızca istek sırasında bellekte; saklanmaz | Yakın servis araması | Karar bekliyor | Saklanmaz |
 | Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `branch_mechanics` | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
 | Onay kayıtları | `consents` (amaç, politika sürümü, verilme ve geri çekilme zamanı) | Kullanıcı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Bilgi tabanı editör izleri | `fault_knowledge`, `knowledge_reviews`, `knowledge_versions`, `kb_releases` (oluşturan, inceleyen ve yayımlayan kullanıcı kimlikleri, inceleme notları) | Bilgi tabanı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
@@ -40,6 +44,8 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - VIN çözümleme varsayılan olarak kapalıdır. Harici bir sağlayıcı açılmadan önce alıcı grubu ve aktarım değerlendirmesi bu envantere eklenmelidir.
 - Vaka açıklaması loglara ve denetim kayıtlarına yazılmaz; triyaj logu yalnızca vaka kimliği, seviye, kural kimlikleri ve kural sürümünü içerir. Vaka için konum toplanmaz.
 - Ek dosyalar özel depoda rastgele anahtarla saklanır, özgün dosya adı tutulmaz ve yalnızca onay verilmişse süreli imzalı bağlantıyla indirilebilir. Fotoğraflardaki üst veri (EXIF) henüz temizlenmez.
+- Arama konumu yalnızca `location_search` onayıyla işlenir; veritabanına ve loglara yazılmaz.
+- Randevu verisi yalnızca `appointment_share` onayıyla seçilen servise iletilir. Onay geri alınınca paylaşılan kopya silinir.
 - Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
 - E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
 
@@ -48,4 +54,4 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Her veri türü için hukuki dayanak ve saklama süresi (OD-30).
 - Alıcı grupları, veri işleyenler ve yurt dışına aktarım değerlendirmesi (OD-23, OD-26).
 - Aydınlatma metni, onay metinleri ve ilgili kişi başvuru süreci.
-- Sonraki fazlarda eklenecek randevu, mesaj ve konum verilerinin envantere işlenmesi.
+- Sonraki fazlarda eklenecek mesaj verilerinin envantere işlenmesi.

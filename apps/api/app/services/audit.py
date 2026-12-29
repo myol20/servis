@@ -44,6 +44,19 @@ class AuditAction(StrEnum):
     KNOWLEDGE_PUBLISHED = "knowledge.published"
     KNOWLEDGE_DEPRECATED = "knowledge.deprecated"
     KNOWLEDGE_DRAFT_OPENED = "knowledge.draft_opened"
+    LOCATION_CONSENT_GRANTED = "consent.location_granted"
+    LOCATION_CONSENT_WITHDRAWN = "consent.location_withdrawn"
+    SERVICE_APPLICATION_SUBMITTED = "service.application_submitted"
+    SERVICE_APPLICATION_REVIEWED = "service.application_reviewed"
+    SERVICE_BRANCH_UPDATED = "service.branch_updated"
+    SERVICE_SPONSORSHIP_CHANGED = "service.sponsorship_changed"
+    SERVICE_DOCUMENT_UPLOADED = "service.document_uploaded"
+    SERVICE_DOCUMENT_ACCESSED = "service.document_accessed"
+    PHONE_VERIFICATION_SENT = "service.phone_verification_sent"
+    PHONE_VERIFIED = "service.phone_verified"
+    APPOINTMENT_REQUESTED = "appointment.requested"
+    APPOINTMENT_CANCELLED = "appointment.cancelled"
+    APPOINTMENT_DECIDED = "appointment.decided"
 
 
 def record_audit(

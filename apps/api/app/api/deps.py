@@ -16,6 +16,7 @@ from app.repositories.resources import ResourceRepository
 from app.schemas.vehicle import Page
 from app.services.access import ensure_role, get_owned_or_404
 from app.services.admin import AdminService
+from app.services.appointments import AppointmentService
 from app.services.auth import AuthService
 from app.services.catalog import CatalogService
 from app.services.catalog_import import CatalogImportService
@@ -24,6 +25,8 @@ from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
 from app.services.knowledge import KnowledgeService
+from app.services.service_network import ServiceNetworkService
+from app.services.service_search import ServiceSearchService
 from app.services.variant_review import VariantReviewService
 from app.services.vehicle import VehicleService
 
@@ -129,6 +132,33 @@ CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_servi
 VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]
 Vehicles = Annotated[VehicleService, Depends(get_vehicle_service)]
 Diagnostics = Annotated[DiagnosticService, Depends(get_diagnostic_service)]
+
+
+def get_service_search(request: Request, db: DbSession) -> ServiceSearchService:
+    return ServiceSearchService(db, request.app.state.settings)
+
+
+def get_service_network(request: Request, db: DbSession) -> ServiceNetworkService:
+    state = request.app.state
+    return ServiceNetworkService(
+        db,
+        state.settings,
+        state.geocoder,
+        state.sms_sender,
+        state.code_hasher,
+        state.document_storage,
+        state.rate_limiter,
+    )
+
+
+def get_appointment_service(request: Request, db: DbSession) -> AppointmentService:
+    state = request.app.state
+    return AppointmentService(db, state.settings, state.triage_engine.rules)
+
+
+ServiceSearch = Annotated[ServiceSearchService, Depends(get_service_search)]
+ServiceNetwork = Annotated[ServiceNetworkService, Depends(get_service_network)]
+Appointments = Annotated[AppointmentService, Depends(get_appointment_service)]
 
 
 @dataclass(frozen=True)

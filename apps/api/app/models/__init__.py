@@ -27,7 +27,17 @@ from app.models.knowledge import (
     KnowledgeSource,
     KnowledgeVersion,
 )
-from app.models.service import BranchMechanic, Mechanic, ServiceBranch, ServiceCompany
+from app.models.service import (
+    Appointment,
+    BranchMechanic,
+    Mechanic,
+    PhoneVerification,
+    ServiceApplication,
+    ServiceBranch,
+    ServiceCompany,
+    ServiceDocument,
+    ServiceSpecialty,
+)
 from app.models.user import AuthSession, PasswordResetToken, Role, User, UserRole
 from app.models.vehicle import (
     MaintenanceRecord,
@@ -40,6 +50,7 @@ from app.models.vehicle import (
 )
 
 __all__ = [
+    "Appointment",
     "AuditLog",
     "AuthSession",
     "Base",
@@ -62,10 +73,14 @@ __all__ = [
     "MaintenanceType",
     "Mechanic",
     "PasswordResetToken",
+    "PhoneVerification",
     "Role",
     "RoleName",
+    "ServiceApplication",
     "ServiceBranch",
     "ServiceCompany",
+    "ServiceDocument",
+    "ServiceSpecialty",
     "TriageRecord",
     "User",
     "UserRole",

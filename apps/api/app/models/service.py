@@ -219,6 +219,13 @@ class Mechanic(UUIDPrimaryKey, CreatedAt, Base):
         server_default=VerificationStatus.PENDING.value,
     )
     credentials_summary: Mapped[str | None] = mapped_column(Text)
+    # ServiceSpecialtyCode values reviewed by the platform admin.
+    specialties: Mapped[list[str] | None] = mapped_column(JsonType)
+    review_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    reviewed_at: Mapped[datetime | None]
 
 
 class BranchMechanic(UUIDPrimaryKey, CreatedAt, Base):

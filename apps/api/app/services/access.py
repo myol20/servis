@@ -58,7 +58,7 @@ def get_owned_or_404[T](resource: T | None, user: User) -> T:
 
 
 class CaseAccessView(Protocol):
-    """Placeholder contract until case assignments (phase 8)."""
+    """Facts needed to decide mechanic access; built by ``app.services.case_access``."""
 
     @property
     def owner_user_id(self) -> uuid.UUID: ...
@@ -92,7 +92,7 @@ def load_mechanic_scope(db: Session, user: User) -> MechanicScope | None:
     )
 
 
-def _mechanic_can_access(case: CaseAccessView, scope: MechanicScope) -> bool:
+def mechanic_can_access(case: CaseAccessView, scope: MechanicScope) -> bool:
     return (
         scope.verification_status == VerificationStatus.VERIFIED.value
         and case.assigned_mechanic_id == scope.mechanic_id
@@ -112,7 +112,7 @@ def get_case_or_404[C: CaseAccessView](
     if (
         mechanic is not None
         and user.has_role(RoleName.MECHANIC)
-        and _mechanic_can_access(case, mechanic)
+        and mechanic_can_access(case, mechanic)
     ):
         return case
     raise not_found()

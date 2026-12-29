@@ -18,6 +18,7 @@ from app.services.access import ensure_role, get_owned_or_404
 from app.services.admin import AdminService
 from app.services.appointments import AppointmentService
 from app.services.auth import AuthService
+from app.services.case_handover import CaseHandoverService
 from app.services.catalog import CatalogService
 from app.services.catalog_import import CatalogImportService
 from app.services.diagnosis.service import EvaluationService
@@ -25,6 +26,7 @@ from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
 from app.services.knowledge import KnowledgeService
+from app.services.mechanics import MechanicService
 from app.services.service_network import ServiceNetworkService
 from app.services.service_search import ServiceSearchService
 from app.services.variant_review import VariantReviewService
@@ -159,6 +161,27 @@ def get_appointment_service(request: Request, db: DbSession) -> AppointmentServi
 ServiceSearch = Annotated[ServiceSearchService, Depends(get_service_search)]
 ServiceNetwork = Annotated[ServiceNetworkService, Depends(get_service_network)]
 Appointments = Annotated[AppointmentService, Depends(get_appointment_service)]
+
+
+def get_mechanic_service(request: Request, db: DbSession) -> MechanicService:
+    state = request.app.state
+    return MechanicService(db, state.settings, state.document_storage)
+
+
+def get_case_handover(request: Request, db: DbSession) -> CaseHandoverService:
+    state = request.app.state
+    return CaseHandoverService(
+        db,
+        state.settings,
+        state.triage_engine.rules,
+        state.attachment_storage,
+        state.url_signer,
+        state.rate_limiter,
+    )
+
+
+Mechanics = Annotated[MechanicService, Depends(get_mechanic_service)]
+Handover = Annotated[CaseHandoverService, Depends(get_case_handover)]
 
 
 @dataclass(frozen=True)

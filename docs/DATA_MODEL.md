@@ -31,12 +31,14 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `service_applications`: id, company_id, branch_id, applicant_user_id, status, notes, review_note, reviewed_by_user_id, reviewed_at, created_at, updated_at
 - `service_documents`: id, application_id, document_type, storage_key, media_type, size_bytes, uploaded_by_user_id, created_at
 - `phone_verifications`: id, branch_id, requested_by_user_id, phone, code_hash, attempts, expires_at, verified_at, created_at
-- `mechanics`: id, user_id, verification_status, credentials_summary
+- `mechanics`: id, user_id, verification_status, credentials_summary, specialties, review_note, reviewed_by_user_id, reviewed_at, created_at
+- `mechanic_documents`: id, mechanic_id, document_type, storage_key, media_type, size_bytes, created_at
 - `branch_mechanics`: branch_id, mechanic_id
 - `appointments`: id, case_id, branch_id, user_id, consent_id, requested_at, confirmed_at, status, shared_data_json, created_at
-- `case_assignments`: id, case_id, mechanic_id, assigned_at, status
-- `case_messages`: id, case_id, sender_user_id, body, created_at
-- `repair_outcomes`: id, case_id, mechanic_id, confirmed_fault_id, work_summary, parts_json, resolved, customer_confirmed, created_at
+- `case_assignments`: id, case_id, mechanic_id, branch_id, appointment_id, assigned_by_user_id, status, assigned_at, responded_at, updated_at
+- `case_shares`: id, assignment_id, case_id, scope, consent_id, created_at
+- `case_messages`: id, case_id, assignment_id, sender_user_id, kind, body, created_at
+- `repair_outcomes`: id, case_id, assignment_id, mechanic_id, confirmed_fault_id, confirmed_fault_title, diagnosis_summary, work_summary, parts_json, resolved, customer_confirmed, customer_confirmed_at, customer_disputed_at, created_at
 - `consents`: id, user_id, purpose, policy_version, granted_at, withdrawn_at
 - `audit_logs`: id, actor_user_id, action, entity_type, entity_id, created_at, metadata_json
 
@@ -120,6 +122,20 @@ Faz 7 değişiklikleri `apps/api/alembic/versions/0006_faz07_service_network.py`
 - `appointments.status`: `requested | confirmed | rejected | cancelled`. Her randevu zorunlu ve benzersiz bir `consent_id` ile `consents` kaydına bağlıdır. `shared_data_json` kullanıcının onayladığı alanların kopyasıdır; onay geri alınınca boşaltılır.
 - `consents.purpose` değerleri: `location_search` ve `appointment_share`. Kullanıcının arama konumu hiçbir tabloda tutulmaz.
 - Vaka silindiğinde bağlı randevular da silinir.
+
+## Faz 8 uygulaması
+
+Faz 8 değişiklikleri `apps/api/alembic/versions/0007_faz08_mechanic_cases.py` ile uygulanır. İşleyiş [MECHANIC_PANEL.md](MECHANIC_PANEL.md) içinde anlatılır.
+
+- `mechanics.verification_status`: `pending | verified | suspended`. Varsayılan `pending`. `specialties` servis uzmanlık kodlarının listesidir.
+- `mechanic_documents.document_type`: `identity | qualification | other`. Dosya özel depoda rastgele `storage_key` ile tutulur; özgün dosya adı saklanmaz.
+- `case_assignments.status`: `offered | accepted | declined | in_progress | completed | cancelled`. Her atama bir randevuya ve o randevunun şubesine bağlıdır. `responded_at` ustanın kabul veya ret zamanıdır.
+- `case_shares.scope`: `symptoms | attachments | vehicle | contact`. Her onay ayrı bir satır ve benzersiz bir `consents` kaydıdır. Onay, bağlı `consents.withdrawn_at` boşken geçerlidir. Yeniden verilen onay yeni satır oluşturur. Onay yalnızca verildiği atama için geçerlidir.
+- `consents.purpose` değerlerine `case_share.symptoms`, `case_share.attachments`, `case_share.vehicle` ve `case_share.contact` eklendi.
+- `case_messages.kind`: `message | question | offer`. `body` HTML kaçışlaması uygulanmış metindir. Mesajlar atamaya bağlıdır.
+- `repair_outcomes` her atama için en fazla bir kayıttır. `confirmed_fault_id` isteğe bağlıdır ve yalnızca yayındaki bilgi tabanı kaydını gösterir; `confirmed_fault_title` o anki yayımlanmış başlıktır. `diagnosis_summary`, `work_summary` ve `parts_json` içindeki adlar HTML kaçışlamalıdır.
+- `repair_outcomes.customer_confirmed` varsayılan olarak `false` değerindedir. Yalnızca vaka sahibi değiştirebilir. Veritabanı kısıtı `customer_confirmed` ile `customer_confirmed_at` alanlarının tutarlı olmasını ve teyit ile itirazın birlikte bulunmamasını sağlar.
+- Vaka silindiğinde bağlı atama, paylaşım, mesaj ve onarım sonucu kayıtları da silinir.
 
 ## Veri ilkeleri
 

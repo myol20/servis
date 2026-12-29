@@ -21,8 +21,9 @@ from app.models import (
     Vehicle,
 )
 from app.models.base import utcnow
-from app.models.enums import AppointmentStatus
+from app.models.enums import AppointmentStatus, AssignmentStatus
 from app.repositories.diagnostic import DiagnosticRepository
+from app.repositories.mechanic import MechanicRepository
 from app.repositories.resources import ResourceRepository
 from app.repositories.service import ACTIVE_APPOINTMENTS, ServiceRepository
 from app.schemas.service import (
@@ -211,6 +212,11 @@ class AppointmentService:
         self._db.commit()
         return self._view(appointment)
 
+    def _close_assignment(self, appointment: Appointment) -> None:
+        assignment = MechanicRepository(self._db).open_for_appointment(appointment.id)
+        if assignment is not None:
+            assignment.status = AssignmentStatus.CANCELLED.value
+
     def _consent_active(self, appointment: Appointment) -> bool:
         consent = self._repo.consent(appointment.consent_id)
         return (
@@ -258,6 +264,7 @@ class AppointmentService:
             appointment.shared_data_json = {"items": []}
             if appointment.status in ACTIVE_APPOINTMENTS:
                 appointment.status = AppointmentStatus.CANCELLED.value
+            self._close_assignment(appointment)
             record_audit(
                 self._db,
                 AuditAction.APPOINTMENT_CANCELLED,
@@ -315,6 +322,7 @@ class AppointmentService:
             appointment.confirmed_at = utcnow()
         else:
             appointment.status = AppointmentStatus.REJECTED.value
+            self._close_assignment(appointment)
         record_audit(
             self._db,
             AuditAction.APPOINTMENT_DECIDED,

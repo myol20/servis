@@ -140,3 +140,31 @@ class AppointmentStatus(StrEnum):
     CONFIRMED = "confirmed"
     REJECTED = "rejected"
     CANCELLED = "cancelled"
+
+
+class MechanicDocumentType(StrEnum):
+    IDENTITY = "identity"
+    QUALIFICATION = "qualification"
+    OTHER = "other"
+
+
+class AssignmentStatus(StrEnum):
+    OFFERED = "offered"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class ShareScope(StrEnum):
+    SYMPTOMS = "symptoms"
+    ATTACHMENTS = "attachments"
+    VEHICLE = "vehicle"
+    CONTACT = "contact"
+
+
+class MessageKind(StrEnum):
+    MESSAGE = "message"
+    QUESTION = "question"
+    OFFER = "offer"

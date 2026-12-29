@@ -28,7 +28,10 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Telefon doğrulama | `phone_verifications` (telefon, kod özeti, deneme sayısı) | Şube telefonunun doğrulanması | Karar bekliyor | Karar bekliyor |
 | Randevu | `appointments` (zaman, durum, onaylanan paylaşım alanlarının kopyası) | Randevu talebinin servise iletilmesi | Karar bekliyor | Karar bekliyor |
 | Arama konumu | Yalnızca istek sırasında bellekte; saklanmaz | Yakın servis araması | Karar bekliyor | Saklanmaz |
-| Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `branch_mechanics` | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
+| Usta bilgisi | `mechanics.verification_status`, `credentials_summary`, `specialties`, `review_note`, `branch_mechanics`, `mechanic_documents` ve özel depodaki belgeler | Usta doğrulama ve şube yetkilendirmesi | Karar bekliyor | Karar bekliyor |
+| Vaka devri | `case_assignments`, `case_shares` | Vakanın ustaya atanması ve paylaşım izinleri | Karar bekliyor | Karar bekliyor |
+| Mesajlar | `case_messages` (gönderen, tür, metin, zaman) | Araç sahibi ile usta arasındaki yazışma | Karar bekliyor | Karar bekliyor |
+| Onarım sonucu | `repair_outcomes` (teşhis, iş özeti, parçalar, kullanıcı teyidi) | Vaka geçmişi ve hizmet kalitesi | Karar bekliyor | Karar bekliyor |
 | Onay kayıtları | `consents` (amaç, politika sürümü, verilme ve geri çekilme zamanı) | Kullanıcı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Bilgi tabanı editör izleri | `fault_knowledge`, `knowledge_reviews`, `knowledge_versions`, `kb_releases` (oluşturan, inceleyen ve yayımlayan kullanıcı kimlikleri, inceleme notları) | Bilgi tabanı onaylarının izlenmesi | Karar bekliyor | Karar bekliyor |
 | Denetim kayıtları | `audit_logs` (işlemi yapan, işlem, hedef kayıt, zaman, `request_id`) | Güvenlik denetimi ve hesap verebilirlik | Karar bekliyor | Karar bekliyor |
@@ -46,6 +49,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Ek dosyalar özel depoda rastgele anahtarla saklanır, özgün dosya adı tutulmaz ve yalnızca onay verilmişse süreli imzalı bağlantıyla indirilebilir. Fotoğraflardaki üst veri (EXIF) henüz temizlenmez.
 - Arama konumu yalnızca `location_search` onayıyla işlenir; veritabanına ve loglara yazılmaz.
 - Randevu verisi yalnızca `appointment_share` onayıyla seçilen servise iletilir. Onay geri alınınca paylaşılan kopya silinir.
+- Vaka bilgileri ustaya yalnızca `case_share.*` onaylarıyla, seçilen kapsamlarla sınırlı olarak gösterilir. Onay geri alınınca erişim kapanır. Mesaj ve onarım metinleri loglara ve denetim kayıtlarına yazılmaz.
 - Loglarda parola, token ve tam e-posta maskelenir. Denetim kaydı üst verisi de aynı maskelemeden geçer.
 - E-posta gönderimi geliştirme ortamında sahte adapter ile yapılır. Sağlayıcı seçildiğinde ([OD-23](OPEN_DECISIONS.md)) alıcı grubu ve aktarım bilgisi bu envantere eklenmelidir.
 
@@ -54,4 +58,4 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 - Her veri türü için hukuki dayanak ve saklama süresi (OD-30).
 - Alıcı grupları, veri işleyenler ve yurt dışına aktarım değerlendirmesi (OD-23, OD-26).
 - Aydınlatma metni, onay metinleri ve ilgili kişi başvuru süreci.
-- Sonraki fazlarda eklenecek mesaj verilerinin envantere işlenmesi.
+- Sonraki fazlarda eklenecek geri bildirim verilerinin envantere işlenmesi.

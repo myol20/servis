@@ -55,6 +55,11 @@ EXPECTED_TABLES = {
     "service_documents",
     "phone_verifications",
     "appointments",
+    "mechanic_documents",
+    "case_assignments",
+    "case_shares",
+    "case_messages",
+    "repair_outcomes",
 }
 
 

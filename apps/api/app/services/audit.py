@@ -57,6 +57,18 @@ class AuditAction(StrEnum):
     APPOINTMENT_REQUESTED = "appointment.requested"
     APPOINTMENT_CANCELLED = "appointment.cancelled"
     APPOINTMENT_DECIDED = "appointment.decided"
+    MECHANIC_PROFILE_SAVED = "mechanic.profile_saved"
+    MECHANIC_REVIEWED = "mechanic.reviewed"
+    MECHANIC_DOCUMENT_UPLOADED = "mechanic.document_uploaded"
+    MECHANIC_DOCUMENT_ACCESSED = "mechanic.document_accessed"
+    MECHANIC_BRANCH_LINKED = "mechanic.branch_linked"
+    MECHANIC_BRANCH_UNLINKED = "mechanic.branch_unlinked"
+    ASSIGNMENT_CREATED = "case.assignment_created"
+    ASSIGNMENT_CHANGED = "case.assignment_changed"
+    CASE_SHARE_CHANGED = "case.share_changed"
+    CASE_MESSAGE_SENT = "case.message_sent"
+    REPAIR_OUTCOME_RECORDED = "case.repair_outcome_recorded"
+    REPAIR_OUTCOME_DECIDED = "case.repair_outcome_decided"
 
 
 def record_audit(

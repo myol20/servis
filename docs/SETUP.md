@@ -244,7 +244,20 @@ Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app
 
 Ayrıntılar [SERVICE_NETWORK.md](SERVICE_NETWORK.md) içindedir.
 
-## 15. Sorun giderme
+## 15. Usta paneli
+
+Usta olacak kullanıcıya platform yöneticisi `POST /api/v1/admin/users/{user_id}/roles` ile `mechanic` rolünü verir.
+
+| Sayfa | Adres |
+|---|---|
+| Usta paneli | http://localhost:3000/usta |
+| Servis yönetimi (atama) | http://localhost:3000/servis-yonetimi |
+| Usta doğrulama | http://localhost:3000/yonetim/ustalar |
+| Kullanıcı paylaşım ve teyit | http://localhost:3000/vakalar/{id}/usta |
+
+Ayrıntılar [MECHANIC_PANEL.md](MECHANIC_PANEL.md) içindedir.
+
+## 16. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

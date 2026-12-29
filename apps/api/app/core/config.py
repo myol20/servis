@@ -86,6 +86,10 @@ class Settings(BaseSettings):
     service_utc_offset_minutes: int = Field(default=180, ge=-720, le=840)
     appointment_max_days_ahead: int = Field(default=60, ge=1, le=365)
 
+    mechanic_writes_max_per_user: int = Field(default=300, ge=1)
+    case_messages_max_per_user: int = Field(default=60, ge=1)
+    case_messages_max_per_assignment: int = Field(default=30, ge=1)
+
     @model_validator(mode="after")
     def _enforce_production_security(self) -> Self:
         if self.environment in {"development", "test"}:

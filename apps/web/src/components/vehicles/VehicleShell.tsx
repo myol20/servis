@@ -118,9 +118,24 @@ export function VehicleShell({
             <Link href="/servisler" className="hover:text-brand-700">
               Servisler
             </Link>
+            {user?.roles.includes("mechanic") && (
+              <Link href="/usta" className="hover:text-brand-700">
+                Usta paneli
+              </Link>
+            )}
+            {user?.roles.includes("service_manager") && (
+              <Link href="/servis-yonetimi" className="hover:text-brand-700">
+                Servis yönetimi
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/yonetim/katalog" className="hover:text-brand-700">
                 Katalog yönetimi
+              </Link>
+            )}
+            {isAdmin && (
+              <Link href="/yonetim/ustalar" className="hover:text-brand-700">
+                Usta doğrulama
               </Link>
             )}
             {user && (

@@ -27,6 +27,13 @@ from app.models.knowledge import (
     KnowledgeSource,
     KnowledgeVersion,
 )
+from app.models.mechanic import (
+    CaseAssignment,
+    CaseMessage,
+    CaseShare,
+    MechanicDocument,
+    RepairOutcome,
+)
 from app.models.service import (
     Appointment,
     BranchMechanic,
@@ -55,7 +62,10 @@ __all__ = [
     "AuthSession",
     "Base",
     "BranchMechanic",
+    "CaseAssignment",
     "CaseAttachment",
+    "CaseMessage",
+    "CaseShare",
     "CaseStatus",
     "CaseSymptom",
     "Consent",
@@ -72,8 +82,10 @@ __all__ = [
     "MaintenanceRecord",
     "MaintenanceType",
     "Mechanic",
+    "MechanicDocument",
     "PasswordResetToken",
     "PhoneVerification",
+    "RepairOutcome",
     "Role",
     "RoleName",
     "ServiceApplication",

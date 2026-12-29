@@ -56,4 +56,4 @@ Harita görünümü dış servise bağlanmayan şematik bir gösterimdir.
 - Gerçek harita, geocoding ve SMS sağlayıcıları (OD-21, OD-22).
 - Servis yöneticisi ve başvuru inceleme ekranları; bu işlevler şimdilik yalnızca API üzerinden kullanılabilir.
 - Doğrulama belgeleri listesi (OD-31) ve onay metinleri (OD-30).
-- Atanan ustanın randevu onayı Faz 8 kapsamındadır.
+- Atanan ustanın randevu onayı [MECHANIC_PANEL.md](MECHANIC_PANEL.md) içinde anlatılır.

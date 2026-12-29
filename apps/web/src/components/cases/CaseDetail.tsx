@@ -384,6 +384,9 @@ function Detail({
           Bu vaka için servis bul
         </LinkButton>
       )}
+      <LinkButton href={`/vakalar/${encodeURIComponent(item.id)}/usta`} variant="secondary">
+        Usta desteği ve paylaşım
+      </LinkButton>
       <Card title={vehicleTitle(vehicle)}>
         <p className="text-caption text-ink-muted">
           {formatDate(item.created_at)} · {formatKm(item.mileage_km)} ·{" "}

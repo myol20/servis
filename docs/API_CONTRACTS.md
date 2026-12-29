@@ -144,11 +144,42 @@ Diğer hatalar: `422 invalid_appointment_time`, `422 phone_missing`, `409 case_c
 - `PATCH /admin/service-applications/{application_id}` — `{action: start_review | approve | reject | suspend, review_note?}`. Hatalar: `409 invalid_transition`, `422 document_required`, `422 phone_verification_required`, `403 self_approval`.
 - `PATCH /admin/service-branches/{branch_id}/sponsorship` — `{is_sponsored}`
 
-## Usta (sonraki faz)
-- `GET /mechanic/cases`
-- `POST /cases/{case_id}/assignments`
-- `POST /cases/{case_id}/messages`
-- `POST /cases/{case_id}/repair-outcome`
+## Usta ve vaka devri
+
+Ayrıntılar [MECHANIC_PANEL.md](MECHANIC_PANEL.md) içindedir.
+
+Usta profili (`mechanic`):
+- `GET /mechanic/profile` — profil yoksa `404`. `metrics` yanıt süresi ve teyit sayılarını içerir.
+- `POST /mechanic/profile` — `{credentials_summary, specialties}`. Profili oluşturur veya günceller. Doğrulanmış profil değişirse `pending` olur; askıdaki profil `403 mechanic_suspended` döner.
+- `POST /mechanic/documents?document_type=` → `201`. `identity | qualification | other`. Gövde ham dosyadır; `X-File-Extension` gerekir. Yalnızca `pending` durumunda.
+- `GET /mechanics/{mechanic_id}/documents/{document_id}/content` — ustanın kendisi veya `platform_admin`.
+
+`platform_admin`:
+- `GET /admin/mechanics?status=`
+- `PATCH /admin/mechanics/{mechanic_id}` — `{action: verify | suspend, review_note?}`. Hatalar: `422 document_required`, `422 specialty_required`, `403 self_approval`, `409 invalid_transition`.
+
+`service_manager` (`/service-management/branches/{branch_id}` altında):
+- `GET /mechanics`, `POST /mechanics` — `{email}`, `DELETE /mechanics/{mechanic_id}`
+- `POST /appointments/{appointment_id}/assignments` → `201`. `{mechanic_id}`. Hatalar: `409 mechanic_not_verified`, `409 assignment_exists`, `409 self_assignment`, `409 case_closed`.
+- `GET /assignments`, `POST /assignments/{assignment_id}/cancel`
+
+Vaka sahibi (`/diagnostic-cases/{case_id}/assignments` altında):
+- `GET` — atamalar, paylaşım durumu ve onarım sonucu.
+- `POST /{assignment_id}/shares` — `{scopes: [symptoms | attachments | vehicle | contact], policy_version}`. Gönderilen liste geçerli izinlerin tamamıdır; boş liste tüm izinleri geri alır.
+- `GET /{assignment_id}/messages`, `POST /{assignment_id}/messages` — `{body}`
+- `POST /{assignment_id}/repair-outcome/decision` — `{decision: confirm | dispute}`
+
+Usta vakaları (`mechanic`). `case_access` koşulları sağlanmazsa `404` döner:
+- `GET /mechanic/cases` — yalnızca erişilebilir vakalar.
+- `GET /mechanic/cases/{case_id}` — paylaşılmayan `symptoms`, `attachments`, `vehicle` ve `contact` alanları `null` olur.
+- `PATCH /mechanic/cases/{case_id}` — `{action: accept | decline | start}`. Ret sonrası yanıt `null`.
+- `PATCH /mechanic/cases/{case_id}/appointment` — `{decision: confirm | reject}`. Ret atamayı iptal eder ve `null` döner.
+- `POST /mechanic/cases/{case_id}/attachments/{attachment_id}/download-url`, `GET .../content?expires=&signature=`
+- `GET /mechanic/cases/{case_id}/messages`, `POST /mechanic/cases/{case_id}/messages` — `{body, kind?: message | question | offer}`
+- `GET /mechanic/cases/{case_id}/fault-options`
+- `POST /mechanic/cases/{case_id}/repair-outcome` → `201`. `{confirmed_fault_id?, diagnosis_summary, work_summary, parts?: [{name, quantity}], resolved}`. `customer_confirmed` gönderilirse `422`.
+
+Mesaj gövdesi ve onarım sonucu metinleri HTML kaçışlamalı döner. İstemciler bu metni düz metin olarak göstermelidir. Mesaj sınırı aşılınca `429`, mesajlaşma kapalıyken `409 messaging_closed` döner.
 
 ## Örnek teşhis isteği
 

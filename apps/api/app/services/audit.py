@@ -31,6 +31,7 @@ class AuditAction(StrEnum):
     CASE_UPDATED = "case.updated"
     CASE_DELETED = "case.deleted"
     CASE_TRIAGED = "case.triaged"
+    CASE_EVALUATED = "case.evaluated"
     ATTACHMENT_UPLOADED = "case.attachment_uploaded"
     ATTACHMENT_CONSENT_CHANGED = "case.attachment_consent_changed"
     ATTACHMENT_ACCESSED = "case.attachment_accessed"

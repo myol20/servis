@@ -49,6 +49,7 @@ EXPECTED_TABLES = {
     "knowledge_reviews",
     "knowledge_versions",
     "kb_releases",
+    "diagnostic_suggestions",
 }
 
 

@@ -7,12 +7,14 @@ from fastapi.concurrency import run_in_threadpool
 from app.api.deps import (
     AppSettings,
     Diagnostics,
+    Evaluations,
     Paging,
     owned_resource,
     rate_limited,
     require_role,
 )
 from app.models import DiagnosticCase, RoleName, User
+from app.schemas.diagnosis import EvaluateRequest, EvaluationResponse
 from app.schemas.diagnostic import (
     AttachmentConsentUpdate,
     AttachmentResponse,
@@ -111,6 +113,16 @@ def run_triage(
     case: OwnedCase, user: Writer, cases: Diagnostics, data: TriageRequest | None = None
 ) -> TriageResponse:
     return cases.run_triage(user, case, data.answers if data else {})
+
+
+@router.post("/{case_id}/evaluate", response_model=EvaluationResponse)
+def evaluate_case(
+    case: OwnedCase,
+    user: Writer,
+    evaluations: Evaluations,
+    data: EvaluateRequest | None = None,
+) -> EvaluationResponse:
+    return evaluations.evaluate(user, case, data or EvaluateRequest())
 
 
 @router.get("/{case_id}/attachments", response_model=list[AttachmentResponse])

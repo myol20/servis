@@ -20,6 +20,7 @@ Bu taslak, Faz 2'de oluşturulan veri modelinin teknik bir dökümüdür. Hukuki
 | Araç tanımlayıcıları (isteğe bağlı) | `vehicles.vin_encrypted`, `vehicles.plate_encrypted` | Aracın tanımlanması | Karar bekliyor | Karar bekliyor |
 | Arıza vakası | `diagnostic_cases` (açıklama, kilometre, uyarı lambaları, ek soru yanıtları), `case_symptoms` | Arıza bildirimi ve güvenlik triyajı | Karar bekliyor | Karar bekliyor |
 | Triyaj sonucu | `triage_results` (seviye, eşleşen kurallar, kural sürümü, gösterilen mesajlar) | Güvenlik değerlendirmesinin izlenmesi | Karar bekliyor | Karar bekliyor |
+| Ön değerlendirme önerisi | `diagnostic_suggestions` (olası neden, güven bandı, eşleşme gerekçeleri, motor ve bilgi tabanı sürümü) | Kullanıcıya gösterilen önerilerin izlenmesi | Karar bekliyor | Karar bekliyor |
 | Vaka ekleri (isteğe bağlı) | `case_attachments` ve özel depodaki fotoğraf/ses dosyaları, `consent_status` | Arızanın belgelenmesi | Karar bekliyor | Karar bekliyor |
 | Servis şirketi ve yöneticisi | `service_companies.legal_name`, `manager_user_id`, `verification_status` | Servis ağı yönetimi ve doğrulama | Karar bekliyor | Karar bekliyor |
 | Şube bilgisi | `service_branches` adres, il/ilçe, telefon, çalışma saatleri | Servis arama ve iletişim | Karar bekliyor | Karar bekliyor |

@@ -18,6 +18,7 @@ RUN uv sync --locked --no-dev --no-install-project
 
 COPY app ./app
 COPY rules ./rules
+COPY config ./config
 COPY alembic ./alembic
 COPY alembic.ini ./
 

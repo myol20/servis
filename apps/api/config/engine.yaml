@@ -1,0 +1,78 @@
+# İlk teşhis motoru ayarları.
+# Puanlar yalnızca sıralama ve güven bandı içindir; kullanıcıya gösterilmez ve olasılık değildir.
+# Değerler başlangıç ayarıdır; uzman onayı ve kalibrasyon bekler.
+# Her değişiklikte `version` artırılmalıdır. Değişiklik API yeniden başlatıldığında uygulanır.
+version: "2026.12.1"
+
+weights:
+  variant:
+    model: 10
+    variant_id: 20
+    engine_code: 8
+    year_range: 4
+    generation: 3
+    body_type: 2
+    engine_displacement: 3
+    fuel_type: 2
+    transmission: 3
+    market: 1
+    max: 30
+  symptom:
+    primary: 25
+    secondary: 10
+    # Serbest metinden çıkarılan belirtilerin puan çarpanı.
+    inferred_factor: 0.6
+    max: 50
+  condition:
+    match: 8
+    mileage_in_range: 5
+    warning_light: 5
+    max: 20
+  fault_code:
+    match: 30
+  evidence:
+    low: 0
+    medium: 8
+    high: 15
+  contradiction_penalty: 20
+
+thresholds:
+  # Bu puanın altındaki adaylar gösterilmez.
+  min_score: 25
+  medium_score: 45
+  high_score: 80
+  # Birincil belirti veya arıza kodu yoksa gereken ikincil belirti sayısı.
+  min_secondary_symptoms: 2
+  max_suggestions: 5
+  max_questions: 3
+  # İlk iki aday arasındaki fark bu değerden küçükse ayırt edici soru sorulur.
+  close_call_margin: 10
+
+exact_scope:
+  # `variant_id` içeren kapsam her zaman kesindir.
+  # Bunun dışında motor kodu ve kapalı bir yıl aralığı gerekir.
+  max_year_span: 5
+
+contradictions:
+  # Aynı nedeni anlatan iki kaydın önem farkı bu değere ulaşırsa ikisi de gösterilmez.
+  inconclusive_severity_gap: 2
+  # Kanıt düzeyi farkı bu değere ulaşırsa kaynaklar çelişkili sayılır.
+  evidence_gap: 2
+  # Bir adayda bu sayıda girdi çelişkisi varsa aday gösterilmez.
+  max_input_contradictions: 2
+
+normalization:
+  # Serbest metinden belirti çıkarımı. Her grup içindeki tüm kökler metinde bulunmalıdır.
+  symptom_keywords:
+    engine_vibration: [["motor", "titr"]]
+    engine_misfire: [["tekl"]]
+    loss_of_power: [["cekmiyor"], ["cekis", "dus"], ["guc", "kayb"]]
+    high_fuel_consumption: [["tuketim"], ["cok", "yakiyor"]]
+    hard_start: [["zor", "calis"], ["mars", "basm"], ["gec", "calis"]]
+    clutch_slip: [["debriyaj", "kac"]]
+    gear_shift_issue: [["vites"]]
+    suspension_noise: [["amortisor"], ["suspansiyon"]]
+    ac_not_working: [["klima"], ["kalorifer"]]
+    window_issue: [["silecek"], ["cam", "acilm"], ["cam", "kapanm"]]
+    infotainment_issue: [["radyo"], ["multimedya"]]
+    interior_rattle: [["kabin", "tikirt"], ["torpido", "tikirt"]]

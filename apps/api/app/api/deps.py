@@ -19,6 +19,7 @@ from app.services.admin import AdminService
 from app.services.auth import AuthService
 from app.services.catalog import CatalogService
 from app.services.catalog_import import CatalogImportService
+from app.services.diagnosis.service import EvaluationService
 from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
 from app.services.health import HealthService
@@ -114,6 +115,15 @@ def get_knowledge_service(request: Request, db: DbSession) -> KnowledgeService:
 
 
 Knowledge = Annotated[KnowledgeService, Depends(get_knowledge_service)]
+
+
+def get_evaluation_service(
+    request: Request, db: DbSession, knowledge: Knowledge
+) -> EvaluationService:
+    return EvaluationService(db, request.app.state.diagnosis_engine, knowledge)
+
+
+Evaluations = Annotated[EvaluationService, Depends(get_evaluation_service)]
 Catalog = Annotated[CatalogService, Depends(get_catalog_service)]
 CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_service)]
 VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]

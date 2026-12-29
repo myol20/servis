@@ -63,6 +63,7 @@ Katalog yönetimi (`platform_admin`):
 - `POST /diagnostic-cases/{case_id}/symptoms` — `{symptoms: [...]}` ekler veya günceller ve triyajı yeniden çalıştırır.
 - `GET /diagnostic-cases/{case_id}/triage` — son triyaj sonucu.
 - `POST /diagnostic-cases/{case_id}/triage` — `{answers?: {question_id: option_id}}` ile yeniden değerlendirir.
+- `POST /diagnostic-cases/{case_id}/evaluate` — `{fault_codes?: [code], answers?: {question_id: option_id}}`. Gövde isteğe bağlıdır. Yanıt `{case_id, status, message, referral, safety, possible_causes, need_more_information, disclaimer, engine_version, kb_version}`. `status`: `blocked | safety_questions_pending | missing_variant | insufficient_data | no_knowledge | inconclusive | evaluated`. `possible_causes` yalnızca `evaluated` durumunda doludur. Her neden `rank`, `fault_id`, `knowledge_version_id`, `revision`, `title`, `description`, `severity`, `evidence_level`, `is_synthetic`, `confidence_band`, `explanation`, `why_matched`, `caveats`, `source_ids`, `sources`, `next_step`, `safe_user_actions`, `professional_actions`, `published_at` içerir. `need_more_information` en fazla 3 soru (`{id, text, options}`) taşır; yanıtlar sonraki istekte `answers` ile gönderilir. Geçersiz yanıt `422 invalid_diagnosis_answer` döner. Ayrıntılar [DIAGNOSIS_ENGINE.md](DIAGNOSIS_ENGINE.md) içindedir.
 
 Triyaj yanıtı: `level`, `matched_rule_ids`, `rules_version`, `reasons`, `title`, `message`, `drive_advice`, `safe_stop`, `support`, `emergency_call`, `follow_up_questions`, `safe_checks`, `diagnosis_allowed`. `urgent` ve `emergency` seviyelerinde `safe_checks` boş, `diagnosis_allowed` `false` olur.
 
@@ -75,7 +76,6 @@ Ek dosyalar:
 - `GET /diagnostic-cases/{case_id}/attachments/{attachment_id}/content?expires=&signature=` — oturum, sahiplik, onay ve imza birlikte doğrulanır. Hatalar: `403 consent_required`, `invalid_signature`, `signature_expired`.
 
 Sonraki fazlar:
-- `POST /diagnostic-cases/{case_id}/evaluate`
 - `POST /diagnostic-cases/{case_id}/feedback`
 
 ## Bilgi tabanı
@@ -123,28 +123,38 @@ Yayın kapısı hataları `422` ile döner: `source_required`, `license_required
 }
 ```
 
-## Örnek yanıt
+## Örnek yanıt (kısaltılmış)
 
 ```json
 {
   "case_id": "uuid",
+  "status": "evaluated",
   "safety": {
     "level": "caution",
-    "drive_advice": "Kesin karar için kontrol gerekir; kritik belirti varsa aracı kullanmayın.",
+    "drive_advice": "Aracı zorlamayın ve en kısa sürede kontrol ettirin.",
     "reasons": []
   },
   "possible_causes": [
     {
+      "rank": 1,
       "fault_id": "uuid",
-      "title": "Örnek olası neden",
-      "confidence_band": "low",
-      "why_matched": ["Rölantide titreşim belirtisi"],
+      "title": "SENTETİK Örnek Kayıt C",
+      "confidence_band": "medium",
+      "why_matched": [{"rule": "symptom.engine_vibration", "text": "Birincil belirti eşleşmesi: Motor titriyor"}],
       "source_ids": ["uuid"],
-      "next_step": "Usta tarafından doğrulama"
+      "next_step": "Bu olası nedenin bir usta veya servis tarafından doğrulanması gerekir."
     }
   ],
-  "need_more_information": ["Soğuk motorda mı, sıcak motorda mı?"],
-  "disclaimer": "Bu çıktı ön değerlendirmedir; kesin teşhis değildir."
+  "need_more_information": [
+    {
+      "id": "condition.engine_vibration",
+      "text": "'Motor titriyor' en çok ne zaman oluyor?",
+      "options": [{"id": "idle", "label": "Rölantide"}]
+    }
+  ],
+  "disclaimer": "Bu çıktı ön değerlendirmedir; kesin teşhis değildir.",
+  "engine_version": "1.0.0+2026.12.1.abcd1234",
+  "kb_version": "kb-000006"
 }
 ```
 

@@ -1,4 +1,11 @@
-import type { Attachment, DiagnosticCase, SymptomCatalog, TriageResult } from "@/lib/cases";
+import type {
+  Attachment,
+  DiagnosticCase,
+  Evaluation,
+  PossibleCause,
+  SymptomCatalog,
+  TriageResult,
+} from "@/lib/cases";
 
 export const symptomCatalog: SymptomCatalog = {
   rules_version: "test-1",
@@ -116,6 +123,56 @@ export function caseFixture(overrides: Partial<DiagnosticCase> = {}): Diagnostic
     triage,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+export function causeFixture(overrides: Partial<PossibleCause> = {}): PossibleCause {
+  return {
+    rank: 1,
+    fault_id: "f1",
+    knowledge_version_id: "kv1",
+    revision: 1,
+    title: "SENTETİK Örnek Kayıt",
+    description: "SENTETİK yer tutucu açıklama.",
+    severity: "low",
+    evidence_level: "medium",
+    is_synthetic: true,
+    confidence_band: "medium",
+    explanation: "Birden fazla gösterge bu kayıtla örtüşüyor.",
+    why_matched: [{ rule: "symptom.ac_not_working", text: "Birincil belirti eşleşmesi: Klima" }],
+    caveats: [],
+    source_ids: ["s1"],
+    sources: [
+      {
+        id: "s1",
+        source_name: "SENTETİK Kaynak",
+        source_type: "synthetic",
+        source_url: "https://example.com/sentetik",
+        document_reference: null,
+        published_at: "2026-01-01",
+      },
+    ],
+    next_step: "Bir usta tarafından doğrulanması gerekir.",
+    safe_user_actions: [],
+    professional_actions: ["SENTETİK uzman adımı"],
+    published_at: "2026-01-03T00:00:00Z",
+    ...overrides,
+  };
+}
+
+export function evaluationFixture(overrides: Partial<Evaluation> = {}): Evaluation {
+  return {
+    case_id: "c1",
+    status: "evaluated",
+    message: "Eşleşen olası nedenler sıralandı.",
+    referral: "Aracınızı bir ustaya veya servise kontrol ettirin.",
+    safety: triageFixture(),
+    possible_causes: [causeFixture()],
+    need_more_information: [],
+    disclaimer: "Bu çıktı ön değerlendirmedir; kesin teşhis değildir.",
+    engine_version: "1.0.0+test",
+    kb_version: "kb-000001",
     ...overrides,
   };
 }

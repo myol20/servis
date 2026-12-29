@@ -1,6 +1,12 @@
 from app.models.base import Base
 from app.models.compliance import AuditLog, Consent
-from app.models.diagnostic import CaseAttachment, CaseSymptom, DiagnosticCase, TriageRecord
+from app.models.diagnostic import (
+    CaseAttachment,
+    CaseSymptom,
+    DiagnosticCase,
+    DiagnosticSuggestion,
+    TriageRecord,
+)
 from app.models.enums import (
     CaseStatus,
     ConsentStatus,
@@ -44,6 +50,7 @@ __all__ = [
     "Consent",
     "ConsentStatus",
     "DiagnosticCase",
+    "DiagnosticSuggestion",
     "FaultKnowledge",
     "FaultSymptomLink",
     "FaultVariantScope",

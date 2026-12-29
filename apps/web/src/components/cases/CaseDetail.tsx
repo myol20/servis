@@ -23,6 +23,7 @@ import { formatKm, vehicleApi, vehicleTitle, type Vehicle } from "@/lib/vehicles
 import { AttachmentPicker } from "./AttachmentPicker";
 import { CaseFields, type CaseDraft } from "./CaseFields";
 import { draftPayload, validateDraft } from "./CaseForm";
+import { DiagnosisPanel } from "./DiagnosisPanel";
 import { CriticalAlert, TriageView } from "./TriageView";
 
 function AttachmentItem({
@@ -367,6 +368,17 @@ function Detail({
           setFeedback({ ok: true, message: "Yanıtlarınızla yeniden değerlendirildi." });
         }}
       />
+      {item.triage.diagnosis_allowed && !isCritical(item.triage.level) && (
+        <DiagnosisPanel
+          key={`${item.triage.id}-${item.mileage_km ?? ""}`}
+          item={item}
+          vehicle={
+            vehicle.variant
+              ? `${vehicle.variant.make_name} ${vehicle.variant.model_name} ${vehicle.variant.model_year}`
+              : vehicleTitle(vehicle)
+          }
+        />
+      )}
       <Card title={vehicleTitle(vehicle)}>
         <p className="text-caption text-ink-muted">
           {formatDate(item.created_at)} · {formatKm(item.mileage_km)} ·{" "}

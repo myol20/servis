@@ -25,7 +25,7 @@ Depoda şu anda gerçek bir arıza kaydı yoktur. Geliştirme ve test yalnızca 
 - **Kanıt düzeyi (`evidence_level`):** `low`, `medium`, `high`. Bu ölçek [OD-11](OPEN_DECISIONS.md) karara bağlanana kadar geçicidir.
 - **Varyant kapsamı:** Marka ve model zorunludur. Belirli varyant, yıl aralığı, nesil, kasa, motor kodu, motor hacmi, yakıt, şanzıman ve pazar isteğe bağlıdır. Boş bırakılan alan kısıt uygulamaz.
 - **Belirti bağlantıları:** `apps/api/rules/safety_rules.yaml` belirti kataloğundaki kodlar. Birincil belirti ve `when` koşulu işaretlenebilir.
-- **Ek eşleştirme verisi:** Kilometre aralığı, arıza kodları ve uyarı lambaları saklanır. Bunlar Faz 6 teşhis motorunda değerlendirilecektir.
+- **Ek eşleştirme verisi:** Kilometre aralığı, arıza kodları ve uyarı lambaları saklanır. Bunlar [teşhis motorunda](DIAGNOSIS_ENGINE.md) değerlendirilir. Aynı başlıklı iki kayıt farklı kaynaklardan geliyor ve birbiriyle çelişiyorsa motor güveni düşürür veya sonuç üretmez.
 
 ## Kaynaklar
 
@@ -85,7 +85,7 @@ Her aday eşleşme gerekçelerini (`why_matched`), kaynaklarını ve sürümün�
 - `no_published_knowledge`: yayımlanmış kayıt yok.
 - `no_match`: bu varyant ve belirtiler için doğrulanmış bilgi yok.
 
-Bu eşleştirme editörlerin önizlemesi ve Faz 6'nın aday seçimi içindir. Güvenlik kapısı, sıralama ve güven bandı Faz 6 teşhis motorunda eklenecektir.
+Bu eşleştirme editörlerin önizlemesi içindir. Güvenlik kapısı, sıralama ve güven bandı [DIAGNOSIS_ENGINE.md](DIAGNOSIS_ENGINE.md) içinde anlatılan teşhis motorundadır.
 
 ## Sentetik fixture
 

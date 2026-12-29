@@ -131,6 +131,108 @@ export interface CaseCreate {
 
 export type CaseUpdate = Partial<Omit<CaseCreate, "vehicle_id">> & { status?: CaseStatus };
 
+export const confidenceLabels = { low: "Düşük", medium: "Orta", high: "Yüksek" } as const;
+export type ConfidenceBand = keyof typeof confidenceLabels;
+
+export const sourceTypeLabels: Record<string, string> = {
+  manufacturer_bulletin: "Üretici bülteni",
+  licensed_provider: "Lisanslı sağlayıcı",
+  service_record: "Servis kaydı",
+  public_foreign: "Yabancı kamuya açık kaynak",
+  forum_or_social: "Forum / sosyal medya",
+  synthetic: "Sentetik test verisi",
+};
+
+export type EvaluationStatus =
+  | "blocked"
+  | "safety_questions_pending"
+  | "missing_variant"
+  | "insufficient_data"
+  | "no_knowledge"
+  | "inconclusive"
+  | "evaluated";
+
+export interface MatchReason {
+  rule: string;
+  text: string;
+}
+
+export interface SuggestionSource {
+  id: string;
+  source_name: string;
+  source_type: string;
+  source_url: string | null;
+  document_reference: string | null;
+  published_at: string;
+}
+
+export interface PossibleCause {
+  rank: number;
+  fault_id: string;
+  knowledge_version_id: string;
+  revision: number;
+  title: string;
+  description: string;
+  severity: "low" | "medium" | "high" | "critical";
+  evidence_level: ConfidenceBand;
+  is_synthetic: boolean;
+  confidence_band: ConfidenceBand;
+  explanation: string;
+  why_matched: MatchReason[];
+  caveats: MatchReason[];
+  source_ids: string[];
+  sources: SuggestionSource[];
+  next_step: string;
+  safe_user_actions: string[];
+  professional_actions: string[];
+  published_at: string;
+}
+
+export interface Evaluation {
+  case_id: string;
+  status: EvaluationStatus;
+  message: string;
+  referral: string;
+  safety: Pick<
+    TriageResult,
+    | "level"
+    | "rules_version"
+    | "title"
+    | "message"
+    | "drive_advice"
+    | "support"
+    | "emergency_call"
+    | "reasons"
+    | "diagnosis_allowed"
+  >;
+  possible_causes: PossibleCause[];
+  need_more_information: FollowUpQuestion[];
+  disclaimer: string;
+  engine_version: string;
+  kb_version: string | null;
+}
+
+export interface EvaluateRequest {
+  fault_codes: string[];
+  answers: Record<string, string>;
+}
+
+export function parseFaultCodes(value: string): { codes: string[]; error: string | null } {
+  const codes = [
+    ...new Set(
+      value
+        .split(/[\s,;]+/)
+        .filter(Boolean)
+        .map((code) => code.toUpperCase()),
+    ),
+  ];
+  if (codes.some((code) => !/^[A-Z0-9-]{2,16}$/.test(code))) {
+    return { codes, error: "Arıza kodları yalnızca harf, rakam ve tire içerebilir." };
+  }
+  if (codes.length > 20) return { codes, error: "En fazla 20 arıza kodu girebilirsiniz." };
+  return { codes, error: null };
+}
+
 const fallbackTypes: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -187,6 +289,8 @@ export const caseApi = {
   remove: (id: string) => apiRequest<void>(casePath(id), { method: "DELETE" }),
   triage: (id: string, answers: Record<string, string> = {}) =>
     apiRequest<TriageResult>(`${casePath(id)}/triage`, { method: "POST", body: { answers } }),
+  evaluate: (id: string, body: EvaluateRequest) =>
+    apiRequest<Evaluation>(`${casePath(id)}/evaluate`, { method: "POST", body }),
 
   upload: (id: string, file: File, consent: boolean) => {
     const extension = fileExtension(file);

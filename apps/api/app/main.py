@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,6 +17,7 @@ from app.core.rate_limit import RateLimiter
 from app.core.security import PasswordHasher
 from app.schemas.error import ErrorResponse
 from app.services.attachments import build_url_signer
+from app.services.diagnosis import DiagnosisEngine, default_config, load_config
 from app.services.email import EmailSender, build_email_sender
 from app.services.storage import build_attachment_storage
 from app.services.vin_decoder import VinDecoder, build_vin_decoder
@@ -52,6 +54,13 @@ def create_app(
     app.state.vin_decoder = vin_decoder or build_vin_decoder(settings)
     # Loading the rule set at startup fails fast on an invalid or unsafe configuration.
     app.state.triage_engine = default_engine()
+    app.state.diagnosis_engine = DiagnosisEngine(
+        app.state.triage_engine,
+        load_config(Path(settings.diagnosis_config_path))
+        if settings.diagnosis_config_path
+        else default_config(),
+        allow_synthetic=settings.environment in {"development", "test"},
+    )
     app.state.attachment_storage = build_attachment_storage(settings)
     app.state.url_signer = build_url_signer(settings)
 

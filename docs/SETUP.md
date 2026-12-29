@@ -217,7 +217,18 @@ docker compose --env-file .env -f infra/docker-compose.yml exec api python -m ap
 
 Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed_knowledge` çalıştırın. Komut sentetik kataloğu da yükler ve yalnızca `development` ve `test` ortamlarında çalışır. Ayrıntılar [KNOWLEDGE_BASE_GUIDE.md](KNOWLEDGE_BASE_GUIDE.md) içindedir.
 
-## 13. Sorun giderme
+## 13. Teşhis motoru
+
+Vaka ayrıntı sayfasındaki **Olası nedenleri değerlendir** düğmesi motoru çalıştırır. Ağırlık ve eşikler `apps/api/config/engine.yaml` dosyasındadır. Farklı bir dosya kullanmak için `DIAGNOSIS_CONFIG_PATH` ortam değişkenini verin. Değişiklikler API yeniden başlatıldığında uygulanır.
+
+```bash
+cd apps/api
+uv run --locked pytest tests/test_diagnosis.py
+```
+
+Ayrıntılar [DIAGNOSIS_ENGINE.md](DIAGNOSIS_ENGINE.md) içindedir.
+
+## 14. Sorun giderme
 
 - **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
 - **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.

@@ -66,3 +66,4 @@ Sağlayıcılar pilot öncesinde seçilecektir. Geliştirmede sahte adapter kull
 | OD-31 | Servis ve usta doğrulama belgeleri ile ortaklık sözleşmesi | Proje sahibi ve hukuk danışmanı | İstenen belgeler ve sözleşme metni | RISK_REGISTER (R-09) | Karar bekliyor |
 | OD-32 | Sorumluluk sınırı ve kullanıcı sözleşmesi | Hukuk danışmanı | Ön değerlendirme uyarısı ve kullanım koşulları | RISK_REGISTER (R-14) | Karar bekliyor |
 | OD-33 | ML için yeterli veri eşiği | Veri/ML uzmanı ve proje sahibi | Eğitim öncesi asgari veri ve kalite ölçütleri | ADR-001, ADR-005 | Karar bekliyor |
+| OD-34 | Teşhis motoru ağırlıkları ve güven bandı eşikleri | Araç mekaniği uzmanı | Onaylı `config/engine.yaml` değerleri | DIAGNOSIS_ENGINE | Karar bekliyor |

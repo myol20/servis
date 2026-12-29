@@ -17,7 +17,7 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `diagnostic_cases`: id, vehicle_id, owner_user_id, description, mileage_km, status, severity, created_at
 - `case_symptoms`: case_id, symptom_id, severity, conditions_json
 - `case_attachments`: id, case_id, storage_key, media_type, consent_status
-- `diagnostic_suggestions`: id, case_id, fault_id, rank, confidence_band, explanation, engine_version
+- `diagnostic_suggestions`: id, case_id, evaluation_id, fault_id, knowledge_version_id, rank, confidence_band, explanation, why_matched, engine_version, kb_version, created_at
 - `fault_knowledge`: id, title, description, severity, verification_steps, safe_user_actions, professional_actions, review_status, evidence_level, mileage_min_km, mileage_max_km, fault_codes, warning_lights, is_synthetic, revision, active_revision, created_by_user_id, contributor_user_ids, submitted_at, created_at, updated_at
 - `fault_variant_scopes`: id, fault_id, make_id, model_id, variant_id, year_from, year_to, generation, body_type, engine_code, engine_displacement, fuel_type, transmission, market, created_at
 - `fault_symptom_links`: id, fault_id, symptom_code, is_primary, conditions_json, created_at
@@ -88,6 +88,17 @@ Faz 5 tabloları `apps/api/alembic/versions/0004_faz05_knowledge_base.py` ile ol
 - `knowledge_versions` yayımlanan her sürümün değiştirilemez kopyasıdır. `(fault_id, revision)` benzersizdir.
 - `kb_releases` canlı bilgi tabanındaki her değişikliği (`publish | deprecate`) kaydeder. `kb_version` `kb-000001` biçimindedir ve benzersizdir.
 - `knowledge_versions` ve `kb_releases` üzerindeki güncelleme ve silme işlemleri veritabanı tetikleyicileriyle reddedilir. Kullanıcı bağlantıları bu nedenle `RESTRICT` olarak tanımlıdır.
+
+## Faz 6 uygulaması
+
+Faz 6 tablosu `apps/api/alembic/versions/0005_faz06_diagnostic_suggestions.py` ile oluşturulur. İşleyiş [DIAGNOSIS_ENGINE.md](DIAGNOSIS_ENGINE.md) içinde anlatılır.
+
+- `diagnostic_suggestions` her değerlendirmenin önerilerini saklar. Aynı değerlendirmenin satırları `evaluation_id` ile gruplanır; `(evaluation_id, rank)` benzersizdir.
+- `confidence_band`: `low | medium | high`. Olasılık veya puan alanı yoktur.
+- `knowledge_version_id` kullanılan değiştirilemez bilgi tabanı kaydını gösterir. `why_matched` eşleşme gerekçelerini (`rule`, `text`) tutar.
+- `engine_version` motor uygulamasının ve `config/engine.yaml` ayarlarının sürümüdür. `kb_version` değerlendirme anındaki canlı bilgi tabanı sürümüdür.
+- Öneri üretmeyen değerlendirmeler yalnızca `audit_logs` içinde `case.evaluated` olarak izlenir.
+- Vaka silindiğinde öneriler de silinir.
 
 ## Veri ilkeleri
 

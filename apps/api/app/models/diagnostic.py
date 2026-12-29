@@ -6,7 +6,7 @@ from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text, UniqueC
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, CreatedAt, JsonType, UUIDPrimaryKey, enum_check, utcnow
-from app.models.enums import CaseStatus, ConsentStatus
+from app.models.enums import CaseStatus, ConfidenceBand, ConsentStatus
 from app.triage.rules import SymptomSeverity, TriageLevel
 
 
@@ -88,3 +88,31 @@ class TriageRecord(UUIDPrimaryKey, CreatedAt, Base):
     rules_version: Mapped[str] = mapped_column(String(32))
     # Rendered messages and follow-up questions as shown to the user.
     result_json: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+
+class DiagnosticSuggestion(UUIDPrimaryKey, CreatedAt, Base):
+    __tablename__ = "diagnostic_suggestions"
+    __table_args__ = (
+        enum_check("confidence_band", ConfidenceBand),
+        CheckConstraint("rank >= 1", name="rank_positive"),
+        UniqueConstraint("evaluation_id", "rank"),
+        Index("ix_diagnostic_suggestions_case_id_created_at", "case_id", "created_at"),
+    )
+
+    case_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("diagnostic_cases.id", ondelete="CASCADE")
+    )
+    # Groups the suggestions produced by one evaluation.
+    evaluation_id: Mapped[uuid.UUID]
+    fault_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("fault_knowledge.id", ondelete="RESTRICT"), index=True
+    )
+    knowledge_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("knowledge_versions.id", ondelete="RESTRICT"), index=True
+    )
+    rank: Mapped[int]
+    confidence_band: Mapped[str] = mapped_column(String(16))
+    explanation: Mapped[str] = mapped_column(Text)
+    why_matched: Mapped[list[dict[str, str]]] = mapped_column(JsonType, default=list)
+    engine_version: Mapped[str] = mapped_column(String(64))
+    kb_version: Mapped[str] = mapped_column(String(32))

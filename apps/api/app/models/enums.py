@@ -78,6 +78,12 @@ class EvidenceLevel(StrEnum):
     HIGH = "high"
 
 
+class ConfidenceBand(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 class SourceType(StrEnum):
     MANUFACTURER_BULLETIN = "manufacturer_bulletin"
     LICENSED_PROVIDER = "licensed_provider"

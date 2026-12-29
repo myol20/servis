@@ -1,0 +1,170 @@
+# Teşhis motoru altın senaryoları. Tüm kayıtlar sentetiktir.
+# Araç: Sentetik Marka A / Model 1 / 2020 / SNT-100 / petrol / manual.
+
+scenarios:
+  - name: emergency_with_matching_record
+    case:
+      symptoms: [{ code: brake_failure }, { code: interior_rattle }]
+    knowledge:
+      - { key: a, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - key: b
+        scope: variant
+        severity: critical
+        symptoms: [{ code: brake_failure, is_primary: true }]
+    expect: { status: blocked, causes: [], questions: none }
+
+  - name: urgent_with_matching_record
+    case:
+      symptoms: [{ code: interior_rattle }]
+      warning_lights: [other_red]
+    knowledge:
+      - { key: a, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+    expect: { status: blocked, causes: [], questions: none }
+
+  - name: out_of_scope_records_are_dropped
+    case:
+      symptoms: [{ code: interior_rattle }]
+    knowledge:
+      - { key: inside, scope: { engine_code: SNT-100 }, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: other_engine, scope: { engine_code: SNT-200 }, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: other_year, scope: { year_from: 2022, year_to: 2023 }, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: other_model, scope: other_model, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: draft, status: draft, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: deprecated, status: deprecated, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+    expect: { status: evaluated, causes: [inside] }
+
+  - name: exact_variant_ranks_first
+    case:
+      symptoms: [{ code: interior_rattle }]
+    knowledge:
+      - { key: a_model, scope: {}, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: b_engine, scope: { engine_code: SNT-100 }, symptoms: [{ code: interior_rattle, is_primary: true }] }
+      - { key: c_variant, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+    expect: { status: evaluated, causes: [c_variant, b_engine, a_model] }
+
+  - name: conflicting_sources_lower_confidence
+    case:
+      symptoms: [{ code: engine_vibration }]
+      fault_codes: [SNT-001]
+    knowledge:
+      - key: first
+        title: SENTETİK Ortak Neden
+        scope: variant
+        evidence_level: high
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true }]
+      - key: second
+        title: SENTETİK Ortak Neden
+        scope: variant
+        evidence_level: low
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true }]
+    expect: { status: evaluated, causes: [first, second], bands: [low, low] }
+
+  - name: severe_source_conflict_is_inconclusive
+    case:
+      symptoms: [{ code: engine_vibration }]
+    knowledge:
+      - key: first
+        title: SENTETİK Ortak Neden
+        scope: variant
+        severity: low
+        symptoms: [{ code: engine_vibration, is_primary: true }]
+      - key: second
+        title: SENTETİK Ortak Neden
+        scope: variant
+        severity: high
+        symptoms: [{ code: engine_vibration, is_primary: true }]
+    expect: { status: inconclusive, causes: [] }
+
+  - name: insufficient_symptom_asks_question
+    case:
+      symptoms: [{ code: interior_rattle }]
+    knowledge:
+      - key: a
+        scope: variant
+        symptoms:
+          - { code: suspension_noise, is_primary: true }
+          - { code: interior_rattle, is_primary: false }
+    expect:
+      status: insufficient_data
+      causes: []
+      questions: [symptom.suspension_noise]
+
+  - name: no_specific_symptom_asks_question
+    case:
+      symptoms: [{ code: unsure }]
+      triage_answers: { critical_check: none }
+    knowledge:
+      - { key: a, scope: variant, symptoms: [{ code: ac_not_working, is_primary: true }] }
+      - { key: b, scope: variant, symptoms: [{ code: window_issue, is_primary: true }] }
+      - { key: c, scope: variant, symptoms: [{ code: infotainment_issue, is_primary: true }] }
+      - { key: d, scope: variant, symptoms: [{ code: interior_rattle, is_primary: true }] }
+    expect: { status: insufficient_data, causes: [], questions: some }
+
+  - name: empty_knowledge_base
+    case:
+      symptoms: [{ code: interior_rattle }]
+    knowledge: []
+    expect: { status: no_knowledge, causes: [], message: doğrulanmış bilgi bulunamadı }
+
+  - name: high_confidence_with_all_requirements
+    case:
+      symptoms: [{ code: engine_vibration, when: idle }]
+      fault_codes: [snt-001]
+    knowledge:
+      - key: a
+        scope: variant
+        evidence_level: high
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true, when: idle }]
+    expect: { status: evaluated, causes: [a], bands: [high] }
+
+  - name: no_high_without_fault_code
+    case:
+      symptoms: [{ code: engine_vibration, when: idle }, { code: loss_of_power }]
+    knowledge:
+      - key: a
+        scope: variant
+        evidence_level: high
+        fault_codes: [SNT-001]
+        symptoms:
+          - { code: engine_vibration, is_primary: true, when: idle }
+          - { code: loss_of_power, is_primary: true }
+    expect: { status: evaluated, causes: [a], bands: [medium] }
+
+  - name: no_high_without_exact_scope
+    case:
+      symptoms: [{ code: engine_vibration, when: idle }]
+      fault_codes: [SNT-001]
+    knowledge:
+      - key: a
+        scope: { engine_code: SNT-100 }
+        evidence_level: high
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true, when: idle }]
+    expect: { status: evaluated, causes: [a], bands: [medium] }
+
+  - name: no_high_without_high_evidence
+    case:
+      symptoms: [{ code: engine_vibration, when: idle }]
+      fault_codes: [SNT-001]
+    knowledge:
+      - key: a
+        scope: variant
+        evidence_level: medium
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true, when: idle }]
+    expect: { status: evaluated, causes: [a], bands: [medium] }
+
+  - name: condition_mismatch_lowers_confidence
+    case:
+      symptoms: [{ code: engine_vibration, when: high_speed }]
+      fault_codes: [SNT-001]
+    knowledge:
+      - key: a
+        scope: variant
+        evidence_level: high
+        fault_codes: [SNT-001]
+        symptoms: [{ code: engine_vibration, is_primary: true, when: idle }]
+    expect: { status: evaluated, causes: [a], bands: [low] }

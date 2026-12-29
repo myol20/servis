@@ -1,0 +1,47 @@
+# Ortam değişkenleri ve sırlar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Veritabanı dökümleri ve yedekler
+*.dump
+*.sql.gz
+*.sql.bz2
+*.backup
+*.bak
+dumps/
+dump*.sql
+*_dump.sql
+
+# Kullanıcı yüklemeleri
+uploads/
+
+# Editör ve işletim sistemi
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,163 @@
+# Kurulum Rehberi
+
+Bu belge, Akıllı Oto Servis Platformu geliştirme ortamını temiz bir makinede sıfırdan kurmayı anlatır. Kapsam `docs/ROADMAP.md` Faz 1 ile sınırlıdır. Arayüz [ADR-001](decisions/ADR-001-mvp-kapsami.md) uyarınca Türkçe ve erişilebilirdir; [ADR-005](decisions/ADR-005-saglayicilar.md) uyarınca bu aşamada hiçbir harici sağlayıcı anahtarı gerekmez.
+
+## 1. Ön koşullar
+
+| Araç | Sürüm | Kullanım |
+|---|---|---|
+| Git | güncel | Depoyu klonlama |
+| Docker + Docker Compose v2 | güncel | PostgreSQL/PostGIS, API ve web servisleri |
+| GNU Make | 4.x | `make` komutları |
+| Node.js | 22.22.2 veya üzeri | Web geliştirme ve test |
+| uv | 0.14.0 | Python 3.12 ve API bağımlılıkları |
+
+Python'u ayrıca kurmanız gerekmez; `uv` gerekli sürümü indirir.
+
+**Windows:** Docker Desktop için WSL 2 gerekir. Araçları PowerShell'de kurabilirsiniz:
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id Docker.DockerDesktop
+winget install -e --id ezwinports.make
+winget install -e --id OpenJS.NodeJS.22
+winget install -e --id astral-sh.uv
+```
+
+Kurulumdan sonra terminali yeniden açın ve Docker Desktop'ı başlatın.
+
+**macOS:**
+
+```bash
+brew install git node@22 uv
+brew install --cask docker
+```
+
+**Linux:** Dağıtımınızın paket yöneticisiyle Git, Make ve Docker Engine'i; Node.js 22 ve uv'yi resmi kurulum yönergeleriyle kurun.
+
+## 2. Depoyu klonlayın
+
+```bash
+git clone https://github.com/myol20/servis.git
+cd servis
+```
+
+## 3. Ortam değişkenlerini hazırlayın
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell'de `Copy-Item .env.example .env` kullanın.
+
+`.env` dosyasını açın ve `POSTGRES_PASSWORD` alanına yalnızca yerel geliştirmede kullanacağınız bir parola yazın. `.env` Git tarafından yok sayılır. Sağlayıcı API anahtarları yalnızca ortam değişkenlerinde veya secret manager'da tutulur.
+
+## 4. Ortamı ayağa kaldırın
+
+```bash
+make up
+```
+
+Komut imajları derler ve üç servisin sağlık kontrolü geçene kadar bekler.
+
+| Servis | Adres |
+|---|---|
+| Web | http://localhost:3000 |
+| API sağlık kontrolü | http://localhost:8000/api/v1/health |
+| API dokümantasyonu | http://localhost:8000/docs |
+| PostgreSQL + PostGIS | `localhost:5432` |
+
+Sağlık kontrolünün beklenen yanıtı:
+
+```json
+{"status":"ok","version":"0.1.0","db":"ok"}
+```
+
+Veritabanına ulaşılamazsa API `503` ve `{"status":"degraded","version":"0.1.0","db":"unavailable"}` döner.
+
+Logları izlemek için `make logs`, ortamı durdurmak için `make down` kullanın. Veritabanı verisi `db-data` biriminde kalır.
+
+## 5. Geliştirme bağımlılıklarını kurun
+
+```bash
+make install
+```
+
+Bu komut `apps/api/uv.lock` ve `apps/web/package-lock.json` dosyalarındaki kilitli sürümleri ve Playwright için Chromium'u kurar.
+
+## 6. Kalite kontrolleri
+
+| Komut | Açıklama |
+|---|---|
+| `make lint` | Ruff, ESLint ve Prettier kontrolleri |
+| `make format` | Kodu otomatik biçimlendirir |
+| `make typecheck` | mypy ve TypeScript tip denetimi |
+| `make test` | Pytest, Vitest ve Playwright testleri |
+| `make test-api` | Yalnızca API testleri |
+| `make test-web` | Yalnızca bileşen testleri |
+| `make test-e2e` | Yalnızca Playwright testleri |
+
+API testleri varsayılan olarak bellek içi SQLite kullanır. Gerçek PostgreSQL'e karşı çalıştırmak için `TEST_DATABASE_URL` tanımlayın:
+
+```bash
+TEST_DATABASE_URL=postgresql+psycopg://oto_servis:<parola>@localhost:5432/oto_servis make test-api
+```
+
+CI bu testleri PostgreSQL + PostGIS üzerinde çalıştırır.
+
+## 7. Pre-commit kancaları
+
+```bash
+uv tool install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+Kancalar her commit öncesinde kodu biçimlendirir ve detect-secrets ile sır taraması yapar.
+
+## 8. Docker dışında geliştirme
+
+Yalnızca veritabanını Docker'da çalıştırın:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml up -d db
+```
+
+API:
+
+```bash
+cd apps/api
+uv run --env-file ../../.env uvicorn app.main:app --reload --port 8000
+```
+
+Web (ayrı bir terminalde):
+
+```bash
+cd apps/web
+npm run dev
+```
+
+## 9. Proje yapısı
+
+```text
+apps/api/app/core          Yapılandırma, hata yönetimi, request_id, log ve redaksiyon
+apps/api/app/api/v1        HTTP router'ları
+apps/api/app/services      İş mantığı
+apps/api/app/repositories  Veri erişimi
+apps/api/app/models        SQLAlchemy modelleri
+apps/api/app/schemas       Pydantic şemaları
+apps/api/alembic           Veritabanı migration'ları
+apps/web/tailwind.config.ts  Renk, tipografi ve boşluk token'ları
+apps/web/src/components/ui   Ortak arayüz bileşenleri
+infra/                     Docker Compose ve Dockerfile'lar
+.github/workflows/ci.yml   Sürekli entegrasyon
+```
+
+Hata yanıtları `{code, message, request_id}` biçimindedir. Her yanıtta `X-Request-ID` başlığı bulunur. Loglar JSON biçimindedir ve VIN, plaka, telefon ile koordinat değerleri maskelenir.
+
+## 10. Sorun giderme
+
+- **`POSTGRES_PASSWORD .env dosyasında tanımlanmalı`:** `.env` içinde bu alanı doldurun.
+- **Port kullanımda:** `.env` içinde `WEB_PORT`, `API_PORT` veya `POSTGRES_PORT` değerini değiştirin. `API_PORT` değişirse `NEXT_PUBLIC_API_URL` değerini de güncelleyip `make up` çalıştırın.
+- **Parola değişikliğinden sonra veritabanı hatası:** PostgreSQL parolayı ilk kurulumda saklar. Eski parolayı kullanın ya da yerel veriyi silmeyi kabul ediyorsanız `docker compose --env-file .env -f infra/docker-compose.yml down -v` çalıştırın.
+- **Apple Silicon:** PostGIS imajı `linux/amd64` olarak çalışır; Docker Desktop'ta emülasyon açık olmalıdır.

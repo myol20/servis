@@ -34,9 +34,25 @@ Kullanıcı araç bilgilerini (marka, model, yıl, motor, yakıt, şanzıman, ki
 
 1. Cursor'da bu klasörü aç.
 2. `cursor/PROJECT_RULES.md` dosyasını Cursor Project Rules olarak ekle veya her görevde referans ver.
-3. `docs/ROADMAP.md` içindeki fazları sırayla uygula.
-4. Her fazın sonunda `docs/ACCEPTANCE_TESTS.md` kontrollerini çalıştır.
-5. Cursor'a tek prompt ile tüm sistemi yazdırma. İlgili fazın promptunu `cursor/CURSOR_PROMPTS.md` dosyasından al.
+3. `FAZLAR/INDEX.md` sırasını takip et; her faz dosyası kendi Cursor talimatını içerir (`cursor/CURSOR_PROMPTS.md` ile aynı).
+4. Her fazın sonunda `docs/ACCEPTANCE_TESTS.md` kontrollerini çalıştır, commit at.
+5. Cursor'a tek prompt ile tüm sistemi yazdırma; bir fazın çıkış kriteri geçmeden sonrakine geçme.
+
+## 4 Haftalık Geliştirme Planı
+
+12 faz + uçtan uca test, 4 haftaya (hafta başına 5 gün) yayılmıştır. **Sıkıştırılmış MVP/prototip takvimidir**: tek geliştirici + Cursor, sentetik veri, uçtan uca çalışan akış hedeflenir. Gerçek servis ortakları, gerçek kronik arıza verisi, usta onayı ve KVKK/hukuk incelemesi bu takvimin dışındaki bağımlılıklardır, gecikebilir.
+
+| Hafta | Fazlar | Hafta sonu çıkışı |
+|---|---|---|
+| 1 | 0, 1, 2 | Kararlar onaylı; ortam ayakta; kayıt/giriş çalışıyor; yetkisiz erişim engelleniyor |
+| 2 | 3, 4, 5 | Araç profili doğru varyanta bağlı; kritik triyaj çalışıyor; bilgi tabanı yapısı hazır |
+| 3 | 6, 7, 8 | Teşhis motoru; yakın servis araması; usta paneli ve vaka devri |
+| 4 | 9, 10, 10B, 11 | Veri hazırlığı; güvenlik/KVKK; uçtan uca test; pilot hazırlığı |
+
+**Günlük dağılım ve ayrıntılı teslimatlar:** `FAZLAR/INDEX.md` ve her fazın kendi dosyası.
+
+### Geride kalma kuralı
+Takvim kayarsa şunları backlog'a ertele (README'de not düş): şifre sıfırlama/fotoğraf-ses ekleri (Faz 2,4), usta cevap süresi panosu (Faz 8), uzman etiketleme arayüzü (Faz 9). **Güvenlik triyajı, yetki/sahiplik kontrolleri ve bilgi tabanı yayın kapısı ertelenmez.**
 
 ## Önemli sınırlar
 

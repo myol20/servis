@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { LevelBadge } from "@/components/cases/TriageView";
+import { ChronicCaption, chronicColumn, chronicFilter } from "@/components/chronic";
 import { AppointmentBadge, AssignmentBadge } from "@/components/status";
 import {
   Alert,
@@ -188,6 +189,7 @@ const inboxColumns: TableColumn<MechanicCaseSummary>[] = [
           {item.branch_name} · Paylaşılan:{" "}
           {item.shared_scopes.map((scope) => scopeLabels[scope]).join(", ")}
         </span>
+        <ChronicCaption fault={item.chronic_fault} />
       </div>
     ),
   },
@@ -207,6 +209,7 @@ const inboxColumns: TableColumn<MechanicCaseSummary>[] = [
         <span className="text-ink-muted">Paylaşılmadı</span>
       ),
   },
+  chronicColumn(),
   {
     key: "appointment",
     header: "Randevu",
@@ -255,6 +258,7 @@ function Inbox() {
             options: Object.entries(assignmentLabels).map(([value, label]) => ({ value, label })),
             matches: (item, value) => item.status === value,
           },
+          chronicFilter(),
         ]}
         initialSort={{ key: "appointment", direction: "asc" }}
       />

@@ -30,6 +30,7 @@ from app.schemas.diagnostic import (
     AttachmentResponse,
     CaseCreate,
     CaseResponse,
+    CaseSummary,
     CaseUpdate,
     CatalogOption,
     DownloadUrlResponse,
@@ -50,6 +51,7 @@ from app.services.attachments import (
     validate_attachment,
 )
 from app.services.audit import AuditAction, record_audit
+from app.services.chronic import ChronicFaults
 from app.services.storage import AttachmentStorage, StorageError, scan_upload
 from app.triage import (
     SymptomInput,
@@ -95,6 +97,7 @@ class DiagnosticService:
         self._storage = storage
         self._signer = signer
         self._repo = DiagnosticRepository(db)
+        self._chronic = ChronicFaults(db, allow_synthetic=settings.is_development)
         self._labels = {s.code: s.label for s in engine.rules.symptoms}
         self._lights = {w.code for w in engine.rules.warning_lights}
 
@@ -195,6 +198,7 @@ class DiagnosticService:
                 AttachmentResponse.model_validate(a) for a in self._repo.attachments(case.id)
             ],
             triage=self._triage_response(self._latest(case)),
+            chronic_fault=self._chronic.by_case([case.id]).get(case.id),
             created_at=case.created_at,
             updated_at=case.updated_at,
         )
@@ -278,11 +282,18 @@ class DiagnosticService:
 
     def list_cases(
         self, user: User, vehicle_id: uuid.UUID | None, limit: int, offset: int
-    ) -> tuple[list[DiagnosticCase], int]:
+    ) -> tuple[list[CaseSummary], int]:
         ensure_role(user, RoleName.VEHICLE_OWNER)
         if vehicle_id is not None:
             get_owned_or_404(ResourceRepository(self._db).get(Vehicle, vehicle_id), user)
-        return self._repo.for_owner(user.id, vehicle_id, limit, offset)
+        rows, total = self._repo.for_owner(user.id, vehicle_id, limit, offset)
+        chronic = self._chronic.by_case([row.id for row in rows])
+        return [
+            CaseSummary.model_validate(row).model_copy(
+                update={"chronic_fault": chronic.get(row.id)}
+            )
+            for row in rows
+        ], total
 
     def read(self, user: User, case: DiagnosticCase) -> CaseResponse:
         return self._present(get_owned_or_404(case, user))

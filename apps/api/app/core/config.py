@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     vin_decode_max_per_user: int = Field(default=10, ge=1)
     catalog_import_max_per_user: int = Field(default=60, ge=1)
     case_writes_max_per_user: int = Field(default=300, ge=1)
+    questions_max_per_user: int = Field(default=60, ge=1)
     attachment_uploads_max_per_user: int = Field(default=60, ge=1)
     knowledge_writes_max_per_user: int = Field(default=300, ge=1)
     # Optional path to an alternative diagnosis engine configuration.

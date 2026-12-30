@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { LevelBadge } from "@/components/cases/TriageView";
+import { ChronicNote } from "@/components/chronic";
 import { AppointmentBadge, AssignmentBadge } from "@/components/status";
 import { Alert, Button, Card, EmptyState, Select, Switch, Textarea } from "@/components/ui";
 import { ErrorCard, LinkButton } from "@/components/vehicles/shared";
@@ -217,6 +218,7 @@ function Detail({ initial, onGone }: { initial: MechanicCase; onGone: () => void
           {item.branch_name} · Atanma: {formatDate(item.assigned_at)}
         </p>
         <AssignmentBadge status={item.status} />
+        {item.chronic_fault && <ChronicNote fault={item.chronic_fault} />}
         <p className="flex flex-wrap items-center gap-space-xs tabular-nums">
           Randevu: {formatDate(item.appointment.requested_at)}
           <AppointmentBadge status={item.appointment.status} />

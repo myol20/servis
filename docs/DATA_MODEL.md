@@ -8,7 +8,7 @@ Bu şema başlangıç taslağıdır; migration öncesi normalize et ve teknik uz
 - `roles`, `user_roles`: rol bazlı erişim
 - `vehicles`: id, owner_user_id, variant_id, variant_status, vin_encrypted_nullable, plate_encrypted_nullable, mileage_km, nickname, created_at
 - `vehicle_mileage_history`: id, vehicle_id, mileage_km, previous_mileage_km, decrease_confirmed, recorded_by_user_id, created_at
-- `maintenance_records`: id, vehicle_id, performed_on, mileage_km, maintenance_type, notes, created_at
+- `maintenance_records`: id, vehicle_id, performed_on, mileage_km, maintenance_type, notes, fault_id? (`fault_knowledge`, kronik arıza bağı), created_at
 - `variant_verification_requests`: id, vehicle_id, requested_by_user_id, reason, selection_json, details, status, variant_id, reviewed_by_user_id, reviewed_at, review_note, created_at
 - `vehicle_makes`: id, name, country
 - `vehicle_models`: id, make_id, name

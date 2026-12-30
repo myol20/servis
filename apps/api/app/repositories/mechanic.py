@@ -9,6 +9,7 @@ from app.models import (
     CaseMessage,
     CaseShare,
     Consent,
+    DiagnosticCase,
     Mechanic,
     MechanicDocument,
     RepairOutcome,
@@ -193,3 +194,24 @@ class MechanicRepository(_Repository):
         return list(
             self._db.scalars(select(RepairOutcome).where(RepairOutcome.mechanic_id == mechanic_id))
         )
+
+    def recorded_faults(self, case_ids: Collection[uuid.UUID]) -> dict[uuid.UUID, uuid.UUID]:
+        """Latest fault a mechanic recorded per case; disputed outcomes are excluded."""
+        if not case_ids:
+            return {}
+        rows = self._db.execute(
+            select(RepairOutcome.case_id, RepairOutcome.confirmed_fault_id)
+            .where(
+                RepairOutcome.case_id.in_(case_ids),
+                RepairOutcome.confirmed_fault_id.is_not(None),
+                RepairOutcome.customer_disputed_at.is_(None),
+            )
+            .order_by(RepairOutcome.created_at, RepairOutcome.id)
+        )
+        return {case_id: fault_id for case_id, fault_id in rows if fault_id is not None}
+
+    def vehicle_faults(self, vehicle_id: uuid.UUID) -> set[uuid.UUID]:
+        cases = self._db.scalars(
+            select(DiagnosticCase.id).where(DiagnosticCase.vehicle_id == vehicle_id)
+        )
+        return set(self.recorded_faults(list(cases)).values())

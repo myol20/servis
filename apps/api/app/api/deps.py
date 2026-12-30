@@ -18,10 +18,12 @@ from app.services.access import ensure_role, get_owned_or_404
 from app.services.admin import AdminService
 from app.services.analytics import AnalyticsService
 from app.services.appointments import AppointmentService
+from app.services.ask import AskService
 from app.services.auth import AuthService
 from app.services.case_handover import CaseHandoverService
 from app.services.catalog import CatalogService
 from app.services.catalog_import import CatalogImportService
+from app.services.chronic import ChronicFaults
 from app.services.diagnosis.service import EvaluationService
 from app.services.diagnostic import DiagnosticService
 from app.services.email import EmailMessage, EmailSender
@@ -108,7 +110,13 @@ def get_variant_review_service(db: DbSession) -> VariantReviewService:
 
 def get_vehicle_service(request: Request, db: DbSession) -> VehicleService:
     state = request.app.state
-    return VehicleService(db, state.field_cipher, state.vin_decoder, state.attachment_storage)
+    return VehicleService(
+        db,
+        state.field_cipher,
+        state.vin_decoder,
+        state.attachment_storage,
+        allow_synthetic=state.settings.is_development,
+    )
 
 
 def get_diagnostic_service(request: Request, db: DbSession) -> DiagnosticService:
@@ -132,7 +140,15 @@ def get_evaluation_service(
     return EvaluationService(db, request.app.state.diagnosis_engine, knowledge)
 
 
+def get_ask_service(
+    request: Request, db: DbSession, settings: AppSettings, knowledge: Knowledge
+) -> AskService:
+    chronic = ChronicFaults(db, allow_synthetic=settings.is_development)
+    return AskService(db, request.app.state.diagnosis_engine, knowledge, chronic)
+
+
 Evaluations = Annotated[EvaluationService, Depends(get_evaluation_service)]
+Questions = Annotated[AskService, Depends(get_ask_service)]
 Catalog = Annotated[CatalogService, Depends(get_catalog_service)]
 CatalogImport = Annotated[CatalogImportService, Depends(get_catalog_import_service)]
 VariantReview = Annotated[VariantReviewService, Depends(get_variant_review_service)]

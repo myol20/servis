@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { ChronicNote } from "@/components/chronic";
 import { SatisfactionCard } from "@/components/pilot/SatisfactionCard";
 import { CaseStatusBadge } from "@/components/status";
 import { Alert, Button, Card, Modal } from "@/components/ui";
@@ -400,6 +401,7 @@ function Detail({
             <p className="text-caption text-ink-muted tabular-nums">
               {formatDate(item.created_at)} · {formatKm(item.mileage_km)}
             </p>
+            {item.chronic_fault && <ChronicNote fault={item.chronic_fault} />}
             {item.symptoms.length > 0 && (
               <div>
                 <h3 className="font-semibold">Belirtiler</h3>

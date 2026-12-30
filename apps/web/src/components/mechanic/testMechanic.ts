@@ -60,6 +60,7 @@ export function mechanicCaseFixture(overrides: Partial<MechanicCase> = {}): Mech
     shared_scopes: ["symptoms", "vehicle"],
     severity: "normal",
     vehicle_label: "Sentetik Marka A Model 1 2020",
+    chronic_fault: null,
     appointment: { requested_at: NOW, confirmed_at: null, status: "requested" },
     can_message: false,
     symptoms: {

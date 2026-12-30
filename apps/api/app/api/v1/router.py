@@ -6,6 +6,7 @@ from app.api.v1 import (
     admin_knowledge,
     analytics,
     appointments,
+    ask,
     auth,
     diagnostic_cases,
     feedback,
@@ -26,6 +27,7 @@ api_router.include_router(admin_catalog.router)
 api_router.include_router(admin_knowledge.router)
 api_router.include_router(vehicle_catalog.router)
 api_router.include_router(vehicles.router)
+api_router.include_router(ask.router)
 api_router.include_router(diagnostic_cases.router)
 api_router.include_router(services.router)
 api_router.include_router(service_management.router)

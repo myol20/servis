@@ -176,6 +176,10 @@ class MaintenanceRecord(UUIDPrimaryKey, CreatedAt, Base):
     mileage_km: Mapped[int | None]
     maintenance_type: Mapped[str] = mapped_column(String(32))
     notes: Mapped[str | None] = mapped_column(Text)
+    # Knowledge base fault this work was done for; never inferred from the notes.
+    fault_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("fault_knowledge.id", ondelete="RESTRICT"), index=True
+    )
 
 
 class VariantVerificationRequest(UUIDPrimaryKey, CreatedAt, Base):

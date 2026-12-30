@@ -108,6 +108,7 @@ export function caseFixture(overrides: Partial<DiagnosticCase> = {}): Diagnostic
     mileage_km: 50000,
     status: "open",
     severity: triage.level,
+    chronic_fault: null,
     symptoms: [
       {
         code: "ac_not_working",

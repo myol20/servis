@@ -55,6 +55,13 @@ Araç profili (`vehicle_owner`, yalnızca kendi araçları):
 - `GET /vehicles/vin-decode` — `{enabled}`
 - `POST /vehicles/vin-decode` — `{vin}` → `{enabled, suggestion, candidates}`. Sonuç yalnızca öneridir; hiçbir kayıt oluşturulmaz.
 
+Bakım kayıtlarında, vaka yanıtlarında ve usta kutusunda `chronic_fault` alanı bulunur: `{fault_id, title, note, is_synthetic}` veya `null`. Kaynağı ustanın doğruladığı onarım sonucu ya da bakım kaydının `fault_id` bağıdır; motorun önerdiği nedenler geçmiş sayılmaz. İtiraz edilen onarım sonucu ve yayında olmayan bilgi kaydı gösterilmez. Usta kutusunda alan yalnızca hem belirtiler hem araç bilgisi paylaşıldıysa dolar.
+
+"Ustaya Sor" (araç sahibi, başka hesapta `404`):
+- `POST /vehicles/{vehicle_id}/ask` — `{question, history?, answers?}`. `question` en çok 500 karakterdir; `history` aynı konudaki önceki en çok 9 sorudur. Yanıt `{vehicle, status, answer_source, reply, next_step, safety, matches, questions, disclaimer, engine_version, kb_version}`.
+
+Her soru önce triyajdan geçer. `emergency` ve `urgent` düzeyinde `matches`, `questions` ve güvenli kontroller boş döner; konu geçmişindeki en yüksek düzey korunur. Güven alanı yalnızca `low | medium | high` olur. `answer_source` şu an yalnızca `local` değerini alır; harici AI çağrılmaz. Soru metni saklanmaz ve günlüğe yazılmaz. Sınır kullanıcı başına `QUESTIONS_MAX_PER_USER` ile belirlenir (`429`). Geçersiz ek soru yanıtı `422 invalid_answer` döner.
+
 `vin` ve `plate` yalnızca istekte kabul edilir. Yanıtlarda `vin_masked` ve `plate_masked` (`••••1234`) bulunur. Şifreleme anahtarı yoksa bu alanların kaydı `503 encryption_unavailable` döner.
 
 Katalog yönetimi (`platform_admin`):

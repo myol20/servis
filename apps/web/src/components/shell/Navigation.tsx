@@ -15,6 +15,7 @@ export interface NavItem {
 const mainItems: NavItem[] = [
   { href: "/araclar", label: "Araçlarım", icon: "car" },
   { href: "/vakalar", label: "Vakalarım", icon: "clipboard" },
+  { href: "/ustaya-sor", label: "Ustaya Sor", icon: "chat" },
   { href: "/servisler", label: "Servisler", icon: "pin" },
 ];
 
@@ -141,7 +142,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Alt menü"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-surface-border bg-surface-muted pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-surface-border bg-surface-muted pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {[...mainItems, accountItem].map((item) => {
         const active = isActive(item.href);
@@ -151,7 +152,7 @@ export function BottomNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-16 min-w-0 flex-col items-center justify-center gap-space-2xs text-caption font-medium",
+              "flex min-h-16 min-w-0 flex-col items-center justify-center gap-space-2xs text-caption font-medium max-[359px]:text-[0.6875rem]",
               active ? "text-brand-300" : "text-ink-muted",
             )}
           >

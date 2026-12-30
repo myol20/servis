@@ -27,7 +27,12 @@ export function LevelBadge({ level }: { level: TriageLevel }) {
   );
 }
 
-function Guidance({ triage }: { triage: TriageResult }) {
+type GuidanceContent = Pick<
+  TriageResult,
+  "drive_advice" | "safe_stop" | "support" | "emergency_call"
+>;
+
+export function Guidance({ triage }: { triage: GuidanceContent }) {
   return (
     <div className="flex flex-col gap-space-md">
       <p className="font-semibold">{triage.drive_advice}</p>
@@ -60,7 +65,7 @@ function Guidance({ triage }: { triage: TriageResult }) {
   );
 }
 
-function Reasons({ triage }: { triage: TriageResult }) {
+function Reasons({ triage }: { triage: Pick<TriageResult, "reasons"> }) {
   if (triage.reasons.length === 0) return null;
   return (
     <div>
@@ -78,9 +83,11 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 
 export function CriticalAlert({
   triage,
+  acknowledgeLabel = "Uyarıyı okudum, vakayı göster",
   onAcknowledge,
 }: {
-  triage: TriageResult;
+  triage: GuidanceContent & Pick<TriageResult, "level" | "title" | "message" | "reasons">;
+  acknowledgeLabel?: string;
   onAcknowledge: () => void;
 }) {
   const titleId = useId();
@@ -168,7 +175,7 @@ export function CriticalAlert({
         <Reasons triage={triage} />
         <div className="mt-auto">
           <Button variant="secondary" onClick={onAcknowledge}>
-            Uyarıyı okudum, vakayı göster
+            {acknowledgeLabel}
           </Button>
         </div>
       </div>

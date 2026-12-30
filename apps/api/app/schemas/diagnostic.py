@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.models.enums import CaseStatus, ConsentStatus
+from app.schemas.chronic import ChronicFault
 from app.schemas.vehicle import Blank, Mileage, StrictModel
 from app.triage.rules import Code, SymptomSeverity, TriageLevel
 
@@ -167,6 +168,7 @@ class CaseResponse(BaseModel):
     triage_answers: dict[str, str]
     attachments: list[AttachmentResponse]
     triage: TriageResponse
+    chronic_fault: ChronicFault | None
     created_at: datetime
     updated_at: datetime
 
@@ -180,6 +182,7 @@ class CaseSummary(BaseModel):
     mileage_km: int | None
     status: CaseStatus
     severity: TriageLevel
+    chronic_fault: ChronicFault | None = None
     created_at: datetime
     updated_at: datetime
 

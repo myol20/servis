@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { VehicleCases } from "@/components/cases/CaseList";
+import { ChronicCaption, chronicColumn, chronicFilter } from "@/components/chronic";
 import {
   Alert,
   Badge,
@@ -269,6 +271,7 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
           {record.notes && (
             <span className="text-caption break-words text-ink-muted">{record.notes}</span>
           )}
+          <ChronicCaption fault={record.chronic_fault} />
         </div>
       ),
     },
@@ -285,6 +288,7 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
       sortValue: (record) => record.mileage_km,
       cell: (record) => formatKm(record.mileage_km),
     },
+    chronicColumn(),
     {
       key: "actions",
       header: "İşlem",
@@ -368,6 +372,7 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
           searchText={(record) =>
             `${maintenanceTypes[record.maintenance_type]} ${record.notes ?? ""}`
           }
+          filters={[chronicFilter()]}
           initialSort={{ key: "date", direction: "desc" }}
         />
       )}
@@ -530,6 +535,9 @@ function ProfileContent({ initial }: { initial: Vehicle }) {
         <LinkButton href={`/vakalar/yeni?arac=${encodeURIComponent(vehicle.id)}`}>
           Arıza bildir
         </LinkButton>
+        <LinkButton href={`/ustaya-sor?arac=${encodeURIComponent(vehicle.id)}`} variant="secondary">
+          Ustaya Sor
+        </LinkButton>
       </div>
       <Card title={vehicleTitle(vehicle)}>
         <StatusBadge status={vehicle.variant_status} />
@@ -573,6 +581,7 @@ function ProfileContent({ initial }: { initial: Vehicle }) {
         <MileageSection vehicle={vehicle} onChange={setVehicle} />
         <MaintenanceSection vehicleId={vehicle.id} />
       </div>
+      <VehicleCases vehicleId={vehicle.id} />
       <EditSection vehicle={vehicle} onChange={setVehicle} />
       <div>
         <Button variant="danger" onClick={() => setConfirmDelete(true)}>

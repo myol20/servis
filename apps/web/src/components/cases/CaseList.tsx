@@ -1,5 +1,6 @@
 "use client";
 
+import { ChronicCaption, chronicColumn, chronicFilter } from "@/components/chronic";
 import { CaseStatusBadge, caseStatusLabels } from "@/components/status";
 import {
   Card,
@@ -30,9 +31,12 @@ const columns: TableColumn<CaseRow>[] = [
     header: "Vaka",
     primary: true,
     cell: (item) => (
-      <span className="line-clamp-2">
-        <RowLink href={`/vakalar/${item.id}`}>{caseText(item)}</RowLink>
-      </span>
+      <div className="flex min-w-0 flex-col gap-space-2xs">
+        <span className="line-clamp-2">
+          <RowLink href={`/vakalar/${item.id}`}>{caseText(item)}</RowLink>
+        </span>
+        <ChronicCaption fault={item.chronic_fault} />
+      </div>
     ),
   },
   {
@@ -53,6 +57,7 @@ const columns: TableColumn<CaseRow>[] = [
     sortValue: (item) => caseStatusLabels[item.status],
     cell: (item) => <CaseStatusBadge status={item.status} />,
   },
+  chronicColumn(),
   {
     key: "created",
     header: "Tarih",
@@ -73,7 +78,38 @@ const filters: TableFilter<CaseRow>[] = [
     options: toOptions(caseStatusLabels),
     matches: (item, value) => item.status === value,
   },
+  chronicFilter(),
 ];
+
+/** Case history of one vehicle, shown on its profile. */
+export function VehicleCases({ vehicleId }: { vehicleId: string }) {
+  const resource = useResource(`vehicle-cases-${vehicleId}`, (signal) =>
+    caseApi.forVehicle(vehicleId, signal),
+  );
+  if (resource.status === "loading") {
+    return <Card title="Vaka geçmişi" state="loading" stateMessage="Vakalar yükleniyor…" />;
+  }
+  if (resource.status === "error" || !resource.data) {
+    return <ErrorCard message={resource.error} onRetry={resource.reload} />;
+  }
+  return (
+    <Card title="Vaka geçmişi">
+      {resource.data.length === 0 ? (
+        <p className="text-ink-muted">Bu araç için arıza bildirimi yok.</p>
+      ) : (
+        <DataTable
+          caption="Vaka geçmişi"
+          rows={resource.data.map((item) => ({ ...item, vehicle: "" }))}
+          columns={columns.filter((column) => column.key !== "vehicle")}
+          rowKey={(item) => item.id}
+          searchText={caseText}
+          filters={[chronicFilter()]}
+          initialSort={{ key: "created", direction: "desc" }}
+        />
+      )}
+    </Card>
+  );
+}
 
 export function CaseList() {
   const resource = useResource("cases", async (signal) => {

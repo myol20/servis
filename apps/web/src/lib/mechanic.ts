@@ -1,5 +1,6 @@
 import { ApiError, apiBlob, apiRequest, fetchAll } from "./api";
 import { fileExtension, type Attachment, type CaseSymptom, type TriageLevel } from "./cases";
+import type { ChronicFault } from "./chronic";
 import type { appointmentStatusLabels, SharedItem } from "./services";
 
 export const verificationLabels = {
@@ -163,6 +164,7 @@ export interface MechanicCaseSummary {
   shared_scopes: ShareScope[];
   severity: TriageLevel | null;
   vehicle_label: string | null;
+  chronic_fault: ChronicFault | null;
   appointment: { requested_at: string; confirmed_at: string | null; status: AppointmentStatus };
 }
 

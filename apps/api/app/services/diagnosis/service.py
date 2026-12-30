@@ -3,6 +3,7 @@
 import logging
 import uuid
 from dataclasses import asdict
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -22,36 +23,59 @@ from app.services.diagnosis.types import (
     DiagnosisResult,
     KnowledgeEntry,
     KnowledgeSnapshot,
+    Suggestion,
 )
 from app.services.knowledge import KnowledgeService
-from app.triage import SymptomInput, SymptomSeverity, TriageInput, TriageLevel, rank
+from app.triage import (
+    SymptomInput,
+    SymptomSeverity,
+    TriageInput,
+    TriageLevel,
+    TriageResult,
+    rank,
+)
 
 logger = logging.getLogger(__name__)
 
 
+def safety_view(safety: TriageResult) -> dict[str, Any]:
+    return {
+        "level": safety.level,
+        "rules_version": safety.rules_version,
+        "title": safety.title,
+        "message": safety.message,
+        "drive_advice": safety.drive_advice,
+        "support": safety.support,
+        "emergency_call": safety.emergency_call,
+        "reasons": [asdict(r) for r in safety.reasons],
+        "diagnosis_allowed": safety.diagnosis_allowed,
+    }
+
+
+def cause_view(suggestion: Suggestion) -> dict[str, Any]:
+    return {**asdict(suggestion), "source_ids": [source.id for source in suggestion.sources]}
+
+
+def knowledge_snapshot(knowledge: KnowledgeService) -> KnowledgeSnapshot:
+    # Re-read when a release lands between the two queries.
+    kb_version = knowledge.current_kb_version()
+    versions = knowledge.live_versions()
+    latest = knowledge.current_kb_version()
+    if latest != kb_version:
+        kb_version = latest
+        versions = knowledge.live_versions()
+    return KnowledgeSnapshot(kb_version, tuple(KnowledgeEntry.from_version(v) for v in versions))
+
+
 def _response(case_id: uuid.UUID, result: DiagnosisResult) -> EvaluationResponse:
-    safety = result.safety
     return EvaluationResponse.model_validate(
         {
             "case_id": case_id,
             "status": result.status,
             "message": result.message,
             "referral": result.referral,
-            "safety": {
-                "level": safety.level,
-                "rules_version": safety.rules_version,
-                "title": safety.title,
-                "message": safety.message,
-                "drive_advice": safety.drive_advice,
-                "support": safety.support,
-                "emergency_call": safety.emergency_call,
-                "reasons": [asdict(r) for r in safety.reasons],
-                "diagnosis_allowed": safety.diagnosis_allowed,
-            },
-            "possible_causes": [
-                {**asdict(s), "source_ids": [source.id for source in s.sources]}
-                for s in result.suggestions
-            ],
+            "safety": safety_view(result.safety),
+            "possible_causes": [cause_view(s) for s in result.suggestions],
             "need_more_information": [asdict(q) for q in result.questions],
             "disclaimer": result.disclaimer,
             "engine_version": result.engine_version,
@@ -67,18 +91,6 @@ class EvaluationService:
         self._knowledge = knowledge
         self._cases = DiagnosticRepository(db)
         self._kb = KnowledgeRepository(db)
-
-    def _snapshot(self) -> KnowledgeSnapshot:
-        # Re-read when a release lands between the two queries.
-        kb_version = self._knowledge.current_kb_version()
-        versions = self._knowledge.live_versions()
-        latest = self._knowledge.current_kb_version()
-        if latest != kb_version:
-            kb_version = latest
-            versions = self._knowledge.live_versions()
-        return KnowledgeSnapshot(
-            kb_version, tuple(KnowledgeEntry.from_version(v) for v in versions)
-        )
 
     def _input(self, case: DiagnosticCase, request: EvaluateRequest) -> DiagnosisInput:
         rows = self._cases.symptoms(case.id)
@@ -122,7 +134,10 @@ class EvaluationService:
 
         variant = self._kb.variant(vehicle.variant_id) if vehicle.variant_id else None
         result = self._engine.evaluate(
-            data, variant, self._snapshot, stored_level=self._stored_level(case)
+            data,
+            variant,
+            lambda: knowledge_snapshot(self._knowledge),
+            stored_level=self._stored_level(case),
         )
 
         self._persist(case, result)

@@ -84,8 +84,8 @@ def mileage_history(
 def list_maintenance(
     vehicle: OwnedVehicle, user: Owner, vehicles: Vehicles, page: Paging
 ) -> Page[MaintenanceResponse]:
-    rows, total = vehicles.maintenance(user, vehicle, page.limit, page.offset)
-    return page.wrap([MaintenanceResponse.model_validate(row) for row in rows], total)
+    items, total = vehicles.maintenance(user, vehicle, page.limit, page.offset)
+    return page.wrap(items, total)
 
 
 @router.post(

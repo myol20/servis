@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ChronicBadge } from "@/components/chronic";
 import {
   Alert,
   Badge,
@@ -110,10 +111,13 @@ function List({ title, items }: { title: string; items: string[] }) {
 
 export function SuggestionCard({
   cause,
+  seenBefore = false,
   onHandoff,
 }: {
   cause: PossibleCause;
-  onHandoff: (cause: PossibleCause) => void;
+  /** The vehicle history already contains this fault. */
+  seenBefore?: boolean;
+  onHandoff?: (cause: PossibleCause) => void;
 }) {
   return (
     <article className="flex min-w-0 flex-col gap-space-sm rounded-card border border-surface-border bg-surface-muted p-space-md break-words">
@@ -123,6 +127,7 @@ export function SuggestionCard({
         </h3>
         <ConfidenceBadge band={cause.confidence_band} />
       </div>
+      {seenBefore && <ChronicBadge />}
       {cause.is_synthetic && (
         <p className="text-caption font-semibold text-warning">
           Sentetik test kaydı — gerçek araç bilgisi değildir.
@@ -167,19 +172,25 @@ export function SuggestionCard({
       </div>
       <List title="Yapabileceğiniz güvenli kontroller" items={cause.safe_user_actions} />
       <div className="flex flex-col gap-space-xs sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="secondary" onClick={() => onHandoff(cause)}>
-          Ustaya aktar
-        </Button>
+        {onHandoff && (
+          <Button variant="secondary" onClick={() => onHandoff(cause)}>
+            Ustaya aktar
+          </Button>
+        )}
         <p className="text-caption text-ink-muted">Kayıt sürümü: {cause.revision}</p>
       </div>
     </article>
   );
 }
 
-function Questions({
+export function Questions({
+  title = "Ayırt edici sorular",
+  submitLabel = "Yanıtlarla yeniden değerlendir",
   questions,
   onSubmit,
 }: {
+  title?: string;
+  submitLabel?: string;
   questions: FollowUpQuestion[];
   onSubmit: (answers: Record<string, string>) => void;
 }) {
@@ -192,7 +203,7 @@ function Questions({
         onSubmit(answers);
       }}
     >
-      <h3 className="font-semibold">Ayırt edici sorular</h3>
+      <h3 className="font-semibold">{title}</h3>
       {questions.map((question) => (
         <fieldset key={question.id} className="flex flex-col gap-space-xs">
           <legend className="mb-space-xs font-medium">{question.text}</legend>
@@ -217,7 +228,7 @@ function Questions({
         </fieldset>
       ))}
       <Button type="submit" disabled={Object.keys(answers).length === 0}>
-        Yanıtlarla yeniden değerlendir
+        {submitLabel}
       </Button>
     </form>
   );

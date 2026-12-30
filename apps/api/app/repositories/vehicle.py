@@ -140,6 +140,15 @@ class VehicleRepository(_Repository):
         )
         return self._page(query, limit, offset)
 
+    def maintenance_faults(self, vehicle_id: uuid.UUID) -> list[uuid.UUID]:
+        rows = self._db.scalars(
+            select(MaintenanceRecord.fault_id).where(
+                MaintenanceRecord.vehicle_id == vehicle_id,
+                MaintenanceRecord.fault_id.is_not(None),
+            )
+        )
+        return [fault_id for fault_id in rows if fault_id is not None]
+
     def maintenance_record(self, record_id: uuid.UUID) -> MaintenanceRecord | None:
         return self._db.get(MaintenanceRecord, record_id)
 

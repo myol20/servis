@@ -31,11 +31,13 @@ def synthetic_knowledge() -> list[dict[str, Any]]:
     return faults
 
 
-def _editor(db: Session, settings: Settings, email: str, name: str) -> User:
+def synthetic_account(
+    db: Session, settings: Settings, email: str, name: str, role_name: RoleName
+) -> User:
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
-        role = db.scalars(select(Role).where(Role.name == RoleName.TECHNICAL_EDITOR.value)).one()
-        # Nobody knows this password; the account only records synthetic authorship.
+        role = db.scalars(select(Role).where(Role.name == role_name.value)).one()
+        # Nobody knows this password; the account only gives synthetic records an author.
         user = User(
             name=name,
             email=email,
@@ -67,12 +69,20 @@ def seed_synthetic_knowledge(db: Session, settings: Settings) -> int:
     if settings.environment not in {"development", "test"}:
         raise RuntimeError("Synthetic knowledge can only be loaded in development or test")
     seed_synthetic_catalog(db, settings)
+    return publish_synthetic(db, settings, synthetic_knowledge())
+
+
+def publish_synthetic(db: Session, settings: Settings, rows: list[dict[str, Any]]) -> int:
+    """Publish the rows whose title is not stored yet through the normal review steps."""
+    if not settings.is_development:
+        raise RuntimeError("Synthetic knowledge can only be loaded in development or test")
     existing = set(db.scalars(select(FaultKnowledge.title).where(FaultKnowledge.is_synthetic)))
-    pending = [row for row in synthetic_knowledge() if row["title"] not in existing]
+    pending = [row for row in rows if row["title"] not in existing]
     if not pending:
         return 0
-    author = _editor(db, settings, AUTHOR_EMAIL, "SENTETİK Yazar")
-    reviewer = _editor(db, settings, REVIEWER_EMAIL, "SENTETİK İnceleyen")
+    role = RoleName.TECHNICAL_EDITOR
+    author = synthetic_account(db, settings, AUTHOR_EMAIL, "SENTETİK Yazar", role)
+    reviewer = synthetic_account(db, settings, REVIEWER_EMAIL, "SENTETİK İnceleyen", role)
     service = KnowledgeService(db, settings, default_rules())
     approval = ReviewRequest(decision=ReviewDecision.APPROVED, notes="SENTETİK onay")
     try:

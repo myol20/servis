@@ -61,6 +61,7 @@ from app.services.analytics import AnalyticsRecorder
 from app.services.attachments import UrlSigner, extension_for
 from app.services.audit import AuditAction, record_audit
 from app.services.case_access import CaseAccess, CaseAccessPolicy
+from app.services.chronic import ChronicFaults
 from app.services.mechanics import storage_unavailable
 from app.services.storage import AttachmentStorage, StorageError
 from app.triage.rules import RuleSet, SymptomSeverity, TriageLevel
@@ -136,6 +137,7 @@ class CaseHandoverService:
         self._knowledge = KnowledgeRepository(db)
         self._services = ServiceRepository(db, allow_synthetic=settings.is_development)
         self._policy = CaseAccessPolicy(db, allow_synthetic=settings.is_development)
+        self._chronic = ChronicFaults(db, allow_synthetic=settings.is_development)
         self._symptoms = {s.code: s.label for s in rules.symptoms}
         self._lights = {w.code: w.label for w in rules.warning_lights}
 
@@ -483,6 +485,9 @@ class CaseHandoverService:
 
     def _summary(self, access: CaseAccess) -> dict[str, Any]:
         assignment, case, appointment = access.assignment, access.case, access.appointment
+        chronic = None
+        if access.allows(ShareScope.SYMPTOMS) and access.allows(ShareScope.VEHICLE):
+            chronic = self._chronic.by_case([case.id]).get(case.id)
         return {
             "case_id": case.id,
             "assignment_id": assignment.id,
@@ -494,6 +499,7 @@ class CaseHandoverService:
             "vehicle_label": (
                 self._vehicle(case).label if access.allows(ShareScope.VEHICLE) else None
             ),
+            "chronic_fault": chronic,
             "appointment": MechanicAppointment(
                 requested_at=appointment.requested_at,
                 confirmed_at=appointment.confirmed_at,

@@ -22,6 +22,7 @@ from app.models.enums import (
     VerificationStatus,
 )
 from app.schemas.auth import Email
+from app.schemas.chronic import ChronicFault
 from app.schemas.diagnostic import AttachmentResponse, SymptomResponse
 from app.schemas.service import Note, Option, Specialties
 from app.schemas.vehicle import Blank, StrictModel
@@ -262,6 +263,8 @@ class MechanicCaseSummary(BaseModel):
     shared_scopes: list[ShareScope]
     severity: TriageLevel | None
     vehicle_label: str | None
+    # Only filled when both the symptoms and the vehicle are shared.
+    chronic_fault: ChronicFault | None
     appointment: MechanicAppointment
 
 

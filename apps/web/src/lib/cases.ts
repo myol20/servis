@@ -1,4 +1,5 @@
 import { apiBlob, apiRequest, fetchAll } from "./api";
+import type { ChronicFault } from "./chronic";
 
 export type TriageLevel = "normal" | "caution" | "urgent" | "emergency";
 export type CaseStatus = "open" | "closed";
@@ -109,6 +110,7 @@ export interface CaseSummary {
   mileage_km: number | null;
   status: CaseStatus;
   severity: TriageLevel;
+  chronic_fault: ChronicFault | null;
   created_at: string;
   updated_at: string;
 }
@@ -282,6 +284,8 @@ export const caseApi = {
   catalog: (signal?: AbortSignal) =>
     apiRequest<SymptomCatalog>(`${base}/symptom-catalog`, { signal }),
   list: (signal?: AbortSignal) => fetchAll<CaseSummary>(base, signal),
+  forVehicle: (vehicleId: string, signal?: AbortSignal) =>
+    fetchAll<CaseSummary>(`${base}?vehicle_id=${q(vehicleId)}`, signal),
   get: (id: string, signal?: AbortSignal) => apiRequest<DiagnosticCase>(casePath(id), { signal }),
   create: (body: CaseCreate) => apiRequest<DiagnosticCase>(base, { method: "POST", body }),
   update: (id: string, body: CaseUpdate) =>

@@ -70,8 +70,8 @@ def symptom_catalog(user: Owner, cases: Diagnostics) -> SymptomCatalog:
 def list_cases(
     user: Owner, cases: Diagnostics, page: Paging, vehicle_id: uuid.UUID | None = None
 ) -> Page[CaseSummary]:
-    rows, total = cases.list_cases(user, vehicle_id, page.limit, page.offset)
-    return page.wrap([CaseSummary.model_validate(row) for row in rows], total)
+    items, total = cases.list_cases(user, vehicle_id, page.limit, page.offset)
+    return page.wrap(items, total)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=CaseResponse)

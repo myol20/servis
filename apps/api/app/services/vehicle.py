@@ -25,6 +25,7 @@ from app.repositories.diagnostic import DiagnosticRepository
 from app.repositories.vehicle import CatalogRepository, VariantRequestRepository, VehicleRepository
 from app.schemas.vehicle import (
     MaintenanceCreate,
+    MaintenanceResponse,
     VariantSelection,
     VehicleCreate,
     VehicleResponse,
@@ -38,6 +39,7 @@ from app.services.access import ensure_role, get_owned_or_404
 from app.services.analytics import AnalyticsRecorder
 from app.services.audit import AuditAction, record_audit
 from app.services.catalog import CatalogService, variant_summary
+from app.services.chronic import ChronicFaults
 from app.services.diagnostic import discard_objects
 from app.services.storage import AttachmentStorage
 from app.services.vin_decoder import VinDecoder, VinDecoderError
@@ -62,6 +64,8 @@ class VehicleService:
         cipher: FieldCipher,
         decoder: VinDecoder,
         storage: AttachmentStorage | None = None,
+        *,
+        allow_synthetic: bool = False,
     ) -> None:
         self._db = db
         self._storage = storage
@@ -70,6 +74,7 @@ class VehicleService:
         self._repo = VehicleRepository(db)
         self._requests = VariantRequestRepository(db)
         self._catalog = CatalogService(db)
+        self._chronic = ChronicFaults(db, allow_synthetic=allow_synthetic)
 
     # Responses
 
@@ -290,9 +295,16 @@ class VehicleService:
 
     def maintenance(
         self, user: User, vehicle: Vehicle, limit: int, offset: int
-    ) -> tuple[list[MaintenanceRecord], int]:
+    ) -> tuple[list[MaintenanceResponse], int]:
         get_owned_or_404(vehicle, user)
-        return self._repo.maintenance(vehicle.id, limit, offset)
+        rows, total = self._repo.maintenance(vehicle.id, limit, offset)
+        known = self._chronic.by_fault({row.fault_id for row in rows if row.fault_id is not None})
+        return [
+            MaintenanceResponse.model_validate(row).model_copy(
+                update={"chronic_fault": known.get(row.fault_id) if row.fault_id else None}
+            )
+            for row in rows
+        ], total
 
     def add_maintenance(
         self, user: User, vehicle: Vehicle, data: MaintenanceCreate

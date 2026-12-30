@@ -1,4 +1,5 @@
 import { apiRequest, fetchAll, type Page } from "./api";
+import type { ChronicFault } from "./chronic";
 
 export interface User {
   id: string;
@@ -132,6 +133,7 @@ export interface MaintenanceInput {
 export interface MaintenanceRecord extends MaintenanceInput {
   id: string;
   vehicle_id: string;
+  chronic_fault: ChronicFault | null;
 }
 
 export interface VinDecodeResult {

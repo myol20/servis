@@ -1,0 +1,167 @@
+{
+  "faults": [
+    {
+      "title": "SENTETİK Klima soğutma kaydı",
+      "description": "SENTETİK demo notu: Daha önce karşılaşılan arıza örneği. Klima soğutma şikâyeti serviste giderilmiş gibi kurgulandı; gerçek araç bilgisi değildir.",
+      "severity": "low",
+      "evidence_level": "medium",
+      "verification_steps": ["SENTETİK: Klima çalışırken üfleme sıcaklığı serviste ölçülür."],
+      "safe_user_actions": ["Klima düğmesinin açık ve sıcaklık ayarının düşük olduğuna bakın."],
+      "professional_actions": ["SENTETİK: Klima sistemi serviste kaçak ve basınç yönünden kontrol edilir."],
+      "fault_codes": [],
+      "scope": {
+        "make": "Toyota",
+        "model": "Corolla",
+        "year_from": 2016,
+        "year_to": 2016,
+        "generation": "E170",
+        "body_type": "Sedan",
+        "engine_displacement": 1598,
+        "fuel_type": "petrol",
+        "transmission": "cvt"
+      },
+      "symptoms": [{ "code": "ac_not_working", "is_primary": true }],
+      "sources": [
+        {
+          "source_name": "SENTETİK Demo Servis Kaydı 1",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-DEMO-001",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş demo verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Süspansiyon sesi kaydı",
+      "description": "SENTETİK demo notu: Kasis geçişlerinde duyulan ses için kurgulanmış örnek kayıttır; gerçek araç bilgisi değildir.",
+      "severity": "medium",
+      "evidence_level": "low",
+      "verification_steps": ["SENTETİK: Süspansiyon bağlantıları liftte kontrol edilir."],
+      "safe_user_actions": [],
+      "professional_actions": ["SENTETİK: Süspansiyon parçaları serviste boşluk yönünden kontrol edilir."],
+      "fault_codes": [],
+      "scope": {
+        "make": "Toyota",
+        "model": "Corolla",
+        "year_from": 2016,
+        "year_to": 2016,
+        "generation": "E170",
+        "body_type": "Sedan",
+        "engine_displacement": 1598,
+        "fuel_type": "petrol",
+        "transmission": "cvt"
+      },
+      "symptoms": [{ "code": "suspension_noise", "is_primary": true }],
+      "sources": [
+        {
+          "source_name": "SENTETİK Demo Servis Kaydı 2",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-DEMO-002",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş demo verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Ön fren sesi kaydı",
+      "description": "SENTETİK demo notu: Daha önce karşılaşılan arıza örneği. Fren sesi serviste balata değişimiyle giderilmiş gibi kurgulandı; gerçek araç bilgisi değildir.",
+      "severity": "high",
+      "evidence_level": "medium",
+      "verification_steps": ["SENTETİK: Fren sistemi yalnızca serviste kontrol edilir."],
+      "safe_user_actions": [],
+      "professional_actions": ["SENTETİK: Balata ve disk serviste ölçülür."],
+      "fault_codes": [],
+      "scope": {
+        "make": "Renault",
+        "model": "Clio",
+        "year_from": 2014,
+        "year_to": 2014,
+        "generation": "Clio 4",
+        "body_type": "Hatchback",
+        "engine_displacement": 1461,
+        "fuel_type": "diesel",
+        "transmission": "manual"
+      },
+      "symptoms": [{ "code": "brake_noise", "is_primary": true }],
+      "sources": [
+        {
+          "source_name": "SENTETİK Demo Servis Kaydı 3",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-DEMO-003",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş demo verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    },
+    {
+      "title": "SENTETİK Zor çalışma kaydı",
+      "description": "SENTETİK demo notu: Daha önce karşılaşılan arıza örneği. Sabahları zor çalışma şikâyeti akü değişimiyle giderilmiş gibi kurgulandı; gerçek araç bilgisi değildir.",
+      "severity": "medium",
+      "evidence_level": "medium",
+      "verification_steps": ["SENTETİK: Akü ve şarj sistemi serviste ölçülür."],
+      "safe_user_actions": [],
+      "professional_actions": ["SENTETİK: Akü, marş ve şarj devresi serviste test edilir."],
+      "fault_codes": [],
+      "scope": {
+        "make": "Fiat",
+        "model": "Egea",
+        "year_from": 2019,
+        "year_to": 2019,
+        "generation": "356",
+        "body_type": "Sedan",
+        "engine_displacement": 1368,
+        "fuel_type": "petrol",
+        "transmission": "manual"
+      },
+      "symptoms": [{ "code": "hard_start", "is_primary": true, "when": "cold_start" }],
+      "sources": [
+        {
+          "source_name": "SENTETİK Demo Servis Kaydı 4",
+          "source_type": "synthetic",
+          "document_reference": "SENTETIK-DEMO-004",
+          "published_at": "2026-01-01",
+          "accessed_at": "2026-01-02",
+          "license_notes": "SENTETİK: depo içinde üretilmiş demo verisi.",
+          "usage_scope": "Yalnızca geliştirme ve test ortamı."
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "nickname": "Örnek Corolla",
+      "fault": "SENTETİK Klima soğutma kaydı",
+      "case": {
+        "description": "Örnek kayıt: Klima soğutmuyor.",
+        "diagnosis": "SENTETİK demo: Klima soğutma şikâyeti serviste doğrulandı.",
+        "work": "SENTETİK demo: Klima sistemi kontrol edildi ve şikâyet giderildi."
+      }
+    },
+    {
+      "nickname": "Örnek Clio",
+      "fault": "SENTETİK Ön fren sesi kaydı",
+      "case": {
+        "description": "Örnek kayıt: Fren yaparken ses geliyor.",
+        "diagnosis": "SENTETİK demo: Fren sesi serviste doğrulandı.",
+        "work": "SENTETİK demo: Ön balatalar serviste değiştirildi."
+      },
+      "maintenance": { "type": "brakes", "notes": "Örnek kayıt: ön balatalar serviste değişti." }
+    },
+    {
+      "nickname": "Örnek Egea",
+      "fault": "SENTETİK Zor çalışma kaydı",
+      "case": {
+        "description": "Örnek kayıt: Araç sabahları zor çalışıyor.",
+        "diagnosis": "SENTETİK demo: Zor çalışma şikâyeti serviste doğrulandı.",
+        "work": "SENTETİK demo: Akü serviste yenilendi."
+      },
+      "maintenance": { "type": "battery", "notes": "Örnek kayıt: akü yenilendi." }
+    }
+  ]
+}

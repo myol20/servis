@@ -21,6 +21,7 @@ from app.models.enums import (
     VariantRequestStatus,
     VariantStatus,
 )
+from app.schemas.chronic import ChronicFault
 
 FuelType = Literal["petrol", "diesel", "lpg", "cng", "hybrid", "electric"]
 Transmission = Literal["manual", "automatic", "cvt", "dct"]
@@ -298,6 +299,7 @@ class MaintenanceResponse(BaseModel):
     maintenance_type: MaintenanceType
     notes: str | None
     created_at: datetime
+    chronic_fault: ChronicFault | None = None
 
 
 class VinDecodeRequest(StrictModel):

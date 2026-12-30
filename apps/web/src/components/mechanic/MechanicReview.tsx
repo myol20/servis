@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, EmptyState, Select, Textarea } from "@/components/ui";
+import { VerificationBadge } from "@/components/status";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Select,
+  Textarea,
+  type TableColumn,
+} from "@/components/ui";
 import { ErrorCard } from "@/components/vehicles/shared";
 import { formatBytes } from "@/lib/cases";
 import {
@@ -22,15 +31,23 @@ const extensions: Record<string, string> = {
   "image/png": "png",
 };
 
-function ReviewCard({ initial }: { initial: MechanicProfile }) {
-  const [profile, setProfile] = useState(initial);
+const specialtyText = (profile: MechanicProfile) =>
+  profile.specialties.map((s) => s.label).join(", ") || "Uzmanlık seçilmedi";
+
+function ReviewCard({
+  profile,
+  onChange,
+}: {
+  profile: MechanicProfile;
+  onChange: (next: MechanicProfile) => void;
+}) {
   const [note, setNote] = useState("");
   const action = useAction();
   const status = profile.verification_status;
 
   function review(kind: "verify" | "suspend") {
     void action.run(async () => {
-      setProfile(await adminMechanicApi.review(profile.id, kind, note.trim()));
+      onChange(await adminMechanicApi.review(profile.id, kind, note.trim()));
       setNote("");
       return kind === "verify" ? "Usta doğrulandı." : "Usta askıya alındı.";
     });
@@ -49,11 +66,9 @@ function ReviewCard({ initial }: { initial: MechanicProfile }) {
 
   return (
     <Card title={profile.name}>
-      <p className="font-medium">{verificationLabels[status]}</p>
+      <VerificationBadge status={status} />
       <p className="break-words whitespace-pre-wrap">{profile.credentials_summary}</p>
-      <p className="text-caption text-ink-muted">
-        {profile.specialties.map((s) => s.label).join(", ") || "Uzmanlık seçilmedi"}
-      </p>
+      <p className="text-caption text-ink-muted">{specialtyText(profile)}</p>
       {profile.documents.length === 0 ? (
         <p className="text-ink-muted">Belge yüklenmemiş.</p>
       ) : (
@@ -101,9 +116,52 @@ function ReviewCard({ initial }: { initial: MechanicProfile }) {
 
 export function MechanicReview() {
   const [status, setStatus] = useState<VerificationStatus | "">("pending");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [updates, setUpdates] = useState<Record<string, MechanicProfile>>({});
   const resource = useResource(`review-${status}`, (signal) =>
     adminMechanicApi.list(status, signal),
   );
+  const profiles = (resource.data ?? []).map((item) => updates[item.id] ?? item);
+  const selected = profiles.find((item) => item.id === selectedId) ?? profiles[0];
+
+  const columns: TableColumn<MechanicProfile>[] = [
+    {
+      key: "name",
+      header: "Usta",
+      primary: true,
+      sortValue: (item) => item.name,
+      cell: (item) => <span className="font-medium break-words">{item.name}</span>,
+    },
+    { key: "specialties", header: "Uzmanlık", cell: specialtyText },
+    {
+      key: "documents",
+      header: "Belge",
+      align: "right",
+      sortValue: (item) => item.documents.length,
+      cell: (item) => item.documents.length,
+    },
+    {
+      key: "status",
+      header: "Doğrulama",
+      sortValue: (item) => verificationLabels[item.verification_status],
+      cell: (item) => <VerificationBadge status={item.verification_status} />,
+    },
+    {
+      key: "actions",
+      header: "İşlem",
+      align: "right",
+      cell: (item) => (
+        <Button
+          variant="ghost"
+          aria-pressed={item === selected}
+          aria-label={`${item.name} profilini incele`}
+          onClick={() => setSelectedId(item.id)}
+        >
+          {item === selected ? "Seçili" : "İncele"}
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-space-md">
@@ -124,9 +182,24 @@ export function MechanicReview() {
       {resource.data?.length === 0 && (
         <EmptyState title="Kayıt yok" description="Bu durumda usta bulunmuyor." />
       )}
-      {resource.data?.map((profile) => (
-        <ReviewCard key={profile.id} initial={profile} />
-      ))}
+      {profiles.length > 1 && (
+        <Card>
+          <DataTable
+            caption="Usta profilleri"
+            rows={profiles}
+            columns={columns}
+            rowKey={(item) => item.id}
+            searchText={(item) => `${item.name} ${specialtyText(item)}`}
+          />
+        </Card>
+      )}
+      {selected && (
+        <ReviewCard
+          key={selected.id}
+          profile={selected}
+          onChange={(next) => setUpdates((prev) => ({ ...prev, [next.id]: next }))}
+        />
+      )}
     </div>
   );
 }

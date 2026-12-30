@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Card, EmptyState, Input, Select, Spinner, Textarea } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Select,
+  Skeleton,
+  Spinner,
+  Textarea,
+} from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import {
@@ -23,12 +33,14 @@ import {
   optionsFor,
   selectedVariant,
   selectionPayload,
+  stepOrder,
   stepTitles,
   type Choice,
   type Option,
   type StepKey,
 } from "@/lib/wizard";
 import { LinkButton, StatusBadge } from "./shared";
+import { WizardSteps } from "./WizardSteps";
 
 const reasonOptions = (Object.keys(reasonLabels) as VerificationReason[]).map((value) => ({
   value,
@@ -163,7 +175,7 @@ function StepPicker({
               <button
                 type="button"
                 onClick={() => onChoose(option)}
-                className="min-h-12 w-full rounded-control border border-surface-border bg-surface px-space-md py-space-sm text-left font-medium hover:border-brand-500 hover:bg-brand-50"
+                className="min-h-12 w-full rounded-control border border-surface-border bg-surface-muted px-space-md py-space-sm text-left font-medium transition-colors hover:border-brand-400 hover:bg-brand-500/15"
               >
                 {option.label}
               </button>
@@ -316,6 +328,10 @@ export function VehicleWizard() {
   }
 
   const resource = step === "make" ? makes : step === "model" ? models : variants;
+  // The market is only asked when it is needed to tell variants apart.
+  const steps = stepOrder.filter(
+    (key) => key !== "market" || step === key || choices.some((choice) => choice.step === key),
+  );
   const waitingForSuggestion =
     showDetails && !reason && modelId !== null && variants.status !== "ready";
 
@@ -324,6 +340,12 @@ export function VehicleWizard() {
       {vinStatus.data?.enabled && choices.length === 0 && !reason && (
         <VinLookup onApply={applySuggestion} />
       )}
+
+      <WizardSteps
+        titles={[...steps.map((key) => stepTitles[key]), "Bilgiler"]}
+        doneCount={choices.length}
+        current={showDetails ? steps.length : choices.length}
+      />
 
       {choices.length > 0 && (
         <nav aria-label="Seçimleriniz">
@@ -334,7 +356,7 @@ export function VehicleWizard() {
                   type="button"
                   onClick={() => jumpTo(index)}
                   aria-label={`${stepTitles[choice.step]}: ${choice.label}. Değiştir`}
-                  className="min-h-10 rounded-full border border-brand-200 bg-brand-50 px-space-sm text-caption text-brand-800 hover:bg-brand-100"
+                  className="min-h-10 rounded-full border border-brand-400/40 bg-brand-500/15 px-space-sm text-caption text-brand-200 hover:bg-brand-500/25"
                 >
                   {stepTitles[choice.step]}: {choice.label}
                 </button>
@@ -347,14 +369,14 @@ export function VehicleWizard() {
       <Card>
         {!showDetails && step && (
           <>
-            <p className="text-caption text-ink-muted">
-              Adım {choices.length + 1} / {step === "market" ? 8 : 7}
-            </p>
             <h2 ref={headingRef} tabIndex={-1} className="text-title">
               {stepTitles[step]} seçin
             </h2>
             {resource.status === "loading" && (
-              <Spinner showLabel label={`${stepTitles[step]} seçenekleri yükleniyor…`} />
+              <>
+                <Spinner showLabel label={`${stepTitles[step]} seçenekleri yükleniyor…`} />
+                <Skeleton rows={4} />
+              </>
             )}
             {resource.status === "error" && (
               <div className="flex flex-col gap-space-sm">

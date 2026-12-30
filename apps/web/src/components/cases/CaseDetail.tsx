@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { SatisfactionCard } from "@/components/pilot/SatisfactionCard";
+import { CaseStatusBadge } from "@/components/status";
 import { Alert, Button, Card, Modal } from "@/components/ui";
 import { ErrorCard, LinkButton } from "@/components/vehicles/shared";
 import { errorMessage } from "@/lib/api";
@@ -356,106 +357,114 @@ function Detail({
           {feedback.message}
         </Alert>
       )}
-      <TriageView
-        triage={item.triage}
-        onAnswer={async (answers) => {
-          const triage = await caseApi.triage(item.id, answers);
-          setItem((prev) => ({
-            ...prev,
-            triage,
-            severity: triage.level,
-            triage_answers: { ...prev.triage_answers, ...answers },
-          }));
-          setFeedback({ ok: true, message: "Yanıtlarınızla yeniden değerlendirildi." });
-        }}
-      />
-      {item.triage.diagnosis_allowed && !isCritical(item.triage.level) && (
-        <DiagnosisPanel
-          key={`${item.triage.id}-${item.mileage_km ?? ""}`}
-          item={item}
-          vehicle={
-            vehicle.variant
-              ? `${vehicle.variant.make_name} ${vehicle.variant.model_name} ${vehicle.variant.model_year}`
-              : vehicleTitle(vehicle)
-          }
-        />
-      )}
-      {item.status === "open" && (
-        <LinkButton href={`/servisler?vaka=${encodeURIComponent(item.id)}`}>
-          Bu vaka için servis bul
-        </LinkButton>
-      )}
-      <LinkButton href={`/vakalar/${encodeURIComponent(item.id)}/usta`} variant="secondary">
-        Usta desteği ve paylaşım
-      </LinkButton>
-      <Card title={vehicleTitle(vehicle)}>
-        <p className="text-caption text-ink-muted">
-          {formatDate(item.created_at)} · {formatKm(item.mileage_km)} ·{" "}
-          {item.status === "open" ? "Açık" : "Kapalı"}
-        </p>
-        {item.symptoms.length > 0 && (
-          <div>
-            <h3 className="font-semibold">Belirtiler</h3>
-            <ul className="list-disc pl-space-lg">
-              {item.symptoms.map((s) => (
-                <li key={s.code}>
-                  {s.label}{" "}
-                  <span className="text-caption text-ink-muted">
-                    (
-                    {[
-                      severityLabels[s.severity],
-                      s.when && conditionLabels[s.when],
-                      s.onset && onsetLabels[s.onset],
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                    )
-                  </span>
-                </li>
-              ))}
-            </ul>
+      <div className="grid gap-space-md xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-space-md">
+          <TriageView
+            triage={item.triage}
+            onAnswer={async (answers) => {
+              const triage = await caseApi.triage(item.id, answers);
+              setItem((prev) => ({
+                ...prev,
+                triage,
+                severity: triage.level,
+                triage_answers: { ...prev.triage_answers, ...answers },
+              }));
+              setFeedback({ ok: true, message: "Yanıtlarınızla yeniden değerlendirildi." });
+            }}
+          />
+          {item.triage.diagnosis_allowed && !isCritical(item.triage.level) && (
+            <DiagnosisPanel
+              key={`${item.triage.id}-${item.mileage_km ?? ""}`}
+              item={item}
+              vehicle={
+                vehicle.variant
+                  ? `${vehicle.variant.make_name} ${vehicle.variant.model_name} ${vehicle.variant.model_year}`
+                  : vehicleTitle(vehicle)
+              }
+            />
+          )}
+          <div className="flex flex-wrap gap-space-sm">
+            {item.status === "open" && (
+              <LinkButton href={`/servisler?vaka=${encodeURIComponent(item.id)}`}>
+                Bu vaka için servis bul
+              </LinkButton>
+            )}
+            <LinkButton href={`/vakalar/${encodeURIComponent(item.id)}/usta`} variant="secondary">
+              Usta desteği ve paylaşım
+            </LinkButton>
           </div>
-        )}
-        {item.warning_lights.length > 0 && (
-          <div>
-            <h3 className="font-semibold">Uyarı lambaları</h3>
-            <p>{item.warning_lights.map((code) => lightLabels.get(code) ?? code).join(", ")}</p>
-          </div>
-        )}
-        {item.description && (
-          <div>
-            <h3 className="font-semibold">Açıklama</h3>
-            <p className="break-words whitespace-pre-wrap">{item.description}</p>
-          </div>
-        )}
-        <div className="flex flex-wrap gap-space-sm">
-          <Button variant="secondary" onClick={() => setEditing(true)} disabled={busy}>
-            Düzenle
-          </Button>
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                const status = item.status === "open" ? "closed" : "open";
-                setItem(await caseApi.update(item.id, { status }));
-                setFeedback({
-                  ok: true,
-                  message: status === "closed" ? "Vaka kapatıldı." : "Vaka yeniden açıldı.",
-                });
-              })
-            }
-          >
-            {item.status === "open" ? "Vakayı kapat" : "Vakayı yeniden aç"}
-          </Button>
         </div>
-      </Card>
-      <Attachments
-        item={item}
-        catalog={catalog}
-        onChange={(attachments) => setItem((prev) => ({ ...prev, attachments }))}
-      />
-      <SatisfactionCard caseId={item.id} />
+        <div className="flex min-w-0 flex-col gap-space-md">
+          <Card title={vehicleTitle(vehicle)}>
+            <CaseStatusBadge status={item.status} />
+            <p className="text-caption text-ink-muted tabular-nums">
+              {formatDate(item.created_at)} · {formatKm(item.mileage_km)}
+            </p>
+            {item.symptoms.length > 0 && (
+              <div>
+                <h3 className="font-semibold">Belirtiler</h3>
+                <ul className="list-disc pl-space-lg">
+                  {item.symptoms.map((s) => (
+                    <li key={s.code}>
+                      {s.label}{" "}
+                      <span className="text-caption text-ink-muted">
+                        (
+                        {[
+                          severityLabels[s.severity],
+                          s.when && conditionLabels[s.when],
+                          s.onset && onsetLabels[s.onset],
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                        )
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {item.warning_lights.length > 0 && (
+              <div>
+                <h3 className="font-semibold">Uyarı lambaları</h3>
+                <p>{item.warning_lights.map((code) => lightLabels.get(code) ?? code).join(", ")}</p>
+              </div>
+            )}
+            {item.description && (
+              <div>
+                <h3 className="font-semibold">Açıklama</h3>
+                <p className="break-words whitespace-pre-wrap">{item.description}</p>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-space-sm">
+              <Button variant="secondary" onClick={() => setEditing(true)} disabled={busy}>
+                Düzenle
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    const status = item.status === "open" ? "closed" : "open";
+                    setItem(await caseApi.update(item.id, { status }));
+                    setFeedback({
+                      ok: true,
+                      message: status === "closed" ? "Vaka kapatıldı." : "Vaka yeniden açıldı.",
+                    });
+                  })
+                }
+              >
+                {item.status === "open" ? "Vakayı kapat" : "Vakayı yeniden aç"}
+              </Button>
+            </div>
+          </Card>
+          <Attachments
+            item={item}
+            catalog={catalog}
+            onChange={(attachments) => setItem((prev) => ({ ...prev, attachments }))}
+          />
+          <SatisfactionCard caseId={item.id} />
+        </div>
+      </div>
       <div>
         <Button variant="danger" onClick={() => setConfirmDelete(true)}>
           Vakayı sil

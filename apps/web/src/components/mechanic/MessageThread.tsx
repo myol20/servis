@@ -62,7 +62,7 @@ function Thread({
             <li
               key={message.id}
               className={`max-w-[90%] rounded-control border border-surface-border p-space-sm ${
-                message.mine ? "self-end bg-brand-50" : "self-start bg-surface-muted"
+                message.mine ? "self-end bg-brand-500/15" : "self-start bg-surface-muted"
               }`}
             >
               <p className="text-caption text-ink-muted">

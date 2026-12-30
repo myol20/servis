@@ -23,7 +23,7 @@ export function Card({
       aria-busy={state === "loading" || undefined}
       data-state={state}
       className={cn(
-        "flex flex-col gap-space-sm rounded-card border bg-surface p-space-lg shadow-sm",
+        "flex min-w-0 flex-col gap-space-sm rounded-card border bg-surface p-space-md sm:p-space-lg",
         state === "error"
           ? "border-danger-border"
           : state === "success"

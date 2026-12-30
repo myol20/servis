@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Input, Modal, Select } from "@/components/ui";
+import { Alert, Button, Input, Modal, Select, Switch } from "@/components/ui";
 import { LinkButton } from "@/components/vehicles/shared";
 import { ApiError, errorMessage } from "@/lib/api";
 import { caseApi, formatDate, isCritical, type CaseSummary } from "@/lib/cases";
@@ -116,7 +116,7 @@ function BookingForm({
           <strong>{shown.branch_name}</strong> ({shown.company_name}) ile{" "}
           {formatDate(shown.requested_at)} için yalnızca aşağıdaki bilgiler paylaşılacak:
         </p>
-        <dl className="flex flex-col gap-space-xs rounded-control border border-surface-border p-space-md">
+        <dl className="flex flex-col gap-space-xs rounded-control border border-surface-border bg-surface-muted p-space-md">
           {shown.items.map((item) => (
             <div key={item.field}>
               <dt className="text-caption font-semibold text-ink-muted">{item.label}</dt>
@@ -127,7 +127,7 @@ function BookingForm({
         <label className="flex items-start gap-space-sm">
           <input
             type="checkbox"
-            className="mt-1 size-5 shrink-0"
+            className="mt-1 size-5 shrink-0 accent-brand-500"
             checked={consent}
             onChange={(event) => setConsent(event.target.checked)}
           />
@@ -215,10 +215,12 @@ function BookingForm({
         <legend className="mb-space-xs font-medium">Paylaşılacak bilgiler</legend>
         <p className="text-caption text-ink-muted">Ad soyad her talepte paylaşılır.</p>
         {(Object.keys(shareFieldLabels) as ShareField[]).map((field) => (
-          <label key={field} className="flex items-center gap-space-sm">
-            <input
-              type="checkbox"
-              className="size-5"
+          <label
+            key={field}
+            className="flex min-h-11 cursor-pointer items-center justify-between gap-space-sm rounded-control border border-surface-border bg-surface-muted px-space-sm"
+          >
+            {shareFieldLabels[field]}
+            <Switch
               checked={fields.includes(field)}
               onChange={(event) =>
                 setFields((prev) =>
@@ -226,7 +228,6 @@ function BookingForm({
                 )
               }
             />
-            {shareFieldLabels[field]}
           </label>
         ))}
       </fieldset>

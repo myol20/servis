@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, EmptyState, Select } from "@/components/ui";
+import { AppointmentBadge } from "@/components/status";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  cn,
+  DataTable,
+  EmptyState,
+  Select,
+  type TableColumn,
+} from "@/components/ui";
 import { ErrorCard } from "@/components/vehicles/shared";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/cases";
@@ -41,19 +52,22 @@ function BranchCard({
   return (
     <li
       id={rank ? `servis-${branch.id}` : undefined}
-      className={`flex flex-col gap-space-xs rounded-card border bg-surface p-space-md ${
-        selected ? "border-brand-700 ring-2 ring-brand-700" : "border-surface-border"
-      }`}
+      className={cn(
+        "flex min-w-0 flex-col gap-space-xs rounded-card border bg-surface p-space-md",
+        selected ? "border-brand-400 ring-2 ring-brand-400" : "border-surface-border",
+      )}
     >
       <div className="flex flex-wrap items-center gap-space-xs">
-        {sponsoredLabel && (
-          <span className="rounded-full border border-warning-border bg-warning-soft px-space-sm py-space-2xs text-caption font-semibold text-warning">
-            {sponsoredLabel}
-          </span>
+        {sponsoredLabel && <Badge tone="warning">{sponsoredLabel}</Badge>}
+        {branch.is_open_now !== null && (
+          <Badge dot tone={branch.is_open_now ? "success" : "neutral"}>
+            {branch.is_open_now ? "Şu an açık" : "Şu an kapalı"}
+          </Badge>
         )}
-        {branch.is_synthetic && (
-          <span className="rounded-full border border-surface-border bg-surface-muted px-space-sm py-space-2xs text-caption text-ink-muted">
-            Sentetik test verisi
+        {branch.is_synthetic && <Badge>Sentetik test verisi</Badge>}
+        {branch.distance_km !== null && (
+          <span className="ml-auto font-semibold tabular-nums">
+            {formatDistance(branch.distance_km)}
           </span>
         )}
       </div>
@@ -63,16 +77,11 @@ function BranchCard({
       </h3>
       <p className="text-caption text-ink-muted">
         {branch.company_name} · {branch.district}, {branch.city}
-        {branch.distance_km !== null && ` · ${formatDistance(branch.distance_km)}`}
       </p>
       {branch.address && <p className="break-words">{branch.address}</p>}
       <p className="text-caption">{branch.specialties.map((s) => s.label).join(", ")}</p>
       <p className="text-caption text-ink-muted">
-        {[
-          branch.is_open_now === null ? null : branch.is_open_now ? "Şu an açık" : "Şu an kapalı",
-          branch.service_area_km ? `Hizmet alanı ${branch.service_area_km} km` : null,
-          branch.phone,
-        ]
+        {[branch.service_area_km ? `Hizmet alanı ${branch.service_area_km} km` : null, branch.phone]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -120,62 +129,73 @@ function Results({ search, onBook }: { search: Search; onBook: (branch: BranchSu
       <p role="status" className="font-medium text-success">
         {total} doğrulanmış servis bulundu.
       </p>
-      {search.mode === "nearby" && (
-        <ServiceMap
-          origin={search.origin}
-          radiusKm={search.radiusKm}
-          branches={organic}
-          selectedId={selectedId}
-          onSelect={(id) => {
-            setSelectedId(id);
-            document.getElementById(`servis-${id}`)?.scrollIntoView?.({ block: "nearest" });
-          }}
-        />
-      )}
-      {sponsored.length > 0 && (
-        <section
-          aria-labelledby="sponsorlu-baslik"
-          className="flex flex-col gap-space-sm rounded-card border-2 border-dashed border-warning-border bg-warning-soft p-space-md"
-        >
-          <h2 id="sponsorlu-baslik" className="text-title">
-            Sponsorlu servisler
-          </h2>
-          <p className="text-caption text-ink-muted">
-            Bu bölüm tanıtım amaçlıdır ve aşağıdaki servis sıralamasını etkilemez.
-          </p>
-          <ul className="flex flex-col gap-space-sm">
-            {sponsored.map((branch) => (
-              <BranchCard
-                key={branch.id}
-                branch={branch}
-                sponsoredLabel={branch.label}
-                onBook={() => onBook(branch)}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-      <section aria-labelledby="sonuc-baslik" className="flex flex-col gap-space-sm">
-        <h2 id="sonuc-baslik" className="text-title">
-          {search.mode === "nearby" ? "Yakındaki servisler" : "Bölgedeki servisler"}
-        </h2>
-        <p className="text-caption text-ink-muted">
-          {search.mode === "nearby"
-            ? "Mesafeye göre en yakından uzağa sıralanır."
-            : "Ada göre sıralanır."}
-        </p>
-        <ol className="flex flex-col gap-space-sm">
-          {organic.map((branch, index) => (
-            <BranchCard
-              key={branch.id}
-              branch={branch}
-              rank={index + 1}
-              selected={branch.id === selectedId}
-              onBook={() => onBook(branch)}
+      <div
+        className={cn(
+          "grid gap-space-lg",
+          search.mode === "nearby" && "xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:items-start",
+        )}
+      >
+        {search.mode === "nearby" && (
+          <div className="min-w-0 xl:sticky xl:top-20 xl:order-last">
+            <ServiceMap
+              origin={search.origin}
+              radiusKm={search.radiusKm}
+              branches={organic}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setSelectedId(id);
+                document.getElementById(`servis-${id}`)?.scrollIntoView?.({ block: "nearest" });
+              }}
             />
-          ))}
-        </ol>
-      </section>
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-space-lg">
+          {sponsored.length > 0 && (
+            <section
+              aria-labelledby="sponsorlu-baslik"
+              className="flex flex-col gap-space-sm rounded-card border-2 border-dashed border-warning-border bg-warning-soft p-space-md"
+            >
+              <h2 id="sponsorlu-baslik" className="text-title">
+                Sponsorlu servisler
+              </h2>
+              <p className="text-caption text-ink-muted">
+                Bu bölüm tanıtım amaçlıdır ve aşağıdaki servis sıralamasını etkilemez.
+              </p>
+              <ul className="flex flex-col gap-space-sm">
+                {sponsored.map((branch) => (
+                  <BranchCard
+                    key={branch.id}
+                    branch={branch}
+                    sponsoredLabel={branch.label}
+                    onBook={() => onBook(branch)}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+          <section aria-labelledby="sonuc-baslik" className="flex flex-col gap-space-sm">
+            <h2 id="sonuc-baslik" className="text-title">
+              {search.mode === "nearby" ? "Yakındaki servisler" : "Bölgedeki servisler"}
+            </h2>
+            <p className="text-caption text-ink-muted">
+              {search.mode === "nearby"
+                ? "Mesafeye göre en yakından uzağa sıralanır."
+                : "Ada göre sıralanır."}
+            </p>
+            <ol className="flex flex-col gap-space-sm">
+              {organic.map((branch, index) => (
+                <BranchCard
+                  key={branch.id}
+                  branch={branch}
+                  rank={index + 1}
+                  selected={branch.id === selectedId}
+                  onBook={() => onBook(branch)}
+                />
+              ))}
+            </ol>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -198,6 +218,45 @@ function MyAppointments({ version }: { version: number }) {
     }
   }
 
+  const columns: TableColumn<Appointment>[] = [
+    {
+      key: "branch",
+      header: "Servis",
+      primary: true,
+      sortValue: (item) => item.branch_name,
+      cell: (item) => <span className="font-medium break-words">{item.branch_name}</span>,
+    },
+    {
+      key: "requested",
+      header: "Randevu",
+      sortValue: (item) => Date.parse(item.requested_at),
+      cell: (item) => formatDate(item.requested_at),
+    },
+    {
+      key: "status",
+      header: "Durum",
+      sortValue: (item) => appointmentStatusLabels[item.status],
+      cell: (item) => <AppointmentBadge status={item.status} />,
+    },
+    {
+      key: "consent",
+      header: "Paylaşım onayı",
+      cell: (item) =>
+        item.consent_active ? (
+          <Button
+            variant="secondary"
+            onClick={() => cancel(item)}
+            state={busyId === item.id ? "loading" : "idle"}
+            stateMessage="İptal ediliyor…"
+          >
+            İptal et ve onayı geri al
+          </Button>
+        ) : (
+          <span className="text-ink-muted">Kapalı</span>
+        ),
+    },
+  ];
+
   if (resource.status === "loading") {
     return <Card title="Randevularım" state="loading" stateMessage="Randevular yükleniyor…" />;
   }
@@ -214,29 +273,24 @@ function MyAppointments({ version }: { version: number }) {
       {resource.data.length === 0 ? (
         <p className="text-ink-muted">Henüz randevu talebiniz yok.</p>
       ) : (
-        <ul className="flex flex-col gap-space-sm">
-          {resource.data.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-col gap-space-xs rounded-control border border-surface-border p-space-sm"
-            >
-              <p className="font-medium">{item.branch_name}</p>
-              <p className="text-caption text-ink-muted">
-                {formatDate(item.requested_at)} · {appointmentStatusLabels[item.status]}
-              </p>
-              {item.consent_active && (
-                <Button
-                  variant="secondary"
-                  onClick={() => cancel(item)}
-                  state={busyId === item.id ? "loading" : "idle"}
-                  stateMessage="İptal ediliyor…"
-                >
-                  İptal et ve onayı geri al
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <DataTable
+          caption="Randevularım"
+          rows={resource.data}
+          columns={columns}
+          rowKey={(item) => item.id}
+          searchText={(item) => item.branch_name}
+          filters={[
+            {
+              label: "Durum",
+              options: Object.entries(appointmentStatusLabels).map(([value, label]) => ({
+                value,
+                label,
+              })),
+              matches: (item, value) => item.status === value,
+            },
+          ]}
+          initialSort={{ key: "requested", direction: "desc" }}
+        />
       )}
     </Card>
   );

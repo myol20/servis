@@ -7,11 +7,22 @@ import { VehicleShell } from "./VehicleShell";
 import { VehicleWizard } from "./VehicleWizard";
 
 export function VehiclesPage() {
-  return <VehicleShell title="Araçlarım">{() => <VehicleList />}</VehicleShell>;
+  return (
+    <VehicleShell
+      title="Araçlarım"
+      description="Kayıtlı araçlarınız, doğrulama durumları ve kilometreleri."
+    >
+      {() => <VehicleList />}
+    </VehicleShell>
+  );
 }
 
 export function NewVehiclePage() {
-  return <VehicleShell title="Araç ekle">{() => <VehicleWizard />}</VehicleShell>;
+  return (
+    <VehicleShell title="Araç ekle" narrow>
+      {() => <VehicleWizard />}
+    </VehicleShell>
+  );
 }
 
 export function VehicleDetailPage({ vehicleId }: { vehicleId: string }) {

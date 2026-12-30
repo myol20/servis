@@ -71,7 +71,7 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-space-md">
-      <div aria-hidden="true" className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <div aria-hidden="true" className="absolute inset-0 bg-black/70" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
@@ -82,7 +82,7 @@ export function Modal({
         data-state={state}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="relative flex max-h-full w-full max-w-lg flex-col gap-space-md overflow-y-auto rounded-card bg-surface p-space-lg shadow-xl"
+        className="relative flex max-h-full w-full max-w-lg flex-col gap-space-md overflow-y-auto rounded-card border border-surface-border bg-surface p-space-md shadow-xl sm:p-space-lg"
       >
         <div className="flex items-start justify-between gap-space-md">
           <h2 id={titleId} className="text-title">
@@ -92,7 +92,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Pencereyi kapat"
-            className="min-h-10 min-w-10 rounded-control text-xl text-ink-muted hover:bg-surface-muted"
+            className="min-h-10 min-w-10 rounded-control text-xl text-ink-muted hover:bg-surface-raised hover:text-ink"
           >
             <span aria-hidden="true">×</span>
           </button>

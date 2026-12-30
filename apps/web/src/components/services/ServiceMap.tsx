@@ -57,7 +57,7 @@ export function ServiceMap({ origin, radiusKm, branches, selectedId, onSelect }:
           <text x="50" y="4" textAnchor="middle" fontSize="3.5" fill="currentColor">
             K
           </text>
-          <circle cx="50" cy="50" r="2" className="fill-brand-700" />
+          <circle cx="50" cy="50" r="2" className="fill-brand-400" />
         </svg>
         {markers.map(({ branch, rank, left, top }) => {
           const selected = branch.id === selectedId;
@@ -69,8 +69,8 @@ export function ServiceMap({ origin, radiusKm, branches, selectedId, onSelect }:
               aria-label={`${rank}. ${branch.name}${branch.distance_km === null ? "" : `, ${formatDistance(branch.distance_km)}`}`}
               onClick={() => onSelect(branch.id)}
               style={{ left: `${left}%`, top: `${top}%` }}
-              className={`absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-caption font-semibold shadow ${
-                selected ? "z-10 bg-ink text-white" : "bg-brand-700 text-white"
+              className={`absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface text-caption font-semibold shadow ${
+                selected ? "z-10 bg-ink text-surface-base" : "bg-brand-600 text-white"
               }`}
             >
               {rank}

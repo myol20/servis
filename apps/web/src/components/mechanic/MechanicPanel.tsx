@@ -1,10 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, EmptyState, Input, Select, Textarea } from "@/components/ui";
+import { LevelBadge } from "@/components/cases/TriageView";
+import { AppointmentBadge, AssignmentBadge } from "@/components/status";
+import {
+  Alert,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Input,
+  RowLink,
+  Select,
+  Textarea,
+  type TableColumn,
+} from "@/components/ui";
 import { ErrorCard } from "@/components/vehicles/shared";
-import { formatBytes, formatDate, levelLabels } from "@/lib/cases";
+import { formatBytes, formatDate } from "@/lib/cases";
 import {
   assignmentLabels,
   documentLabels,
@@ -13,6 +25,7 @@ import {
   specialtyLabels,
   verificationLabels,
   type DocumentType,
+  type MechanicCaseSummary,
   type MechanicProfile,
 } from "@/lib/mechanic";
 import { useResource } from "@/lib/useResource";
@@ -54,10 +67,13 @@ function ProfileForm({
         <legend className="font-medium">Uzmanlık alanları</legend>
         <div className="grid gap-space-xs sm:grid-cols-2">
           {Object.entries(specialtyLabels).map(([code, label]) => (
-            <label key={code} className="flex min-h-11 items-center gap-space-sm">
+            <label
+              key={code}
+              className="flex min-h-11 cursor-pointer items-center gap-space-sm rounded-control border border-surface-border bg-surface-muted px-space-sm has-checked:border-brand-400 has-checked:bg-brand-500/15"
+            >
               <input
                 type="checkbox"
-                className="size-5 shrink-0"
+                className="size-4 shrink-0 accent-brand-500"
                 checked={specialties.includes(code)}
                 onChange={(event) =>
                   setSpecialties((prev) =>
@@ -154,6 +170,56 @@ function Documents({
   );
 }
 
+const vehicleText = (item: MechanicCaseSummary) =>
+  item.vehicle_label ?? "Araç bilgisi paylaşılmadı";
+
+const inboxColumns: TableColumn<MechanicCaseSummary>[] = [
+  {
+    key: "vehicle",
+    header: "Araç",
+    primary: true,
+    sortValue: vehicleText,
+    cell: (item) => (
+      <div className="flex flex-col gap-space-2xs">
+        <RowLink href={`/usta/vakalar/${encodeURIComponent(item.case_id)}`}>
+          {vehicleText(item)}
+        </RowLink>
+        <span className="text-caption text-ink-muted">
+          {item.branch_name} · Paylaşılan:{" "}
+          {item.shared_scopes.map((scope) => scopeLabels[scope]).join(", ")}
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "status",
+    header: "Görev",
+    sortValue: (item) => assignmentLabels[item.status],
+    cell: (item) => <AssignmentBadge status={item.status} />,
+  },
+  {
+    key: "severity",
+    header: "Güvenlik",
+    cell: (item) =>
+      item.severity ? (
+        <LevelBadge level={item.severity} />
+      ) : (
+        <span className="text-ink-muted">Paylaşılmadı</span>
+      ),
+  },
+  {
+    key: "appointment",
+    header: "Randevu",
+    sortValue: (item) => Date.parse(item.appointment.requested_at),
+    cell: (item) => (
+      <span className="flex flex-col items-end gap-space-2xs text-caption md:items-start">
+        {formatDate(item.appointment.requested_at)}
+        <AppointmentBadge status={item.appointment.status} />
+      </span>
+    ),
+  },
+];
+
 function Inbox() {
   const resource = useResource("mechanic-inbox", (signal) => mechanicApi.cases(signal));
   if (resource.status === "loading") {
@@ -176,33 +242,23 @@ function Inbox() {
     );
   }
   return (
-    <section aria-labelledby="vaka-kutusu" className="flex flex-col gap-space-sm">
-      <h2 id="vaka-kutusu" className="text-title">
-        Vaka kutusu
-      </h2>
-      <ul className="flex flex-col gap-space-sm">
-        {resource.data.map((item) => (
-          <li key={item.assignment_id}>
-            <Link
-              href={`/usta/vakalar/${encodeURIComponent(item.case_id)}`}
-              className="flex flex-col gap-space-2xs rounded-card border border-surface-border bg-surface p-space-md hover:border-brand-700"
-            >
-              <span className="font-semibold break-words">
-                {item.vehicle_label ?? "Araç bilgisi paylaşılmadı"}
-              </span>
-              <span className="text-caption text-ink-muted">
-                {assignmentLabels[item.status]} · {item.branch_name}
-                {item.severity && ` · Güvenlik: ${levelLabels[item.severity]}`}
-              </span>
-              <span className="text-caption text-ink-muted">
-                Randevu: {formatDate(item.appointment.requested_at)} · Paylaşılan:{" "}
-                {item.shared_scopes.map((scope) => scopeLabels[scope]).join(", ")}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Card title="Vaka kutusu">
+      <DataTable
+        caption="Vaka kutusu"
+        rows={resource.data}
+        columns={inboxColumns}
+        rowKey={(item) => item.assignment_id}
+        searchText={(item) => `${vehicleText(item)} ${item.branch_name}`}
+        filters={[
+          {
+            label: "Görev",
+            options: Object.entries(assignmentLabels).map(([value, label]) => ({ value, label })),
+            matches: (item, value) => item.status === value,
+          },
+        ]}
+        initialSort={{ key: "appointment", direction: "asc" }}
+      />
+    </Card>
   );
 }
 
@@ -223,7 +279,7 @@ function Metrics({ profile }: { profile: MechanicProfile }) {
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-caption text-ink-muted">{label}</dt>
-            <dd className="font-semibold">{value}</dd>
+            <dd className="text-title">{value}</dd>
           </div>
         ))}
       </dl>

@@ -1,24 +1,29 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Alert, Button, Card } from "@/components/ui";
+import { Alert, Badge, Button, Card, cn, type BadgeTone } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { isCritical, levelLabels, type TriageLevel, type TriageResult } from "@/lib/cases";
 
-const tones: Record<TriageLevel, string> = {
-  normal: "border-success-border bg-success-soft text-success",
-  caution: "border-warning-border bg-warning-soft text-warning",
-  urgent: "border-danger-border bg-danger-soft text-danger",
-  emergency: "border-danger bg-danger text-white",
+const tones: Record<TriageLevel, BadgeTone> = {
+  normal: "success",
+  caution: "warning",
+  urgent: "urgent",
+  emergency: "danger",
+};
+
+const surfaces: Record<TriageLevel, string> = {
+  normal: "border-l-4 border-l-success",
+  caution: "border-l-4 border-l-warning",
+  urgent: "border-urgent-border border-l-4 border-l-urgent bg-urgent-soft",
+  emergency: "border-danger-border border-l-4 border-l-danger-solid bg-danger-soft",
 };
 
 export function LevelBadge({ level }: { level: TriageLevel }) {
   return (
-    <span
-      className={`inline-flex w-fit items-center rounded-full border px-space-sm py-space-2xs text-caption font-semibold ${tones[level]}`}
-    >
+    <Badge dot tone={tones[level]}>
       {levelLabels[level]}
-    </span>
+    </Badge>
   );
 }
 
@@ -45,7 +50,7 @@ function Guidance({ triage }: { triage: TriageResult }) {
           <p className="font-semibold">{triage.emergency_call}</p>
           <a
             href="tel:112"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-danger px-space-md py-space-xs text-title text-white hover:opacity-90 sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-danger-solid px-space-md py-space-xs text-title text-white hover:opacity-90 sm:w-fit"
           >
             112&apos;yi ara
           </a>
@@ -82,6 +87,7 @@ export function CriticalAlert({
   const descId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const urgent = triage.level === "urgent";
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -130,7 +136,10 @@ export function CriticalAlert({
       aria-labelledby={titleId}
       aria-describedby={descId}
       onKeyDown={trapFocus}
-      className="fixed inset-0 z-[100] overflow-y-auto bg-danger-soft"
+      className={cn(
+        "fixed inset-0 z-[100] overflow-y-auto border-t-8",
+        urgent ? "border-urgent-solid bg-urgent-soft" : "border-danger-solid bg-danger-soft",
+      )}
     >
       <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-space-lg px-space-md py-space-lg sm:py-space-2xl">
         <div className="flex flex-col gap-space-sm">
@@ -139,13 +148,21 @@ export function CriticalAlert({
             id={titleId}
             ref={headingRef}
             tabIndex={-1}
-            className="text-heading text-danger outline-none sm:text-display"
+            className={cn(
+              "text-heading outline-none sm:text-display",
+              urgent ? "text-urgent" : "text-danger",
+            )}
           >
             {triage.title}
           </h2>
           <p id={descId}>{triage.message}</p>
         </div>
-        <div className="rounded-card border border-danger-border bg-surface p-space-md sm:p-space-lg">
+        <div
+          className={cn(
+            "rounded-card border bg-surface p-space-md sm:p-space-lg",
+            urgent ? "border-urgent-border" : "border-danger-border",
+          )}
+        >
           <Guidance triage={triage} />
         </div>
         <Reasons triage={triage} />
@@ -192,7 +209,7 @@ function FollowUps({
           {question.options.map((option) => (
             <label
               key={option.id}
-              className="flex min-h-11 cursor-pointer items-center gap-space-sm rounded-control border border-surface-border px-space-sm py-space-xs has-checked:border-brand-700 has-checked:bg-brand-50"
+              className="flex min-h-11 cursor-pointer items-center gap-space-sm rounded-control border border-surface-border px-space-sm py-space-xs has-checked:border-brand-400 has-checked:bg-brand-500/15"
             >
               <input
                 type="radio"
@@ -200,7 +217,7 @@ function FollowUps({
                 value={option.id}
                 checked={answers[question.id] === option.id}
                 onChange={() => setAnswers((prev) => ({ ...prev, [question.id]: option.id }))}
-                className="size-4 shrink-0 accent-brand-700"
+                className="size-4 shrink-0 accent-brand-500"
               />
               {option.label}
             </label>
@@ -234,10 +251,7 @@ export function TriageView({
   const critical = isCritical(triage.level);
   return (
     <div className="flex flex-col gap-space-md">
-      <Card
-        title={triage.title}
-        className={critical ? "border-danger-border bg-danger-soft" : undefined}
-      >
+      <Card title={triage.title} className={surfaces[triage.level]}>
         <LevelBadge level={triage.level} />
         <p>{triage.message}</p>
         <Guidance triage={triage} />

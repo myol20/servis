@@ -50,7 +50,7 @@ export function EmptyState({
       {state === "loading" && (
         <span
           aria-hidden="true"
-          className="size-6 animate-spin rounded-full border-2 border-brand-700 border-t-transparent motion-reduce:animate-none"
+          className="size-6 animate-spin rounded-full border-2 border-brand-400 border-t-transparent motion-reduce:animate-none"
         />
       )}
       <h2 id={titleId} className="text-title">

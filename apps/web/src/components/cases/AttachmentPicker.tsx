@@ -81,7 +81,7 @@ export function AttachmentPicker({
               type="checkbox"
               checked={consent}
               onChange={(event) => onConsentChange(event.target.checked)}
-              className="mt-1 size-4 shrink-0 accent-brand-700"
+              className="mt-1 size-4 shrink-0 accent-brand-500"
             />
             <span className="text-caption">{CONSENT_TEXT}</span>
           </label>

@@ -21,6 +21,7 @@ test("ana sayfa açılır ve temel bölümleri gösterir", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Nasıl çalışır?" })).toBeVisible();
   await expect(page.getByText("Sistem çalışıyor.")).toBeVisible();
 
+  await page.goto("/tasarim");
   await page.getByRole("button", { name: "Örnek pencereyi aç" }).click();
   await expect(page.getByRole("dialog", { name: "Örnek pencere" })).toBeVisible();
   await page.keyboard.press("Escape");

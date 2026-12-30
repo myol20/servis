@@ -1,7 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, Input, Modal, Textarea } from "@/components/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  cn,
+  Input,
+  Modal,
+  Textarea,
+  type BadgeTone,
+} from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import {
   caseApi,
@@ -18,11 +28,33 @@ import {
 
 const MAX_ANSWERS = 12;
 
-const bandTones: Record<ConfidenceBand, string> = {
-  low: "border-surface-border bg-surface-muted text-ink",
-  medium: "border-info-border bg-info-soft text-info",
-  high: "border-success-border bg-success-soft text-success",
+const bandTones: Record<ConfidenceBand, BadgeTone> = {
+  low: "neutral",
+  medium: "info",
+  high: "success",
 };
+const bands: ConfidenceBand[] = ["low", "medium", "high"];
+
+/** Shows the band only; the engine does not produce a probability. */
+function ConfidenceBadge({ band }: { band: ConfidenceBand }) {
+  return (
+    <Badge tone={bandTones[band]}>
+      <span aria-hidden="true" className="flex items-end gap-0.5">
+        {bands.map((item, index) => (
+          <span
+            key={item}
+            className={cn(
+              "w-1 rounded-sm bg-current",
+              ["h-1.5", "h-2.5", "h-3.5"][index],
+              index > bands.indexOf(band) && "opacity-25",
+            )}
+          />
+        ))}
+      </span>
+      Güven: {confidenceLabels[band]}
+    </Badge>
+  );
+}
 
 const formatDay = (value: string) =>
   new Date(value).toLocaleDateString("tr-TR", { dateStyle: "medium", timeZone: "UTC" });
@@ -84,16 +116,12 @@ export function SuggestionCard({
   onHandoff: (cause: PossibleCause) => void;
 }) {
   return (
-    <article className="flex min-w-0 flex-col gap-space-sm rounded-card border border-surface-border p-space-md break-words">
+    <article className="flex min-w-0 flex-col gap-space-sm rounded-card border border-surface-border bg-surface-muted p-space-md break-words">
       <div className="flex flex-col gap-space-xs sm:flex-row sm:items-start sm:justify-between">
         <h3 className="font-semibold">
           {cause.rank}. {cause.title}
         </h3>
-        <span
-          className={`inline-flex w-fit shrink-0 rounded-full border px-space-sm py-space-2xs text-caption font-semibold ${bandTones[cause.confidence_band]}`}
-        >
-          Güven: {confidenceLabels[cause.confidence_band]}
-        </span>
+        <ConfidenceBadge band={cause.confidence_band} />
       </div>
       {cause.is_synthetic && (
         <p className="text-caption font-semibold text-warning">
@@ -104,7 +132,7 @@ export function SuggestionCard({
       <p className="text-caption text-ink-muted">{cause.explanation}</p>
       <List title="Neden eşleşti?" items={cause.why_matched.map((r) => r.text)} />
       <List title="Uyuşmayan noktalar" items={cause.caveats.map((r) => r.text)} />
-      <div>
+      <div className="rounded-control border border-surface-border bg-surface p-space-sm">
         <h4 className="font-semibold">Kaynak</h4>
         <ul className="mt-space-2xs flex flex-col gap-space-2xs">
           {cause.sources.map((source) => {
@@ -116,7 +144,7 @@ export function SuggestionCard({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-brand-700 underline"
+                    className="text-brand-300 underline"
                   >
                     {source.source_name}
                   </a>
@@ -172,7 +200,7 @@ function Questions({
             {question.options.map((option) => (
               <label
                 key={option.id}
-                className="flex min-h-11 cursor-pointer items-center gap-space-xs rounded-control border border-surface-border px-space-sm py-space-xs has-checked:border-brand-700 has-checked:bg-brand-50"
+                className="flex min-h-11 cursor-pointer items-center gap-space-xs rounded-control border border-surface-border px-space-sm py-space-xs has-checked:border-brand-400 has-checked:bg-brand-500/15"
               >
                 <input
                   type="radio"
@@ -180,7 +208,7 @@ function Questions({
                   value={option.id}
                   checked={answers[question.id] === option.id}
                   onChange={() => setAnswers((prev) => ({ ...prev, [question.id]: option.id }))}
-                  className="size-4 shrink-0 accent-brand-700"
+                  className="size-4 shrink-0 accent-brand-500"
                 />
                 {option.label}
               </label>
@@ -374,10 +402,18 @@ export function DiagnosisPanel({ item, vehicle }: { item: DiagnosticCase; vehicl
         </Button>
       )}
       <p className="text-caption text-ink-muted">{result.disclaimer}</p>
-      <p className="text-caption break-words text-ink-muted">
-        Motor sürümü: {result.engine_version}
-        {result.kb_version && ` · Bilgi tabanı: ${result.kb_version}`}
-      </p>
+      <dl className="flex flex-wrap gap-x-space-lg gap-y-space-2xs rounded-control border border-surface-border bg-surface-muted p-space-sm text-caption">
+        <div className="flex min-w-0 gap-space-2xs">
+          <dt className="text-ink-muted">Motor sürümü:</dt>
+          <dd className="break-all">{result.engine_version}</dd>
+        </div>
+        {result.kb_version && (
+          <div className="flex min-w-0 gap-space-2xs">
+            <dt className="text-ink-muted">Bilgi tabanı:</dt>
+            <dd className="break-all">{result.kb_version}</dd>
+          </div>
+        )}
+      </dl>
       {!blocked && form}
       <HandoffModal summary={handoff} onClose={() => setHandoff(null)} />
     </Card>

@@ -170,14 +170,14 @@ export function AccountPage() {
         <Alert title="İşlem tamamlandı" tone="success">
           Hesabınız kapatıldı ve kişisel verileriniz silindi.
         </Alert>
-        <Link href="/" className="text-brand-700 underline">
+        <Link href="/" className="text-brand-300 underline">
           Ana sayfaya dön
         </Link>
       </main>
     );
   }
   return (
-    <VehicleShell title="Hesabım">
+    <VehicleShell title="Hesabım" narrow>
       {(user) => <AccountSettings user={user} onDeleted={() => setDeleted(true)} />}
     </VehicleShell>
   );

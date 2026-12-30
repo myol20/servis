@@ -24,7 +24,7 @@ const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 const checkClass =
-  "flex min-h-11 cursor-pointer items-center gap-space-sm rounded-control border border-surface-border px-space-sm py-space-xs has-checked:border-brand-700 has-checked:bg-brand-50";
+  "flex min-h-11 cursor-pointer items-center gap-space-sm rounded-control border border-surface-border bg-surface-muted px-space-sm py-space-xs hover:border-surface-control has-checked:border-brand-400 has-checked:bg-brand-500/15";
 
 export function CaseFields({
   catalog,
@@ -110,7 +110,7 @@ export function CaseFields({
                         type="checkbox"
                         checked={selected.has(symptom.code)}
                         onChange={() => toggleSymptom(symptom.code)}
-                        className="size-4 shrink-0 accent-brand-700"
+                        className="size-4 shrink-0 accent-brand-500"
                       />
                       {symptom.label}
                     </label>
@@ -185,7 +185,7 @@ export function CaseFields({
                 type="checkbox"
                 checked={draft.warningLights.includes(light.code)}
                 onChange={() => toggleLight(light.code)}
-                className="size-4 shrink-0 accent-brand-700"
+                className="size-4 shrink-0 accent-brand-500"
               />
               {light.label}
             </label>

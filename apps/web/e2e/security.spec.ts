@@ -34,6 +34,7 @@ test("güvenlik başlıkları gönderilir ve CSP ihlali olmaz", async ({ page, b
   expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+'/);
   expect(headers["x-frame-options"]).toBe("DENY");
   await expect(page.getByText("Sistem çalışıyor.")).toBeVisible();
+  await page.goto("/tasarim");
   await page.getByRole("button", { name: "Örnek pencereyi aç" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(violations).toEqual([]);

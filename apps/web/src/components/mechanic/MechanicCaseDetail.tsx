@@ -2,25 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Card, EmptyState, Select, Textarea } from "@/components/ui";
+import { LevelBadge } from "@/components/cases/TriageView";
+import { AppointmentBadge, AssignmentBadge } from "@/components/status";
+import { Alert, Button, Card, EmptyState, Select, Switch, Textarea } from "@/components/ui";
 import { ErrorCard, LinkButton } from "@/components/vehicles/shared";
 import {
   conditionLabels,
   formatBytes,
   formatDate,
-  levelLabels,
   onsetLabels,
   severityLabels,
   type Attachment,
 } from "@/lib/cases";
-import {
-  assignmentLabels,
-  isGone,
-  mechanicApi,
-  type MechanicCase,
-  type Part,
-} from "@/lib/mechanic";
-import { appointmentStatusLabels } from "@/lib/services";
+import { isGone, mechanicApi, type MechanicCase, type Part } from "@/lib/mechanic";
 import { useResource } from "@/lib/useResource";
 import { formatKm, fuelLabel, transmissionLabel } from "@/lib/vehicles";
 import { MessageThread } from "./MessageThread";
@@ -177,13 +171,8 @@ function OutcomeForm({
           state={attempted && partsError ? "error" : "idle"}
           stateMessage={attempted && partsError ? partsError : undefined}
         />
-        <label className="flex min-h-11 items-center gap-space-sm">
-          <input
-            type="checkbox"
-            className="size-5 shrink-0"
-            checked={resolved}
-            onChange={(event) => setResolved(event.target.checked)}
-          />
+        <label className="flex min-h-11 cursor-pointer items-center gap-space-sm">
+          <Switch checked={resolved} onChange={(event) => setResolved(event.target.checked)} />
           Arıza giderildi
         </label>
         <p className="text-caption text-ink-muted">
@@ -227,10 +216,10 @@ function Detail({ initial, onGone }: { initial: MechanicCase; onGone: () => void
         <p className="text-caption text-ink-muted">
           {item.branch_name} · Atanma: {formatDate(item.assigned_at)}
         </p>
-        <p className="font-medium">Durum: {assignmentLabels[item.status]}</p>
-        <p>
-          Randevu: {formatDate(item.appointment.requested_at)} ·{" "}
-          {appointmentStatusLabels[item.appointment.status]}
+        <AssignmentBadge status={item.status} />
+        <p className="flex flex-wrap items-center gap-space-xs tabular-nums">
+          Randevu: {formatDate(item.appointment.requested_at)}
+          <AppointmentBadge status={item.appointment.status} />
         </p>
         <div className="flex flex-wrap gap-space-sm">
           {item.status === "offered" && (
@@ -278,7 +267,9 @@ function Detail({ initial, onGone }: { initial: MechanicCase; onGone: () => void
       <Section title="Belirtiler" shared={symptoms !== null}>
         {symptoms && (
           <>
-            <p>Güvenlik seviyesi: {levelLabels[symptoms.severity]}</p>
+            <p className="flex flex-wrap items-center gap-space-xs">
+              Güvenlik seviyesi: <LevelBadge level={symptoms.severity} />
+            </p>
             {symptoms.symptoms.length > 0 && (
               <ul className="list-disc pl-space-lg">
                 {symptoms.symptoms.map((s) => (

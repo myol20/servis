@@ -68,7 +68,7 @@ export function Alert({
           type="button"
           onClick={onDismiss}
           aria-label={`${title} bildirimini kapat`}
-          className="min-h-8 min-w-8 rounded-control font-bold hover:bg-black/5"
+          className="min-h-8 min-w-8 rounded-control font-bold hover:bg-white/10"
         >
           <span aria-hidden="true">×</span>
         </button>

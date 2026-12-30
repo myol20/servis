@@ -1,21 +1,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, Card } from "@/components/ui";
+import { Badge, Button, Card, type BadgeTone } from "@/components/ui";
 import { statusLabels, type VariantStatus } from "@/lib/vehicles";
 
-const tones: Record<VariantStatus, string> = {
-  verified: "border-success-border bg-success-soft text-success",
-  pending: "border-warning-border bg-warning-soft text-warning",
-  rejected: "border-danger-border bg-danger-soft text-danger",
+const tones: Record<VariantStatus, BadgeTone> = {
+  verified: "success",
+  pending: "warning",
+  rejected: "danger",
 };
 
 export function StatusBadge({ status }: { status: VariantStatus }) {
   return (
-    <span
-      className={`inline-flex w-fit items-center rounded-full border px-space-sm py-space-2xs text-caption font-semibold ${tones[status]}`}
-    >
+    <Badge dot tone={tones[status]}>
       {statusLabels[status]}
-    </span>
+    </Badge>
   );
 }
 
@@ -30,8 +28,8 @@ export function LinkButton({
 }) {
   const style =
     variant === "primary"
-      ? "bg-brand-700 text-white hover:bg-brand-800"
-      : "border border-surface-border bg-surface text-ink hover:bg-surface-muted";
+      ? "bg-brand-600 text-white hover:bg-brand-700"
+      : "border border-surface-border bg-surface-raised text-ink hover:border-surface-control";
   return (
     <Link
       href={href}

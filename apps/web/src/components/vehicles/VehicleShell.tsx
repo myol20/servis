@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { MfaGate } from "@/components/account/MfaGate";
-import { Alert, Button, Card, Input } from "@/components/ui";
+import { HealthBadge } from "@/components/ApiStatus";
+import { BottomNav, Brand, Sidebar, StaffStrip } from "@/components/shell/Navigation";
+import { TopBar } from "@/components/shell/TopBar";
+import { Alert, Button, Card, cn, Input } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { vehicleApi, type User } from "@/lib/vehicles";
 
@@ -27,6 +29,7 @@ function LoginForm({ onLogin }: { onLogin: (user: User) => void }) {
 
   return (
     <Card title="Giriş yapın" className="mx-auto w-full max-w-md">
+      <p className="text-ink-muted">Bu sayfayı görmek için hesabınızla giriş yapın.</p>
       <form className="flex flex-col gap-space-md" onSubmit={submit}>
         <Input
           label="E-posta"
@@ -65,10 +68,15 @@ type SessionState =
 
 export function VehicleShell({
   title,
+  description,
+  narrow = false,
   requireAdmin = false,
   children,
 }: {
   title: string;
+  description?: string;
+  /** Single column width for forms and text-heavy pages. */
+  narrow?: boolean;
   requireAdmin?: boolean;
   children: (user: User) => ReactNode;
 }) {
@@ -99,69 +107,56 @@ export function VehicleShell({
     setSession({ status: "anonymous" });
   }
 
-  return (
-    <>
-      <header className="border-b border-surface-border bg-surface">
-        <nav
-          aria-label="Ana menü"
-          className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-space-sm px-space-md py-space-sm"
-        >
-          <Link href="/" className="text-title text-brand-800">
-            Akıllı Oto Servis
-          </Link>
-          <div className="flex flex-wrap items-center gap-space-md text-ink-muted">
-            <Link href="/araclar" className="hover:text-brand-700">
-              Araçlarım
-            </Link>
-            <Link href="/vakalar" className="hover:text-brand-700">
-              Vakalarım
-            </Link>
-            <Link href="/servisler" className="hover:text-brand-700">
-              Servisler
-            </Link>
-            {user?.roles.includes("mechanic") && (
-              <Link href="/usta" className="hover:text-brand-700">
-                Usta paneli
-              </Link>
-            )}
-            {user?.roles.includes("service_manager") && (
-              <Link href="/servis-yonetimi" className="hover:text-brand-700">
-                Servis yönetimi
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/yonetim/katalog" className="hover:text-brand-700">
-                Katalog yönetimi
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/yonetim/ustalar" className="hover:text-brand-700">
-                Usta doğrulama
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/yonetim/pilot" className="hover:text-brand-700">
-                Pilot panosu
-              </Link>
-            )}
-            {user && (
-              <Link href="/hesap" className="hover:text-brand-700">
-                Hesabım
-              </Link>
-            )}
+  if (session.status === "anonymous" || user?.mfa_pending) {
+    return (
+      <>
+        <header className="flex items-center justify-between gap-space-sm border-b border-surface-border bg-surface-muted px-space-md py-space-xs">
+          <Brand />
+          <div className="flex items-center gap-space-xs">
+            <HealthBadge />
             {user && (
               <Button variant="ghost" onClick={logout}>
                 Çıkış
               </Button>
             )}
           </div>
-        </nav>
-      </header>
+        </header>
+        <main
+          id="icerik"
+          className="mx-auto flex w-full max-w-md flex-col gap-space-lg px-space-md py-space-2xl"
+        >
+          <h1 className="text-heading">{title}</h1>
+          {user ? (
+            <MfaGate
+              onVerified={() =>
+                setSession({ status: "ready", user: { ...user, mfa_pending: false } })
+              }
+            />
+          ) : (
+            <LoginForm onLogin={(loggedIn) => setSession({ status: "ready", user: loggedIn })} />
+          )}
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <div className="pb-20 lg:pb-0 lg:pl-60">
+      <Sidebar user={user} onLogout={logout} />
+      <TopBar user={user} onLogout={logout} />
+      <StaffStrip user={user} />
+      {/* No transform or filter here: full-screen warnings are fixed to the viewport. */}
       <main
         id="icerik"
-        className="mx-auto flex max-w-4xl flex-col gap-space-lg px-space-md py-space-lg"
+        className={cn(
+          "mx-auto flex w-full flex-col gap-space-lg px-space-md py-space-lg lg:px-space-xl",
+          narrow ? "max-w-3xl" : "max-w-6xl",
+        )}
       >
-        <h1 className="text-heading">{title}</h1>
+        <div className="flex flex-col gap-space-2xs">
+          <h1 className="text-heading">{title}</h1>
+          {description && <p className="text-ink-muted">{description}</p>}
+        </div>
         {session.status === "loading" && (
           <Card state="loading" stateMessage="Oturum kontrol ediliyor…" />
         )}
@@ -182,23 +177,14 @@ export function VehicleShell({
             }
           />
         )}
-        {session.status === "anonymous" && (
-          <LoginForm onLogin={(loggedIn) => setSession({ status: "ready", user: loggedIn })} />
-        )}
-        {user?.mfa_pending && (
-          <MfaGate
-            onVerified={() =>
-              setSession({ status: "ready", user: { ...user, mfa_pending: false } })
-            }
-          />
-        )}
-        {user && !user.mfa_pending && requireAdmin && !isAdmin && (
+        {user && requireAdmin && !isAdmin && (
           <Alert title="Yetkiniz yok" tone="error">
             Bu sayfa yalnızca platform yöneticileri içindir.
           </Alert>
         )}
-        {user && !user.mfa_pending && (!requireAdmin || isAdmin) && children(user)}
+        {user && (!requireAdmin || isAdmin) && children(user)}
       </main>
-    </>
+      <BottomNav />
+    </div>
   );
 }

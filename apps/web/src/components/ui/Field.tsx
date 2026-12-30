@@ -58,15 +58,16 @@ export function Field({
           cn(describedBy, hint && hintId, state !== "idle" && stateId) || undefined,
         "data-state": state,
         className: cn(
-          "min-h-11 w-full rounded-control border bg-surface px-space-sm py-space-xs text-ink placeholder:text-ink-muted",
-          "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70",
+          "min-h-11 w-full rounded-control border bg-surface-muted px-space-sm py-space-xs text-ink placeholder:text-ink-muted",
+          "file:mr-space-sm file:rounded-control file:border-0 file:bg-surface-raised file:px-space-sm file:py-space-2xs file:text-ink",
+          "disabled:cursor-not-allowed disabled:opacity-60",
           state === "error"
             ? "border-danger"
             : state === "success"
               ? "border-success"
               : state === "empty"
-                ? "border-dashed border-surface-border"
-                : "border-surface-border",
+                ? "border-dashed border-surface-control"
+                : "border-surface-control",
           state === "loading" && "animate-pulse motion-reduce:animate-none",
           className,
         ),

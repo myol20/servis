@@ -35,7 +35,7 @@ export function Spinner({
       data-state={state}
       className={cn(
         "inline-flex items-center gap-space-xs",
-        icon?.tone ?? "text-brand-700",
+        icon?.tone ?? "text-brand-300",
         className,
       )}
     >

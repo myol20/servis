@@ -11,7 +11,7 @@ import { useResource } from "@/lib/useResource";
 function KpiCard({ kpi }: { kpi: Kpi }) {
   return (
     <Card title={kpi.label} className="min-w-0">
-      <p className="text-heading break-words">
+      <p className="text-heading break-words tabular-nums">
         {kpi.value === null ? "Veri yok" : formatKpi(kpi.unit, kpi.value)}
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-space-sm gap-y-space-2xs text-caption">

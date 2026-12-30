@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FeedbackAlert, useAction } from "@/components/mechanic/shared";
-import { Button, Card } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 import { pilotApi, type AnalyticsConsent } from "@/lib/pilot";
 import { useResource } from "@/lib/useResource";
 
@@ -50,7 +50,9 @@ export function AnalyticsConsentCard() {
         eklenir. Ad, iletişim bilgisi, VIN, plaka ve konum bu kayıtlara yazılmaz. İzni
         kapattığınızda kayıtlı olaylar silinir.
       </p>
-      <p className="font-medium">Durum: {consent.granted ? "Açık" : "Kapalı"}</p>
+      <Badge tone={consent.granted ? "success" : "neutral"}>
+        Durum: {consent.granted ? "Açık" : "Kapalı"}
+      </Badge>
       <Button
         variant={consent.granted ? "secondary" : "primary"}
         onClick={toggle}

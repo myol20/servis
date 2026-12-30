@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, type UiState } from "@/components/ui";
+import { Badge, Button, Card, type UiState } from "@/components/ui";
+import { useResource } from "@/lib/useResource";
 
 interface Health {
   status: string;
@@ -18,6 +19,24 @@ async function fetchHealth(signal?: AbortSignal): Promise<Health> {
     throw new Error(`Unexpected status ${response.status}`);
   }
   return body;
+}
+
+/** Compact status for the top bar; stays empty until the first answer arrives. */
+export function HealthBadge() {
+  const health = useResource("health", fetchHealth);
+  if (health.status === "loading") return null;
+  if (health.data?.status === "ok") {
+    return (
+      <Badge dot tone="success">
+        Çevrimiçi
+      </Badge>
+    );
+  }
+  return (
+    <Badge dot tone={health.data ? "warning" : "danger"}>
+      {health.data ? "Kısıtlı" : "Bağlantı yok"}
+    </Badge>
+  );
 }
 
 export function ApiStatus() {

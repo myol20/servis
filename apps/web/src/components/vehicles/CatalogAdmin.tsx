@@ -1,7 +1,17 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { Alert, Button, Card, EmptyState, Input, Select, Textarea } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Input,
+  Select,
+  Textarea,
+  type TableColumn,
+} from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import {
@@ -20,6 +30,23 @@ import { ErrorCard } from "./shared";
 
 const toOptions = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+type ImportRowError = ImportReport["errors"][number] & { id: number };
+
+const errorColumns: TableColumn<ImportRowError>[] = [
+  { key: "row", header: "Satır", sortValue: (item) => item.row, cell: (item) => item.row },
+  {
+    key: "field",
+    header: "Alan",
+    sortValue: (item) => item.field,
+    cell: (item) => item.field ?? "—",
+  },
+  {
+    key: "message",
+    header: "Hata",
+    cell: (item) => <span className="min-w-0 break-words text-danger">{item.message}</span>,
+  },
+];
 
 function ImportPanel() {
   const [format, setFormat] = useState<"csv" | "json">("csv");
@@ -112,27 +139,13 @@ function ImportPanel() {
             {report.dry_run && ". Veritabanı değiştirilmedi."}
           </Alert>
           {report.errors.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-caption">
-                <caption className="sr-only">Satır hataları</caption>
-                <thead>
-                  <tr className="border-b border-surface-border">
-                    <th className="p-space-xs">Satır</th>
-                    <th className="p-space-xs">Alan</th>
-                    <th className="p-space-xs">Hata</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.errors.map((item, index) => (
-                    <tr key={`${item.row}-${index}`} className="border-b border-surface-border">
-                      <td className="p-space-xs">{item.row}</td>
-                      <td className="p-space-xs">{item.field ?? "—"}</td>
-                      <td className="p-space-xs">{item.message}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              caption="Satır hataları"
+              rows={report.errors.map((item, id) => ({ ...item, id }))}
+              columns={errorColumns}
+              rowKey={(item) => String(item.id)}
+              searchText={(item) => `${item.row} ${item.field ?? ""} ${item.message}`}
+            />
           )}
         </div>
       )}

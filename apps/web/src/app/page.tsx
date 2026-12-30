@@ -1,50 +1,56 @@
 import Link from "next/link";
 import { ApiStatus } from "@/components/ApiStatus";
-import { ComponentShowcase } from "@/components/ComponentShowcase";
-import { Alert, Card } from "@/components/ui";
+import { Brand } from "@/components/shell/Navigation";
+import { Alert, Card, Icon, type IconName } from "@/components/ui";
+import { LinkButton } from "@/components/vehicles/shared";
 
-const steps = [
+const steps: { title: string; text: string; icon: IconName }[] = [
   {
     title: "Aracınızı tanımlayın",
     text: "Marka, model, yıl, motor ve kilometre bilgilerini girin.",
+    icon: "car",
   },
   {
     title: "Belirtileri anlatın",
     text: "Güvenlik açısından kritik belirtiler önce değerlendirilir.",
+    icon: "shield",
   },
   {
     title: "Uygun servise ulaşın",
     text: "Onayınızla doğrulanmış servisleri ve usta desteğini görün.",
+    icon: "pin",
   },
 ];
+
+const linkStyle = "inline-flex min-h-11 items-center hover:text-ink";
 
 export default function HomePage() {
   return (
     <>
-      <header className="border-b border-surface-border bg-surface">
+      <header className="border-b border-surface-border bg-surface-muted">
         <nav
           aria-label="Ana menü"
-          className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-space-sm px-space-md py-space-md"
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-space-lg px-space-md py-space-xs"
         >
-          <span className="text-title text-brand-800">Akıllı Oto Servis</span>
-          <ul className="flex flex-wrap gap-space-md text-ink-muted">
+          <Brand />
+          <ul className="flex flex-wrap gap-x-space-md text-ink-muted">
             <li>
-              <Link href="/araclar" className="hover:text-brand-700">
+              <Link href="/araclar" className={linkStyle}>
                 Araçlarım
               </Link>
             </li>
             <li>
-              <Link href="/vakalar/yeni" className="hover:text-brand-700">
-                Arıza bildir
+              <Link href="/servisler" className={linkStyle}>
+                Servisler
               </Link>
             </li>
             <li>
-              <a href="#nasil-calisir" className="hover:text-brand-700">
+              <a href="#nasil-calisir" className={linkStyle}>
                 Nasıl çalışır
               </a>
             </li>
             <li>
-              <a href="#gizlilik" className="hover:text-brand-700">
+              <a href="#gizlilik" className={linkStyle}>
                 Gizlilik
               </a>
             </li>
@@ -54,17 +60,23 @@ export default function HomePage() {
 
       <main
         id="icerik"
-        className="mx-auto flex max-w-5xl flex-col gap-space-2xl px-space-md py-space-xl"
+        className="mx-auto flex max-w-6xl flex-col gap-space-2xl px-space-md py-space-xl md:py-space-3xl"
       >
-        <section className="grid items-start gap-space-lg md:grid-cols-[2fr_1fr]">
-          <div className="flex flex-col gap-space-md">
+        <section className="grid items-start gap-space-xl lg:grid-cols-[2fr_1fr]">
+          <div className="flex flex-col gap-space-lg">
             <h1 className="text-heading md:text-display">
               Aracınızdaki sorunu anlayın, doğru servise ulaşın
             </h1>
-            <p className="text-ink-muted">
+            <p className="max-w-2xl text-ink-muted">
               Akıllı Oto Servis; araç bazlı arıza ön değerlendirmesini, doğrulanmış servis ağını ve
               gerçek usta desteğini tek platformda birleştirir.
             </p>
+            <div className="flex flex-wrap gap-space-sm">
+              <LinkButton href="/vakalar/yeni">Arıza bildir</LinkButton>
+              <LinkButton href="/araclar" variant="secondary">
+                Araçlarıma git
+              </LinkButton>
+            </div>
             <Alert title="Önemli" tone="warning">
               Ön değerlendirme kesin teşhis değildir. Fren, direksiyon, duman veya hararet gibi
               kritik belirtilerde aracı kullanmayın ve profesyonel destek alın.
@@ -82,14 +94,12 @@ export default function HomePage() {
             Nasıl çalışır?
           </h2>
           <ol className="grid gap-space-md md:grid-cols-3">
-            {steps.map((step, index) => (
+            {steps.map((step) => (
               <li
                 key={step.title}
-                className="rounded-card border border-surface-border bg-surface p-space-lg"
+                className="flex flex-col gap-space-xs rounded-card border border-surface-border bg-surface p-space-lg"
               >
-                <span aria-hidden="true" className="font-bold text-brand-700">
-                  {index + 1}
-                </span>
+                <Icon name={step.icon} className="size-6 text-brand-300" />
                 <h3 className="text-title">{step.title}</h3>
                 <p className="text-ink-muted">{step.text}</p>
               </li>
@@ -103,8 +113,6 @@ export default function HomePage() {
             bilgileriniz açık onayınız olmadan servis veya ustayla paylaşılmaz.
           </p>
         </Card>
-
-        <ComponentShowcase />
       </main>
     </>
   );

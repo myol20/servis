@@ -6,12 +6,21 @@ import { CaseForm } from "./CaseForm";
 import { CaseList } from "./CaseList";
 
 export function CasesPage() {
-  return <VehicleShell title="Vakalarım">{() => <CaseList />}</VehicleShell>;
+  return (
+    <VehicleShell
+      title="Vakalarım"
+      description="Arıza bildirimleriniz ve güvenlik değerlendirmeleri."
+    >
+      {() => <CaseList />}
+    </VehicleShell>
+  );
 }
 
 export function NewCasePage({ vehicleId }: { vehicleId?: string }) {
   return (
-    <VehicleShell title="Arıza bildir">{() => <CaseForm vehicleId={vehicleId} />}</VehicleShell>
+    <VehicleShell title="Arıza bildir" narrow>
+      {() => <CaseForm vehicleId={vehicleId} />}
+    </VehicleShell>
   );
 }
 

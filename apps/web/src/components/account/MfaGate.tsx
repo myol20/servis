@@ -105,7 +105,7 @@ function Enrollment({ onDone }: { onDone: () => void }) {
             {enrollment.secret}
           </code>
         </div>
-        <a href={enrollment.otpauth_uri} className="text-brand-700 underline">
+        <a href={enrollment.otpauth_uri} className="text-brand-300 underline">
           Kimlik doğrulayıcı uygulamasında aç
         </a>
         <CodeForm

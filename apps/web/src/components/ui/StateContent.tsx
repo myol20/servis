@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Skeleton } from "./Skeleton";
 import { Spinner } from "./Spinner";
 import { resolveStateMessage, StateMessage, type UiState } from "./state";
 
@@ -16,8 +17,7 @@ export function StateContent({
     return (
       <div className="flex flex-col gap-space-sm">
         <Spinner size="sm" showLabel label={resolveStateMessage(state, stateMessage)} />
-        <div aria-hidden="true" className="h-4 w-3/4 rounded bg-surface-muted" />
-        <div aria-hidden="true" className="h-4 w-1/2 rounded bg-surface-muted" />
+        <Skeleton />
       </div>
     );
   }

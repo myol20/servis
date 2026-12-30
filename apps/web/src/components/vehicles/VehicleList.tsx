@@ -1,10 +1,66 @@
 "use client";
 
-import Link from "next/link";
-import { Card, EmptyState } from "@/components/ui";
+import {
+  Card,
+  DataTable,
+  EmptyState,
+  RowLink,
+  type TableColumn,
+  type TableFilter,
+} from "@/components/ui";
 import { useResource } from "@/lib/useResource";
-import { formatKm, selectionLabel, variantLabel, vehicleApi, vehicleTitle } from "@/lib/vehicles";
+import {
+  formatKm,
+  selectionLabel,
+  statusLabels,
+  variantLabel,
+  vehicleApi,
+  vehicleTitle,
+  type Vehicle,
+} from "@/lib/vehicles";
 import { ErrorCard, LinkButton, StatusBadge } from "./shared";
+
+const variantText = (vehicle: Vehicle) =>
+  vehicle.variant
+    ? `${vehicle.variant.make_name} ${vehicle.variant.model_name} / ${variantLabel(vehicle.variant)}`
+    : selectionLabel(vehicle.verification?.selection ?? {});
+
+const columns: TableColumn<Vehicle>[] = [
+  {
+    key: "name",
+    header: "Araç",
+    primary: true,
+    sortValue: vehicleTitle,
+    cell: (vehicle) => (
+      <div className="flex flex-col gap-space-2xs">
+        <RowLink href={`/araclar/${vehicle.id}`}>{vehicleTitle(vehicle)}</RowLink>
+        <span className="text-caption text-ink-muted">{variantText(vehicle)}</span>
+      </div>
+    ),
+  },
+  {
+    key: "status",
+    header: "Doğrulama",
+    sortValue: (vehicle) => statusLabels[vehicle.variant_status],
+    cell: (vehicle) => <StatusBadge status={vehicle.variant_status} />,
+  },
+  { key: "plate", header: "Plaka", cell: (vehicle) => vehicle.plate_masked ?? "Girilmedi" },
+  {
+    key: "mileage",
+    header: "Kilometre",
+    align: "right",
+    sortValue: (vehicle) => vehicle.mileage_km,
+    cell: (vehicle) => formatKm(vehicle.mileage_km),
+  },
+];
+
+const filters: TableFilter<Vehicle>[] = [
+  {
+    label: "Doğrulama",
+    options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
+    matches: (vehicle, value) => vehicle.variant_status === value,
+  },
+];
 
 export function VehicleList() {
   const vehicles = useResource("vehicles", (signal) => vehicleApi.list(signal));
@@ -29,28 +85,18 @@ export function VehicleList() {
   return (
     <div className="flex flex-col gap-space-md">
       <LinkButton href="/araclar/yeni">Araç ekle</LinkButton>
-      <ul className="grid gap-space-md sm:grid-cols-2">
-        {items.map((vehicle) => (
-          <li key={vehicle.id}>
-            <Link
-              href={`/araclar/${vehicle.id}`}
-              className="flex h-full flex-col gap-space-xs rounded-card border border-surface-border bg-surface p-space-md shadow-sm hover:border-brand-500"
-            >
-              <span className="text-title">{vehicleTitle(vehicle)}</span>
-              <StatusBadge status={vehicle.variant_status} />
-              <span className="text-caption text-ink-muted">
-                {vehicle.variant
-                  ? `${vehicle.variant.make_name} ${vehicle.variant.model_name} / ${variantLabel(vehicle.variant)}`
-                  : selectionLabel(vehicle.verification?.selection ?? {})}
-              </span>
-              <span className="text-caption">
-                Kilometre: {formatKm(vehicle.mileage_km)}
-                {vehicle.plate_masked && ` · Plaka ${vehicle.plate_masked}`}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Card>
+        <DataTable
+          caption="Araçlarım"
+          rows={items}
+          columns={columns}
+          rowKey={(vehicle) => vehicle.id}
+          searchText={(vehicle) =>
+            [vehicleTitle(vehicle), variantText(vehicle), vehicle.plate_masked].join(" ")
+          }
+          filters={filters}
+        />
+      </Card>
     </div>
   );
 }

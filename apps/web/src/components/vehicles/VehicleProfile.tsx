@@ -2,7 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, Input, Modal, Select, Textarea } from "@/components/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Input,
+  Modal,
+  Select,
+  Skeleton,
+  Textarea,
+  type TableColumn,
+} from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import {
@@ -16,7 +28,9 @@ import {
   variantLabel,
   vehicleApi,
   vehicleTitle,
+  type MaintenanceRecord,
   type MaintenanceType,
+  type MileageEntry,
   type Vehicle,
   type VehicleUpdate,
 } from "@/lib/vehicles";
@@ -35,6 +49,32 @@ function FeedbackAlert({ feedback }: { feedback: Feedback }) {
     </Alert>
   );
 }
+
+const mileageColumns: TableColumn<MileageEntry>[] = [
+  {
+    key: "mileage",
+    header: "Kilometre",
+    primary: true,
+    sortValue: (entry) => entry.mileage_km,
+    cell: (entry) => (
+      <span className="flex flex-wrap items-center gap-space-xs font-medium">
+        {formatKm(entry.mileage_km)}
+        {entry.decrease_confirmed && <Badge tone="warning">Onaylı düşüş</Badge>}
+      </span>
+    ),
+  },
+  {
+    key: "created",
+    header: "Kayıt zamanı",
+    align: "right",
+    sortValue: (entry) => Date.parse(entry.created_at),
+    cell: (entry) => (
+      <span className="text-caption text-ink-muted">
+        {new Date(entry.created_at).toLocaleString("tr-TR")}
+      </span>
+    ),
+  },
+];
 
 function MileageSection({
   vehicle,
@@ -90,7 +130,7 @@ function MileageSection({
 
   return (
     <Card title="Kilometre">
-      <p className="text-title">{formatKm(vehicle.mileage_km)}</p>
+      <p className="text-heading tabular-nums">{formatKm(vehicle.mileage_km)}</p>
       <form className="flex flex-col gap-space-sm sm:flex-row sm:items-end" onSubmit={submit}>
         <div className="flex-1">
           <Input
@@ -106,7 +146,12 @@ function MileageSection({
       </form>
       <FeedbackAlert feedback={feedback} />
       <h3 className="font-semibold">Kilometre geçmişi</h3>
-      {history.status === "loading" && <p role="status">Geçmiş yükleniyor…</p>}
+      {history.status === "loading" && (
+        <>
+          <p role="status">Geçmiş yükleniyor…</p>
+          <Skeleton />
+        </>
+      )}
       {history.status === "error" && (
         <div className="flex flex-col gap-space-xs">
           <Alert title="Geçmiş yüklenemedi" tone="error">
@@ -120,21 +165,15 @@ function MileageSection({
       {history.status === "ready" && entries.length === 0 && (
         <p className="text-ink-muted">Henüz kilometre kaydı yok.</p>
       )}
-      <ul className="flex flex-col divide-y divide-surface-border">
-        {entries.map((entry) => (
-          <li key={entry.id} className="flex flex-wrap justify-between gap-space-xs py-space-xs">
-            <span>
-              {formatKm(entry.mileage_km)}
-              {entry.decrease_confirmed && (
-                <span className="text-caption text-warning"> (onaylı düşüş)</span>
-              )}
-            </span>
-            <span className="text-caption text-ink-muted">
-              {new Date(entry.created_at).toLocaleString("tr-TR")}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {entries.length > 0 && (
+        <DataTable
+          caption="Kilometre geçmişi"
+          rows={entries}
+          columns={mileageColumns}
+          rowKey={(entry) => entry.id}
+          initialSort={{ key: "created", direction: "desc" }}
+        />
+      )}
       <Modal
         open={pending !== null}
         onClose={() => setPending(null)}
@@ -219,6 +258,49 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
   }
 
   const items = records.data ?? [];
+  const columns: TableColumn<MaintenanceRecord>[] = [
+    {
+      key: "type",
+      header: "Bakım",
+      primary: true,
+      sortValue: (record) => maintenanceTypes[record.maintenance_type],
+      cell: (record) => (
+        <div className="flex flex-col gap-space-2xs">
+          <span className="font-medium">{maintenanceTypes[record.maintenance_type]}</span>
+          {record.notes && (
+            <span className="text-caption break-words text-ink-muted">{record.notes}</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "date",
+      header: "Tarih",
+      sortValue: (record) => record.performed_on,
+      cell: (record) => new Date(`${record.performed_on}T00:00:00`).toLocaleDateString("tr-TR"),
+    },
+    {
+      key: "mileage",
+      header: "Kilometre",
+      align: "right",
+      sortValue: (record) => record.mileage_km,
+      cell: (record) => formatKm(record.mileage_km),
+    },
+    {
+      key: "actions",
+      header: "İşlem",
+      align: "right",
+      cell: (record) => (
+        <Button
+          variant="ghost"
+          aria-label={`${maintenanceTypes[record.maintenance_type]} kaydını sil`}
+          onClick={() => remove(record.id)}
+        >
+          Sil
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <Card title="Bakım geçmişi">
@@ -259,7 +341,12 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
         </div>
       </form>
       <FeedbackAlert feedback={feedback} />
-      {records.status === "loading" && <p role="status">Bakım kayıtları yükleniyor…</p>}
+      {records.status === "loading" && (
+        <>
+          <p role="status">Bakım kayıtları yükleniyor…</p>
+          <Skeleton />
+        </>
+      )}
       {records.status === "error" && (
         <div className="flex flex-col gap-space-xs">
           <Alert title="Bakım kayıtları yüklenemedi" tone="error">
@@ -273,26 +360,18 @@ function MaintenanceSection({ vehicleId }: { vehicleId: string }) {
       {records.status === "ready" && items.length === 0 && (
         <p className="text-ink-muted">Henüz bakım kaydı yok.</p>
       )}
-      <ul className="flex flex-col divide-y divide-surface-border">
-        {items.map((record) => (
-          <li
-            key={record.id}
-            className="flex flex-col gap-space-xs py-space-sm sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div>
-              <p className="font-medium">{maintenanceTypes[record.maintenance_type]}</p>
-              <p className="text-caption text-ink-muted">
-                {new Date(`${record.performed_on}T00:00:00`).toLocaleDateString("tr-TR")} ·{" "}
-                {formatKm(record.mileage_km)}
-              </p>
-              {record.notes && <p className="text-caption">{record.notes}</p>}
-            </div>
-            <Button variant="ghost" onClick={() => remove(record.id)}>
-              Sil
-            </Button>
-          </li>
-        ))}
-      </ul>
+      {items.length > 0 && (
+        <DataTable
+          caption="Bakım geçmişi"
+          rows={items}
+          columns={columns}
+          rowKey={(record) => record.id}
+          searchText={(record) =>
+            `${maintenanceTypes[record.maintenance_type]} ${record.notes ?? ""}`
+          }
+          initialSort={{ key: "date", direction: "desc" }}
+        />
+      )}
     </Card>
   );
 }
@@ -491,8 +570,10 @@ function ProfileContent({ initial }: { initial: Vehicle }) {
         )}
         <FeedbackAlert feedback={feedback} />
       </Card>
-      <MileageSection vehicle={vehicle} onChange={setVehicle} />
-      <MaintenanceSection vehicleId={vehicle.id} />
+      <div className="grid gap-space-md xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start">
+        <MileageSection vehicle={vehicle} onChange={setVehicle} />
+        <MaintenanceSection vehicleId={vehicle.id} />
+      </div>
       <EditSection vehicle={vehicle} onChange={setVehicle} />
       <div>
         <Button variant="danger" onClick={() => setConfirmDelete(true)}>

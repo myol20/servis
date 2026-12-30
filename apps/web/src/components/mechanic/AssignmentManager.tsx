@@ -1,18 +1,26 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Card, EmptyState, Input, Select } from "@/components/ui";
+import { AppointmentBadge, AssignmentBadge, VerificationBadge } from "@/components/status";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Input,
+  Select,
+  type TableColumn,
+} from "@/components/ui";
 import { ErrorCard } from "@/components/vehicles/shared";
 import { formatDate } from "@/lib/cases";
 import {
-  assignmentLabels,
   managerApi,
+  specialtyLabels,
   verificationLabels,
   type BranchAppointment,
   type BranchMechanic,
   type ManagedAssignment,
 } from "@/lib/mechanic";
-import { appointmentStatusLabels } from "@/lib/services";
 import { useResource } from "@/lib/useResource";
 import { FeedbackAlert, useAction } from "./shared";
 
@@ -47,10 +55,11 @@ function AppointmentRow({
   const active = appointment.status === "requested" || appointment.status === "confirmed";
 
   return (
-    <li className="flex flex-col gap-space-xs rounded-control border border-surface-border p-space-sm">
-      <p className="font-medium">
-        {formatDate(appointment.requested_at)} · {appointmentStatusLabels[appointment.status]}
-      </p>
+    <li className="flex flex-col gap-space-xs rounded-control border border-surface-border bg-surface-muted p-space-md">
+      <div className="flex flex-wrap items-center justify-between gap-space-xs">
+        <p className="font-medium tabular-nums">{formatDate(appointment.requested_at)}</p>
+        <AppointmentBadge status={appointment.status} />
+      </div>
       {appointment.shared_items.map((item) => (
         <p key={item.field} className="text-caption break-words text-ink-muted">
           {item.label}: {item.value}
@@ -58,8 +67,8 @@ function AppointmentRow({
       ))}
       {current ? (
         <>
-          <p>
-            {current.mechanic_name} · {assignmentLabels[current.status]}
+          <p className="flex flex-wrap items-center gap-space-xs">
+            {current.mechanic_name} <AssignmentBadge status={current.status} />
           </p>
           <Button variant="ghost" disabled={busy} onClick={() => onCancel(current.id)}>
             Atamayı iptal et
@@ -95,6 +104,53 @@ function Branch({ branchId, initial }: { branchId: string; initial: BranchData }
     setData((prev) => ({ ...prev, assignments }));
   }
 
+  const columns: TableColumn<BranchMechanic>[] = [
+    {
+      key: "name",
+      header: "Usta",
+      primary: true,
+      sortValue: (member) => member.name,
+      cell: (member) => <span className="font-medium break-words">{member.name}</span>,
+    },
+    {
+      key: "specialties",
+      header: "Uzmanlık",
+      cell: (member) =>
+        member.specialties.map((code) => specialtyLabels[code] ?? code).join(", ") || "—",
+    },
+    {
+      key: "status",
+      header: "Doğrulama",
+      sortValue: (member) => verificationLabels[member.verification_status],
+      cell: (member) => <VerificationBadge status={member.verification_status} />,
+    },
+    {
+      key: "actions",
+      header: "İşlem",
+      align: "right",
+      cell: (member) => (
+        <Button
+          variant="ghost"
+          disabled={action.busy}
+          aria-label={`${member.name} ustasını şubeden çıkar`}
+          onClick={() =>
+            action.run(async () => {
+              await managerApi.unlink(branchId, member.mechanic_id);
+              setData((prev) => ({
+                ...prev,
+                mechanics: prev.mechanics.filter((m) => m.mechanic_id !== member.mechanic_id),
+              }));
+              await refreshAssignments();
+              return "Usta şubeden çıkarıldı.";
+            })
+          }
+        >
+          Çıkar
+        </Button>
+      ),
+    },
+  ];
+
   function link(event: FormEvent) {
     event.preventDefault();
     if (!email.trim()) return;
@@ -113,38 +169,23 @@ function Branch({ branchId, initial }: { branchId: string; initial: BranchData }
         {data.mechanics.length === 0 ? (
           <p className="text-ink-muted">Bu şubeye bağlı usta yok.</p>
         ) : (
-          <ul className="flex flex-col gap-space-xs">
-            {data.mechanics.map((member) => (
-              <li
-                key={member.mechanic_id}
-                className="flex flex-wrap items-center justify-between gap-space-xs"
-              >
-                <span>
-                  {member.name} · {verificationLabels[member.verification_status]}
-                </span>
-                <Button
-                  variant="ghost"
-                  disabled={action.busy}
-                  aria-label={`${member.name} ustasını şubeden çıkar`}
-                  onClick={() =>
-                    action.run(async () => {
-                      await managerApi.unlink(branchId, member.mechanic_id);
-                      setData((prev) => ({
-                        ...prev,
-                        mechanics: prev.mechanics.filter(
-                          (m) => m.mechanic_id !== member.mechanic_id,
-                        ),
-                      }));
-                      await refreshAssignments();
-                      return "Usta şubeden çıkarıldı.";
-                    })
-                  }
-                >
-                  Çıkar
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            caption="Şube ustaları"
+            rows={data.mechanics}
+            columns={columns}
+            rowKey={(member) => member.mechanic_id}
+            searchText={(member) => member.name}
+            filters={[
+              {
+                label: "Doğrulama",
+                options: Object.entries(verificationLabels).map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+                matches: (member, value) => member.verification_status === value,
+              },
+            ]}
+          />
         )}
         <form className="flex flex-col gap-space-sm" onSubmit={link}>
           <Input

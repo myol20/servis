@@ -51,7 +51,9 @@ export function MechanicCasePage({ caseId }: { caseId: string }) {
 
 export function OwnerHandoverPage({ caseId }: { caseId: string }) {
   return (
-    <VehicleShell title="Usta desteği">{() => <OwnerHandover caseId={caseId} />}</VehicleShell>
+    <VehicleShell title="Usta desteği" narrow>
+      {() => <OwnerHandover caseId={caseId} />}
+    </VehicleShell>
   );
 }
 

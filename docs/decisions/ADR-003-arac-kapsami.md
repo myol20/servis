@@ -52,7 +52,7 @@ Aynı modelin farklı motor, şanzıman veya kasa seçenekleri ayrı varyant ola
 ### Alınan kararlar
 
 - Elektrikli ve hibrit araçlar ilk kapsama alınmaz; sonraki aşamada değerlendirilir. Yüksek voltaj güvenlik triyajı kuralları yine de korunur.
-- Katalog verisi şimdilik sentetiktir. Gerçek katalog kaynağı daha sonra belirlenecektir.
+- Testlerde katalog verisi sentetiktir. Geliştirme ve demo için gerçek marka ve modelleri içeren, lisanslı kaynaktan doğrulanmamış bir demo katalog kullanılabilir; canlı ortamda yüklenemez. Gerçek katalog kaynağı daha sonra belirlenecektir.
 - VIN çözümleme MVP'de kullanılmaz.
 
 ### Kapsam dışı araçlar

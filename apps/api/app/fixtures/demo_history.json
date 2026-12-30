@@ -1,0 +1,150 @@
+{
+  "vehicles": [
+    {
+      "nickname": "Örnek Corolla",
+      "make": "Toyota",
+      "model": "Corolla",
+      "variant": {
+        "model_year": 2016,
+        "generation": "E170",
+        "body_type": "Sedan",
+        "engine_displacement": 1598,
+        "fuel_type": "petrol",
+        "transmission": "cvt"
+      },
+      "mileage": [
+        { "days_ago": 540, "km": 96500 },
+        { "days_ago": 320, "km": 108200 },
+        { "days_ago": 20, "km": 121750 }
+      ],
+      "maintenance": [
+        {
+          "days_ago": 520,
+          "km": 97000,
+          "type": "periodic",
+          "notes": "Örnek kayıt: periyodik bakım yapıldı."
+        },
+        {
+          "days_ago": 318,
+          "km": 108300,
+          "type": "tires",
+          "notes": "Örnek kayıt: dört lastik yenilendi."
+        },
+        {
+          "days_ago": 150,
+          "km": 115400,
+          "type": "oil_change",
+          "notes": "Örnek kayıt: motor yağı ve filtre değişti."
+        }
+      ],
+      "cases": [
+        {
+          "days_ago": 200,
+          "km": 113000,
+          "description": "Örnek kayıt: Klima soğutmuyor.",
+          "symptoms": ["ac_not_working"],
+          "level": "normal",
+          "closed": true
+        },
+        {
+          "days_ago": 12,
+          "km": 121900,
+          "description": "Örnek kayıt: Kasisten geçerken süspansiyondan ses geliyor.",
+          "symptoms": ["suspension_noise"],
+          "level": "caution",
+          "closed": false
+        }
+      ]
+    },
+    {
+      "nickname": "Örnek Clio",
+      "make": "Renault",
+      "model": "Clio",
+      "variant": {
+        "model_year": 2014,
+        "generation": "Clio 4",
+        "body_type": "Hatchback",
+        "engine_displacement": 1461,
+        "fuel_type": "diesel",
+        "transmission": "manual"
+      },
+      "mileage": [
+        { "days_ago": 420, "km": 148000 },
+        { "days_ago": 35, "km": 166300 }
+      ],
+      "maintenance": [
+        {
+          "days_ago": 400,
+          "km": 148900,
+          "type": "inspection",
+          "notes": "Örnek kayıt: araç muayenesi."
+        },
+        {
+          "days_ago": 87,
+          "km": 163800,
+          "type": "brakes",
+          "notes": "Örnek kayıt: ön balatalar serviste değişti."
+        }
+      ],
+      "cases": [
+        {
+          "days_ago": 90,
+          "km": 163700,
+          "description": "Örnek kayıt: Fren yaparken ses geliyor.",
+          "symptoms": ["brake_noise"],
+          "level": "urgent",
+          "closed": true
+        }
+      ]
+    },
+    {
+      "nickname": "Örnek Egea",
+      "make": "Fiat",
+      "model": "Egea",
+      "variant": {
+        "model_year": 2019,
+        "generation": "356",
+        "body_type": "Sedan",
+        "engine_displacement": 1368,
+        "fuel_type": "petrol",
+        "transmission": "manual"
+      },
+      "mileage": [
+        { "days_ago": 365, "km": 61200 },
+        { "days_ago": 15, "km": 74850 }
+      ],
+      "maintenance": [
+        {
+          "days_ago": 298,
+          "km": 63900,
+          "type": "battery",
+          "notes": "Örnek kayıt: akü yenilendi."
+        },
+        {
+          "days_ago": 60,
+          "km": 73100,
+          "type": "periodic",
+          "notes": "Örnek kayıt: periyodik bakım yapıldı."
+        }
+      ],
+      "cases": [
+        {
+          "days_ago": 300,
+          "km": 63800,
+          "description": "Örnek kayıt: Araç sabahları zor çalışıyor.",
+          "symptoms": ["hard_start"],
+          "level": "caution",
+          "closed": true
+        },
+        {
+          "days_ago": 6,
+          "km": 74850,
+          "description": "Örnek kayıt: Yakıt tüketimi arttı.",
+          "symptoms": ["high_fuel_consumption"],
+          "level": "normal",
+          "closed": false
+        }
+      ]
+    }
+  ]
+}

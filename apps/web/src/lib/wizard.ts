@@ -64,6 +64,8 @@ const variantSteps: Record<VariantStep, (variant: Variant) => Option> = {
   market: (v) => ({ value: key(v.market), label: v.market ?? "Belirtilmemiş" }),
 };
 
+const isSynthetic = (make: Make) => /^sentetik\b/i.test(make.name);
+
 const isVariantStep = (step: StepKey): step is VariantStep => step in variantSteps;
 
 export function matchingVariants(variants: Variant[], choices: Choice[]): Variant[] {
@@ -83,7 +85,12 @@ export function optionsFor(
   choices: Choice[],
   catalog: { makes: Make[]; models: Model[]; variants: Variant[] },
 ): Option[] {
-  if (step === "make") return catalog.makes.map((make) => ({ value: make.id, label: make.name }));
+  if (step === "make") {
+    // Synthetic test makes only exist in development; keep them after the real ones.
+    return [...catalog.makes]
+      .sort((a, b) => Number(isSynthetic(a)) - Number(isSynthetic(b)))
+      .map((make) => ({ value: make.id, label: make.name }));
+  }
   if (step === "model") {
     const makeId = choices.find((choice) => choice.step === "make")?.value;
     return catalog.models
@@ -98,7 +105,7 @@ export function optionsFor(
   const options = [...unique.values()];
   return step === "year"
     ? options.sort((a, b) => Number(b.value) - Number(a.value))
-    : options.sort((a, b) => a.label.localeCompare(b.label, "tr"));
+    : options.sort((a, b) => a.label.localeCompare(b.label, "tr", { numeric: true }));
 }
 
 /** Next step to ask, or null once the selection identifies a single variant. */

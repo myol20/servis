@@ -1,23 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Alert,
   Button,
   Card,
   EmptyState,
   Input,
+  Modal,
   Select,
   Skeleton,
   Spinner,
   Textarea,
+  cn,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import {
   isValidPlate,
+  formatKm,
+  isLowMileage,
   isValidVin,
+  modelYearError,
   parseKm,
+  parseModelYear,
   reasonLabels,
   variantLabel,
   vehicleApi,
@@ -39,6 +45,7 @@ import {
   type Option,
   type StepKey,
 } from "@/lib/wizard";
+import { MileageField } from "./MileageField";
 import { LinkButton, StatusBadge } from "./shared";
 import { WizardSteps } from "./WizardSteps";
 
@@ -147,14 +154,72 @@ function VinLookup({
   );
 }
 
+/** Any other year: a catalogued one is selected, the rest goes to verification. */
+function FreeYear({
+  value,
+  onChange,
+  onSubmit,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: (year: number) => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const year = parseModelYear(value);
+    if (!year) {
+      setError(modelYearError());
+      return;
+    }
+    onSubmit(year);
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-space-sm sm:flex-row sm:items-start"
+      onSubmit={submit}
+      noValidate
+    >
+      <div className="flex-1">
+        <Input
+          label="Yılı kendim yazacağım"
+          hint="Katalogda olmayan yıl, doğrulama talebiyle kaydedilir."
+          inputMode="numeric"
+          maxLength={4}
+          value={value}
+          state={error ? "error" : "idle"}
+          stateMessage={error ?? undefined}
+          onChange={(event) => {
+            setError(null);
+            onChange(event.target.value);
+          }}
+        />
+      </div>
+      <Button type="submit" variant="secondary" className="sm:mt-7">
+        Bu yılı kullan
+      </Button>
+    </form>
+  );
+}
+
+const optionGrid: Partial<Record<StepKey, string>> = {
+  make: "grid-cols-2 sm:grid-cols-3",
+  model: "grid-cols-2 sm:grid-cols-3",
+  year: "grid-cols-3 sm:grid-cols-5",
+};
+
 function StepPicker({
   step,
   options,
+  freeYear,
   onChoose,
   onUnknown,
 }: {
   step: StepKey;
   options: Option[];
+  freeYear: ReactNode;
   onChoose: (option: Option) => void;
   onUnknown: (reason: VerificationReason) => void;
 }) {
@@ -168,14 +233,14 @@ function StepPicker({
       ) : (
         <ul
           aria-label={`${stepTitles[step]} seçenekleri`}
-          className="grid grid-cols-1 gap-space-xs sm:grid-cols-2"
+          className={cn("grid gap-space-xs", optionGrid[step] ?? "grid-cols-1 sm:grid-cols-2")}
         >
           {options.map((option) => (
             <li key={option.value}>
               <button
                 type="button"
                 onClick={() => onChoose(option)}
-                className="min-h-12 w-full rounded-control border border-surface-border bg-surface-muted px-space-md py-space-sm text-left font-medium transition-colors hover:border-brand-400 hover:bg-brand-500/15"
+                className="min-h-12 w-full rounded-control border border-surface-border bg-surface-muted px-space-md py-space-sm text-left font-medium break-words tabular-nums transition-colors hover:border-brand-400 hover:bg-brand-500/15"
               >
                 {option.label}
               </button>
@@ -183,6 +248,7 @@ function StepPicker({
           ))}
         </ul>
       )}
+      {step === "year" && freeYear}
       <div className="flex flex-col gap-space-xs border-t border-surface-border pt-space-md sm:flex-row sm:flex-wrap">
         <Button variant="secondary" onClick={() => onUnknown("unknown")}>
           Bilmiyorum
@@ -202,6 +268,8 @@ export function VehicleWizard() {
 
   const [nickname, setNickname] = useState("");
   const [mileage, setMileage] = useState("");
+  const [freeYear, setFreeYear] = useState("");
+  const [lowMileage, setLowMileage] = useState<{ km: number; year: number } | null>(null);
   const [vin, setVin] = useState("");
   const [plate, setPlate] = useState("");
   const [details, setDetails] = useState("");
@@ -222,6 +290,7 @@ export function VehicleWizard() {
   const variantList = variants.data ?? [];
   const step = nextStep(choices, variantList);
   const variant = reason ? null : selectedVariant(choices, variantList);
+  const chosenYear = choices.find((choice) => choice.step === "year")?.value ?? null;
   const showDetails = reason !== null || step === null;
 
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -237,6 +306,16 @@ export function VehicleWizard() {
   function choose(option: Option) {
     if (!step) return;
     setChoices((current) => [...current, { step, ...option }]);
+  }
+
+  function chooseFreeYear(year: number) {
+    const value = String(year);
+    const known = variantList.some((item) => item.model_id === modelId && item.model_year === year);
+    if (known) {
+      choose({ value, label: value });
+    } else {
+      setReason("not_listed");
+    }
   }
 
   function back() {
@@ -260,10 +339,12 @@ export function VehicleWizard() {
     setChoices(choicesForVariant(candidate));
   }
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     const km = parseKm(mileage);
+    const year = parseModelYear(chosenYear ?? freeYear);
+    if (year === undefined && !chosenYear) nextErrors.year = modelYearError();
     if (km === undefined) nextErrors.mileage = "Geçerli bir kilometre değeri girin.";
     if (vin.trim() && !isValidVin(vin)) {
       nextErrors.vin = "VIN 17 karakter olmalı ve I, O, Q harflerini içermemeli.";
@@ -272,15 +353,25 @@ export function VehicleWizard() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
+    if (km !== null && km !== undefined && year && isLowMileage(km, year)) {
+      setLowMileage({ km, year });
+      return;
+    }
+    void save(km ?? null, year ?? null);
+  }
+
+  async function save(km: number | null, year: number | null) {
+    setLowMileage(null);
     const body: VehicleCreate = selectionPayload(choices, variantList);
     if (variant) {
       body.variant_id = variant.id;
     } else {
       body.verification_reason = reason ?? "unknown";
+      if (year) body.model_year = year;
       if (details.trim()) body.verification_details = details.trim();
     }
     if (nickname.trim()) body.nickname = nickname.trim();
-    if (km !== null && km !== undefined) body.mileage_km = km;
+    if (km !== null) body.mileage_km = km;
     if (vin.trim()) body.vin = vin.trim();
     if (plate.trim()) body.plate = plate.trim();
 
@@ -401,6 +492,9 @@ export function VehicleWizard() {
                   models: models.data ?? [],
                   variants: variantList,
                 })}
+                freeYear={
+                  <FreeYear value={freeYear} onChange={setFreeYear} onSubmit={chooseFreeYear} />
+                }
                 onChoose={choose}
                 onUnknown={setReason}
               />
@@ -437,6 +531,7 @@ export function VehicleWizard() {
                   .map((choice) => choice.label)
                   .join(" ")}{" "}
                 / {variantLabel(variant)}
+                {variant.notes && <span className="block text-caption">{variant.notes}</span>}
               </Alert>
             ) : (
               <>
@@ -452,6 +547,17 @@ export function VehicleWizard() {
                     setReason((event.target.value || "unknown") as VerificationReason)
                   }
                 />
+                {!chosenYear && (
+                  <Input
+                    label="Model yılı (isteğe bağlı)"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={freeYear}
+                    state={errors.year ? "error" : "idle"}
+                    stateMessage={errors.year}
+                    onChange={(event) => setFreeYear(event.target.value)}
+                  />
+                )}
                 <Textarea
                   label="Bildiğiniz ek bilgiler (isteğe bağlı)"
                   hint="Örneğin ruhsattaki motor bilgisi. VIN veya plakayı buraya yazmayın."
@@ -468,13 +574,11 @@ export function VehicleWizard() {
                 value={nickname}
                 onChange={(event) => setNickname(event.target.value)}
               />
-              <Input
+              <MileageField
                 label="Kilometre (isteğe bağlı)"
-                inputMode="numeric"
                 value={mileage}
-                state={errors.mileage ? "error" : "idle"}
-                stateMessage={errors.mileage}
-                onChange={(event) => setMileage(event.target.value)}
+                error={errors.mileage}
+                onChange={setMileage}
               />
               <Input
                 label="VIN (isteğe bağlı)"
@@ -516,6 +620,26 @@ export function VehicleWizard() {
           </div>
         )}
       </Card>
+      <Modal
+        open={lowMileage !== null}
+        onClose={() => setLowMileage(null)}
+        title="Kilometre düşük görünüyor"
+        description={
+          lowMileage
+            ? `${lowMileage.year} model bir araç için ${formatKm(lowMileage.km)} düşük. Göstergedeki değerle aynıysa onaylayın.`
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setLowMileage(null)}>
+              Düzelt
+            </Button>
+            <Button onClick={() => lowMileage && void save(lowMileage.km, lowMileage.year)}>
+              Onayla ve kaydet
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }

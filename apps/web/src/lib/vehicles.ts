@@ -214,6 +214,7 @@ export const transmissionLabel = (value: string | null | undefined) =>
   value ? (transmissionLabels[value] ?? value) : "Belirtilmemiş";
 
 export function engineLabel(code?: string | null, displacement?: number | null): string {
+  if (!code && displacement) return `${(displacement / 1000).toFixed(1)} L · ${displacement} cm³`;
   const parts = [code, displacement ? `${displacement} cm³` : null].filter(Boolean);
   return parts.length ? parts.join(" · ") : "Belirtilmemiş";
 }
@@ -266,9 +267,28 @@ export const formatKm = (value: number | null) =>
 export function parseKm(value: string): number | null | undefined {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  if (!/^\d+$/.test(trimmed)) return undefined;
-  const km = Number(trimmed);
+  // Accepts "125000" as well as grouped input such as "125.000" and "125 000".
+  if (!/^(\d+|\d{1,3}([.\s]\d{3})+)$/.test(trimmed)) return undefined;
+  const km = Number(trimmed.replace(/[.\s]/g, ""));
   return km <= 5_000_000 ? km : undefined;
+}
+
+export const OLDEST_MODEL_YEAR = 1950;
+
+export function parseModelYear(value: string): number | null | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const year = /^\d{4}$/.test(trimmed) ? Number(trimmed) : 0;
+  return year >= OLDEST_MODEL_YEAR && year <= new Date().getFullYear() ? year : undefined;
+}
+
+export const modelYearError = () =>
+  `${OLDEST_MODEL_YEAR} ile ${new Date().getFullYear()} arasında bir yıl girin.`;
+
+/** Under 1.000 km per year of age is unusual enough to ask the owner to confirm. */
+export function isLowMileage(km: number, modelYear: number): boolean {
+  const age = new Date().getFullYear() - modelYear;
+  return age >= 2 && km < age * 1000;
 }
 
 export const isValidVin = (value: string) =>

@@ -34,6 +34,7 @@ import {
   type Vehicle,
   type VehicleUpdate,
 } from "@/lib/vehicles";
+import { MileageField } from "./MileageField";
 import { ErrorCard, LinkButton, StatusBadge } from "./shared";
 
 type Feedback = { tone: "success" | "error"; message: string } | null;
@@ -131,15 +132,13 @@ function MileageSection({
   return (
     <Card title="Kilometre">
       <p className="text-heading tabular-nums">{formatKm(vehicle.mileage_km)}</p>
-      <form className="flex flex-col gap-space-sm sm:flex-row sm:items-end" onSubmit={submit}>
-        <div className="flex-1">
-          <Input
-            label="Yeni kilometre"
-            inputMode="numeric"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        </div>
+      <form className="flex flex-col gap-space-sm" onSubmit={submit}>
+        <MileageField
+          label="Yeni kilometre"
+          current={vehicle.mileage_km}
+          value={value}
+          onChange={setValue}
+        />
         <Button type="submit" disabled={busy}>
           Güncelle
         </Button>

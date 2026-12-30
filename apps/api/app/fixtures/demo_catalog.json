@@ -1,0 +1,868 @@
+{
+  "notes": "Demo katalog: genel model bilgisi. Lisanslı kaynaktan doğrulanmadı; ruhsat bilgisini esas alın.",
+  "market": "TR",
+  "makes": [
+    {
+      "make": "Toyota",
+      "country": "Japonya",
+      "models": [
+        {
+          "model": "Corolla",
+          "generations": [
+            {
+              "generation": "E120", "from": 2002, "to": 2006, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1398, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"], "from": 2004 }
+              ]
+            },
+            {
+              "generation": "E150", "from": 2007, "to": 2012, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual"], "from": 2009 },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "E170", "from": 2013, "to": 2018, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "cvt"] },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "E210", "from": 2019, "to": 2025, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "cvt"], "to": 2022 },
+                { "cc": 1490, "fuel": "petrol", "gears": ["manual", "cvt"], "from": 2022 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Yaris",
+          "generations": [
+            {
+              "generation": "XP10", "from": 2000, "to": 2005, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 998, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1298, "fuel": "petrol", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "XP90", "from": 2006, "to": 2011, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1298, "fuel": "petrol", "gears": ["manual"], "to": 2008 },
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual"], "from": 2009 },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "XP130", "from": 2012, "to": 2019, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual", "cvt"], "to": 2016 },
+                { "cc": 1496, "fuel": "petrol", "gears": ["manual", "cvt"], "from": 2017 },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"], "to": 2016 }
+              ]
+            },
+            {
+              "generation": "XP210", "from": 2020, "to": 2025, "bodies": ["Hatchback"],
+              "engines": [{ "cc": 1490, "fuel": "petrol", "gears": ["manual", "cvt"] }]
+            }
+          ]
+        },
+        {
+          "model": "Auris",
+          "generations": [
+            {
+              "generation": "E150", "from": 2007, "to": 2012, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual"], "from": 2009 },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "E180", "from": 2013, "to": 2018, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1329, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "cvt"] },
+                { "cc": 1364, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Hilux",
+          "generations": [
+            {
+              "generation": "AN10", "from": 2006, "to": 2015, "bodies": ["Pikap"],
+              "engines": [
+                { "cc": 2494, "fuel": "diesel", "gears": ["manual"] },
+                { "cc": 2982, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            },
+            {
+              "generation": "AN120", "from": 2016, "to": 2025, "bodies": ["Pikap"],
+              "engines": [{ "cc": 2393, "fuel": "diesel", "gears": ["manual", "automatic"] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "country": "Almanya",
+      "models": [
+        {
+          "model": "Golf",
+          "generations": [
+            {
+              "generation": "Golf 4", "from": 2000, "to": 2003, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1896, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Golf 5", "from": 2004, "to": 2008, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1595, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1896, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "Golf 6", "from": 2009, "to": 2012, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1197, "fuel": "petrol", "gears": ["manual", "dct"], "from": 2010 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "Golf 7", "from": 2013, "to": 2020, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1197, "fuel": "petrol", "gears": ["manual", "dct"], "to": 2017 },
+                { "cc": 1395, "fuel": "petrol", "gears": ["manual", "dct"], "to": 2018 },
+                { "cc": 999, "fuel": "petrol", "gears": ["manual", "dct"], "from": 2017 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "Golf 8", "from": 2021, "to": 2025, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 999, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1498, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1968, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Passat",
+          "generations": [
+            {
+              "generation": "B5.5", "from": 2001, "to": 2004, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1781, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1896, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "B6", "from": 2005, "to": 2010, "bodies": ["Sedan", "Station wagon"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "dct"], "from": 2008 },
+                { "cc": 1968, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "B7", "from": 2011, "to": 2014, "bodies": ["Sedan", "Station wagon"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual", "dct"] },
+                { "cc": 1968, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            },
+            {
+              "generation": "B8", "from": 2015, "to": 2022, "bodies": ["Sedan", "Station wagon"],
+              "engines": [
+                { "cc": 1395, "fuel": "petrol", "gears": ["manual", "dct"], "to": 2018 },
+                { "cc": 1498, "fuel": "petrol", "gears": ["dct"], "from": 2018 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["dct"], "to": 2019 },
+                { "cc": 1968, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Polo",
+          "generations": [
+            {
+              "generation": "9N", "from": 2002, "to": 2009, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1198, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1422, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "6R / 6C", "from": 2010, "to": 2017, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "dct"], "to": 2014 },
+                { "cc": 1197, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1199, "fuel": "diesel", "gears": ["manual"], "to": 2014 },
+                { "cc": 1422, "fuel": "diesel", "gears": ["manual", "dct"], "from": 2014 }
+              ]
+            },
+            {
+              "generation": "AW", "from": 2018, "to": 2025, "bodies": ["Hatchback"],
+              "engines": [{ "cc": 999, "fuel": "petrol", "gears": ["manual", "dct"] }]
+            }
+          ]
+        },
+        {
+          "model": "Tiguan",
+          "generations": [
+            {
+              "generation": "5N", "from": 2008, "to": 2015, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1968, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "AD1", "from": 2016, "to": 2023, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1395, "fuel": "petrol", "gears": ["dct"], "to": 2018 },
+                { "cc": 1498, "fuel": "petrol", "gears": ["dct"], "from": 2019 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["dct"], "from": 2017, "to": 2019 },
+                { "cc": 1968, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Renault",
+      "country": "Fransa",
+      "models": [
+        {
+          "model": "Clio",
+          "generations": [
+            {
+              "generation": "Clio 2", "from": 2000, "to": 2005, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1149, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"], "from": 2002 }
+              ]
+            },
+            {
+              "generation": "Clio 3", "from": 2006, "to": 2012, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1149, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Clio 4", "from": 2013, "to": 2019, "bodies": ["Hatchback", "Station wagon"],
+              "engines": [
+                { "cc": 1149, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 898, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1197, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "Clio 5", "from": 2020, "to": 2025, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 999, "fuel": "petrol", "gears": ["manual", "cvt"] },
+                { "cc": 1333, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"], "to": 2021 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Megane",
+          "generations": [
+            {
+              "generation": "Megane 2", "from": 2003, "to": 2008, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Megane 3", "from": 2009, "to": 2015, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["dct"], "from": 2011 }
+              ]
+            },
+            {
+              "generation": "Megane 4", "from": 2016, "to": 2024, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "cvt"], "to": 2019 },
+                { "cc": 1333, "fuel": "petrol", "gears": ["manual", "dct"], "from": 2018 },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Symbol",
+          "generations": [
+            {
+              "generation": "Symbol 1", "from": 2000, "to": 2008, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1390, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"], "from": 2002 }
+              ]
+            },
+            {
+              "generation": "Symbol 2", "from": 2009, "to": 2012, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1149, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Symbol 3", "from": 2013, "to": 2020, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1149, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 898, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Fluence",
+          "generations": [
+            {
+              "generation": "L38", "from": 2010, "to": 2016, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "cvt"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Ford",
+      "country": "ABD",
+      "models": [
+        {
+          "model": "Focus",
+          "generations": [
+            {
+              "generation": "Focus 1", "from": 2000, "to": 2004, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1753, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Focus 2", "from": 2005, "to": 2010, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1560, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Focus 3", "from": 2011, "to": 2018, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1560, "fuel": "diesel", "gears": ["manual"], "to": 2014 },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual", "dct"], "from": 2015 }
+              ]
+            },
+            {
+              "generation": "Focus 4", "from": 2019, "to": 2025, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1497, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 999, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Fiesta",
+          "generations": [
+            {
+              "generation": "Fiesta 5", "from": 2003, "to": 2008, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1388, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1399, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "Fiesta 6", "from": 2009, "to": 2017, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1242, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1388, "fuel": "petrol", "gears": ["manual", "automatic"], "to": 2012 },
+                { "cc": 1399, "fuel": "diesel", "gears": ["manual"], "to": 2012 },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual"], "from": 2013 }
+              ]
+            },
+            {
+              "generation": "Fiesta 7", "from": 2018, "to": 2022, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1084, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 999, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Kuga",
+          "generations": [
+            {
+              "generation": "Kuga 1", "from": 2009, "to": 2012, "bodies": ["SUV"],
+              "engines": [{ "cc": 1997, "fuel": "diesel", "gears": ["manual", "dct"] }]
+            },
+            {
+              "generation": "Kuga 2", "from": 2013, "to": 2019, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "automatic"], "to": 2014 },
+                { "cc": 1498, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2015 },
+                { "cc": 1997, "fuel": "diesel", "gears": ["manual", "dct"] },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual", "dct"], "from": 2016 }
+              ]
+            },
+            {
+              "generation": "Kuga 3", "from": 2020, "to": 2025, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1497, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1499, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Tourneo Courier",
+          "generations": [
+            {
+              "generation": "Courier 1", "from": 2014, "to": 2023, "bodies": ["Hafif ticari"],
+              "engines": [
+                { "cc": 1560, "fuel": "diesel", "gears": ["manual"], "to": 2015 },
+                { "cc": 1499, "fuel": "diesel", "gears": ["manual"], "from": 2015 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "country": "Güney Kore",
+      "models": [
+        {
+          "model": "i20",
+          "generations": [
+            {
+              "generation": "PB", "from": 2009, "to": 2014, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1248, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1396, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1396, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            },
+            {
+              "generation": "GB", "from": 2015, "to": 2020, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1248, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1396, "fuel": "diesel", "gears": ["manual"], "to": 2018 }
+              ]
+            },
+            {
+              "generation": "BC3", "from": 2021, "to": 2025, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1197, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1368, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 998, "fuel": "petrol", "gears": ["dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Accent",
+          "generations": [
+            {
+              "generation": "LC", "from": 2000, "to": 2005, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1341, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1495, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1493, "fuel": "diesel", "gears": ["manual"], "from": 2003 }
+              ]
+            },
+            {
+              "generation": "Accent Era", "from": 2006, "to": 2011, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1399, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1599, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1493, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "Accent Blue", "from": 2011, "to": 2018, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1396, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1582, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "i30",
+          "generations": [
+            {
+              "generation": "FD", "from": 2008, "to": 2011, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1396, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1591, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1582, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "GD", "from": 2012, "to": 2016, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1591, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1582, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "PD", "from": 2017, "to": 2023, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1353, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1582, "fuel": "diesel", "gears": ["manual", "dct"], "to": 2019 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Tucson",
+          "generations": [
+            {
+              "generation": "JM", "from": 2005, "to": 2009, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1975, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1991, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "TL", "from": 2015, "to": 2020, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1591, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1685, "fuel": "diesel", "gears": ["manual", "dct"], "to": 2018 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["dct"], "from": 2019 }
+              ]
+            },
+            {
+              "generation": "NX4", "from": 2021, "to": 2025, "bodies": ["SUV"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1598, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Fiat",
+      "country": "İtalya",
+      "models": [
+        {
+          "model": "Egea",
+          "generations": [
+            {
+              "generation": "356", "from": 2016, "to": 2025, "bodies": ["Sedan", "Hatchback"],
+              "engines": [
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "petrol", "gears": ["automatic"], "to": 2019 },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"], "to": 2021 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Linea",
+          "generations": [
+            {
+              "generation": "323", "from": 2007, "to": 2016, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual"], "from": 2009 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Albea",
+          "generations": [
+            {
+              "generation": "172", "from": 2002, "to": 2011, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1242, "fuel": "petrol", "gears": ["manual"], "to": 2005 },
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"], "from": 2005 },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"], "from": 2005 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Doblo",
+          "generations": [
+            {
+              "generation": "Doblo 1", "from": 2001, "to": 2009, "bodies": ["Hafif ticari"],
+              "engines": [
+                { "cc": 1910, "fuel": "diesel", "gears": ["manual"] },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"], "from": 2004 },
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"], "from": 2005 }
+              ]
+            },
+            {
+              "generation": "Doblo 2", "from": 2010, "to": 2022, "bodies": ["Hafif ticari"],
+              "engines": [
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"] },
+                { "cc": 1598, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "Fiorino",
+          "generations": [
+            {
+              "generation": "225", "from": 2008, "to": 2024, "bodies": ["Hafif ticari"],
+              "engines": [
+                { "cc": 1368, "fuel": "petrol", "gears": ["manual"] },
+                { "cc": 1248, "fuel": "diesel", "gears": ["manual"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "BMW",
+      "country": "Almanya",
+      "models": [
+        {
+          "model": "1 Serisi",
+          "generations": [
+            {
+              "generation": "E87", "from": 2005, "to": 2011, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1995, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "F20", "from": 2012, "to": 2019, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"], "to": 2015 },
+                { "cc": 1499, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2015 },
+                { "cc": 1496, "fuel": "diesel", "gears": ["manual", "automatic"], "from": 2015 }
+              ]
+            },
+            {
+              "generation": "F40", "from": 2020, "to": 2024, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1499, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1496, "fuel": "diesel", "gears": ["dct"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "3 Serisi",
+          "generations": [
+            {
+              "generation": "E46", "from": 2000, "to": 2004, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1796, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2002 },
+                { "cc": 1995, "fuel": "diesel", "gears": ["manual", "automatic"], "from": 2002 },
+                { "cc": 2171, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2001 },
+                { "cc": 1895, "fuel": "petrol", "gears": ["manual", "automatic"], "to": 2001 }
+              ]
+            },
+            {
+              "generation": "E90", "from": 2005, "to": 2011, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1596, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1995, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1995, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "F30", "from": 2012, "to": 2018, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1997, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1995, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "G20", "from": 2019, "to": 2025, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1597, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1998, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1995, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "5 Serisi",
+          "generations": [
+            {
+              "generation": "E60", "from": 2004, "to": 2009, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1995, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2007 },
+                { "cc": 1995, "fuel": "diesel", "gears": ["manual", "automatic"] },
+                { "cc": 2993, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            },
+            {
+              "generation": "F10", "from": 2010, "to": 2016, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1598, "fuel": "petrol", "gears": ["automatic"], "from": 2013 },
+                { "cc": 1997, "fuel": "petrol", "gears": ["automatic"], "from": 2012 },
+                { "cc": 1995, "fuel": "diesel", "gears": ["automatic"] },
+                { "cc": 2993, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            },
+            {
+              "generation": "G30", "from": 2017, "to": 2023, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1597, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1998, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1995, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "country": "Almanya",
+      "models": [
+        {
+          "model": "A Serisi",
+          "generations": [
+            {
+              "generation": "W169", "from": 2005, "to": 2012, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1498, "fuel": "petrol", "gears": ["manual", "cvt"] },
+                { "cc": 1991, "fuel": "diesel", "gears": ["manual", "cvt"] }
+              ]
+            },
+            {
+              "generation": "W176", "from": 2013, "to": 2018, "bodies": ["Hatchback"],
+              "engines": [
+                { "cc": 1595, "fuel": "petrol", "gears": ["manual", "dct"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["manual", "dct"] }
+              ]
+            },
+            {
+              "generation": "W177", "from": 2018, "to": 2025, "bodies": ["Hatchback", "Sedan"],
+              "engines": [
+                { "cc": 1332, "fuel": "petrol", "gears": ["dct"] },
+                { "cc": 1461, "fuel": "diesel", "gears": ["dct"], "to": 2020 },
+                { "cc": 1950, "fuel": "diesel", "gears": ["dct"], "from": 2019 }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "C Serisi",
+          "generations": [
+            {
+              "generation": "W203", "from": 2000, "to": 2006, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1998, "fuel": "petrol", "gears": ["manual", "automatic"], "to": 2002 },
+                { "cc": 1796, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2002 },
+                { "cc": 2148, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "W204", "from": 2007, "to": 2013, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1796, "fuel": "petrol", "gears": ["manual", "automatic"] },
+                { "cc": 1595, "fuel": "petrol", "gears": ["manual", "automatic"], "from": 2012 },
+                { "cc": 2143, "fuel": "diesel", "gears": ["manual", "automatic"] }
+              ]
+            },
+            {
+              "generation": "W205", "from": 2014, "to": 2021, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1595, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1497, "fuel": "petrol", "gears": ["automatic"], "from": 2018 },
+                { "cc": 1598, "fuel": "diesel", "gears": ["automatic"] },
+                { "cc": 2143, "fuel": "diesel", "gears": ["automatic"], "to": 2018 }
+              ]
+            },
+            {
+              "generation": "W206", "from": 2022, "to": 2025, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1496, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1993, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            }
+          ]
+        },
+        {
+          "model": "E Serisi",
+          "generations": [
+            {
+              "generation": "W211", "from": 2002, "to": 2008, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1796, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 2148, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            },
+            {
+              "generation": "W212", "from": 2009, "to": 2015, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1796, "fuel": "petrol", "gears": ["automatic"], "to": 2013 },
+                { "cc": 1595, "fuel": "petrol", "gears": ["automatic"], "from": 2013 },
+                { "cc": 2143, "fuel": "diesel", "gears": ["automatic"] }
+              ]
+            },
+            {
+              "generation": "W213", "from": 2016, "to": 2023, "bodies": ["Sedan"],
+              "engines": [
+                { "cc": 1991, "fuel": "petrol", "gears": ["automatic"] },
+                { "cc": 1497, "fuel": "petrol", "gears": ["automatic"], "from": 2019 },
+                { "cc": 1950, "fuel": "diesel", "gears": ["automatic"] },
+                { "cc": 1598, "fuel": "diesel", "gears": ["automatic"], "from": 2018 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

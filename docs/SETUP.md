@@ -187,6 +187,16 @@ docker compose --env-file .env -f infra/docker-compose.yml exec api python -m ap
 
 Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed` çalıştırın. Bu komut yalnızca `development` ve `test` ortamlarında çalışır.
 
+Gerçek marka ve modelleri içeren demo kataloğu yüklemek için:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml exec api python -m app.fixtures.seed_demo --owner-email siz@example.com
+```
+
+Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed_demo --owner-email siz@example.com` çalıştırın. `--owner-email` isteğe bağlıdır; verilirse kayıtlı ve etkin hesaba örnek araç, bakım ve vaka geçmişi eklenir. Komut tekrar çalıştırıldığında kayıtlar çoğalmaz ve yalnızca `development` ile `test` ortamlarında çalışır.
+
+Demo katalog genel model bilgisinden hazırlanmıştır, lisanslı bir kaynaktan doğrulanmamıştır ([OD-06](OPEN_DECISIONS.md)). Yıl aralıklarında ve motor seçeneklerinde hata olabilir; motor kodu içermez.
+
 | Sayfa | Adres |
 |---|---|
 | Araçlarım | http://localhost:3000/araclar |

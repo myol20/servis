@@ -84,6 +84,105 @@ describe("VehicleWizard", () => {
     expect(created?.body).toEqual({ make_id: "a", verification_reason: "unknown" });
   });
 
+  it("gerçek markaları sentetik test markalarından önce listeler", async () => {
+    mockApi(({ path }) =>
+      path === "/vehicle-catalog/makes"
+        ? page([
+            { id: "s", name: "Sentetik Marka A", country: null },
+            { id: "t", name: "Toyota", country: "Japonya" },
+          ])
+        : undefined,
+    );
+    render(<VehicleWizard />);
+    expect(await options("Marka")).toEqual(["Toyota", "Sentetik Marka A"]);
+  });
+
+  it("katalogda olmayan yılı varyant tahmin etmeden doğrulamaya gönderir", async () => {
+    const calls = mockApi(({ method, path }) =>
+      method === "POST" && path === "/vehicles"
+        ? vehicleFixture({ variant_id: null, variant: null, variant_status: "pending" })
+        : undefined,
+    );
+    const user = userEvent.setup();
+    render(<VehicleWizard />);
+    await user.click(await screen.findByRole("button", { name: "Sentetik Marka A" }));
+    await options("Model");
+    await user.click(screen.getByRole("button", { name: "Model 1" }));
+    await options("Model yılı");
+
+    const year = screen.getByLabelText("Yılı kendim yazacağım");
+    await user.type(year, "1800");
+    await user.click(screen.getByRole("button", { name: "Bu yılı kullan" }));
+    expect(screen.getByText(/arasında bir yıl girin/)).toBeInTheDocument();
+
+    await user.clear(year);
+    await user.type(year, "2004");
+    await user.click(screen.getByRole("button", { name: "Bu yılı kullan" }));
+    expect(screen.getByText("Doğrulama gerekiyor")).toBeInTheDocument();
+    expect(screen.getByLabelText("Model yılı (isteğe bağlı)")).toHaveValue("2004");
+    await user.click(screen.getByRole("button", { name: "Aracı kaydet" }));
+
+    expect(await screen.findByText("Doğrulanmadı")).toBeInTheDocument();
+    const created = calls.find((call) => call.method === "POST" && call.path === "/vehicles");
+    expect(created?.body).toEqual({
+      make_id: "a",
+      model_id: "m1",
+      model_year: 2004,
+      verification_reason: "not_listed",
+    });
+  });
+
+  it("elle yazılan yıl katalogdaysa sonraki adıma geçer", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<VehicleWizard />);
+    await user.click(await screen.findByRole("button", { name: "Sentetik Marka A" }));
+    await options("Model");
+    await user.click(screen.getByRole("button", { name: "Model 1" }));
+    await options("Model yılı");
+    await user.type(screen.getByLabelText("Yılı kendim yazacağım"), "2020{Enter}");
+    expect(await options("Kasa")).toEqual(["Sentetik Nesil 1 · Sentetik Kasa X"]);
+  });
+
+  it("araç yaşına göre düşük kilometrede kaydetmeden önce onay ister", async () => {
+    const calls = mockApi(({ method, path }) =>
+      method === "POST" && path === "/vehicles" ? vehicleFixture() : undefined,
+    );
+    const posts = () => calls.filter((call) => call.method === "POST");
+    const user = userEvent.setup();
+    render(<VehicleWizard />);
+    await user.click(await screen.findByRole("button", { name: "Bilmiyorum" }));
+    await user.type(screen.getByLabelText("Model yılı (isteğe bağlı)"), "2010");
+    await user.type(screen.getByLabelText("Kilometre (isteğe bağlı)"), "500");
+    await user.click(screen.getByRole("button", { name: "Aracı kaydet" }));
+
+    expect(await screen.findByRole("dialog", { name: "Kilometre düşük görünüyor" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Düzelt" }));
+    expect(posts()).toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: "Aracı kaydet" }));
+    await user.click(await screen.findByRole("button", { name: "Onayla ve kaydet" }));
+    expect(await screen.findByText("Aracınız kaydedildi.")).toBeInTheDocument();
+    expect(posts()).toHaveLength(1);
+    expect(posts()[0]?.body).toMatchObject({ model_year: 2010, mileage_km: 500 });
+  });
+
+  it("hızlı kilometre seçeneğini forma yazar ve sayı olarak gönderir", async () => {
+    const calls = mockApi(({ method, path }) =>
+      method === "POST" && path === "/vehicles" ? vehicleFixture() : undefined,
+    );
+    const user = userEvent.setup();
+    render(<VehicleWizard />);
+    await user.click(await screen.findByRole("button", { name: "Bilmiyorum" }));
+    await user.click(screen.getByRole("button", { name: "150.000 km seç" }));
+    expect(screen.getByLabelText("Kilometre (isteğe bağlı)")).toHaveValue("150.000");
+    await user.click(screen.getByRole("button", { name: "Aracı kaydet" }));
+    expect(await screen.findByText("Aracınız kaydedildi.")).toBeInTheDocument();
+    expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({
+      mileage_km: 150000,
+    });
+  });
+
   it("boş katalogda boş durumu ve Bilmiyorum seçeneğini gösterir", async () => {
     mockApi(({ path }) => (path === "/vehicle-catalog/makes" ? page([]) : undefined));
     render(<VehicleWizard />);

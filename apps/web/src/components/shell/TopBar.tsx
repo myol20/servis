@@ -183,7 +183,7 @@ function VehiclePicker({ vehicles }: { vehicles: Vehicle[] }) {
         className="flex min-h-11 items-center gap-space-xs rounded-control border border-surface-border bg-surface px-space-sm font-medium hover:border-surface-control"
       >
         <Icon name="car" className="text-ink-muted" />
-        <span className="max-w-24 truncate sm:max-w-40">
+        <span className="max-w-16 truncate min-[360px]:max-w-24 sm:max-w-40">
           {current ? vehicleTitle(current) : "Araç seç"}
         </span>
         <Icon name="chevron" className="size-4 text-ink-muted" />

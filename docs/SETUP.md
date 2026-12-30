@@ -195,6 +195,8 @@ docker compose --env-file .env -f infra/docker-compose.yml exec api python -m ap
 
 Docker dışında `apps/api` içinde `uv run --env-file ../../.env python -m app.fixtures.seed_demo --owner-email siz@example.com` çalıştırın. `--owner-email` isteğe bağlıdır; verilirse kayıtlı ve etkin hesaba örnek araç, bakım ve vaka geçmişi eklenir. Komut tekrar çalıştırıldığında kayıtlar çoğalmaz ve yalnızca `development` ile `test` ortamlarında çalışır.
 
+Komut, Türkiye haritasını denemek için illere yayılmış 18 `SENTETİK` şube de ekler.
+
 Örnek geçmişe `SENTETİK` etiketli kronik arıza kayıtları da eklenir. Usta kutusunda görmek için `--mechanic-email usta@example.com` ekleyin. Bu hesap etkin olmalı, `mechanic` rolü taşımalı ve araç sahibinden farklı olmalıdır. `MFA_ENFORCED=true` ise usta hesabında MFA kurulmadan panel açılmaz.
 
 Demo katalog genel model bilgisinden hazırlanmıştır, lisanslı bir kaynaktan doğrulanmamıştır ([OD-06](OPEN_DECISIONS.md)). Yıl aralıklarında ve motor seçeneklerinde hata olabilir; motor kodu içermez.

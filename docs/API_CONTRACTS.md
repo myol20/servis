@@ -131,6 +131,7 @@ Yayın kapısı hataları `422` ile döner: `source_required`, `license_required
 - `DELETE /services/location-consent` → `204`
 - `GET /services/nearby?lat=&lon=&radius_km=10&specialty=` — konum izni yoksa `403 location_consent_required`. `radius_km` 0–100. Geçersiz konum `422 invalid_coordinates`. Koordinatlar saklanmaz ve loglanmaz.
 - `GET /services/search?city=&district=&specialty=` — koordinat istemez; `lat` veya `lon` gönderilirse `422 coordinates_not_accepted`.
+- `GET /services/map` — doğrulanmış ve aktif tüm şubeler (en çok 500, ada göre) `{items, total}`. Her kayıtta şubenin `coordinates` alanı ve `sponsored_label` (`"Sponsorlu"` veya `null`) bulunur. Konum izni gerekmez; `lat` veya `lon` gönderilirse `422 coordinates_not_accepted`.
 - `GET /services/{branch_id}` — şube ayrıntısı ve 14 günlük `availability`.
 
 Arama yanıtı `{mode, organic, sponsored, total, limit, offset}`. `organic` yakın aramada mesafeye, bölge aramasında ada göre sıralanır. `sponsored` en fazla 3 kayıt içerir ve her biri `label: "Sponsorlu"` taşır.

@@ -54,6 +54,15 @@ export interface SearchResponse {
   offset: number;
 }
 
+export interface MapBranch extends BranchSummary {
+  sponsored_label: string | null;
+}
+
+export interface ServiceMapData {
+  items: MapBranch[];
+  total: number;
+}
+
 export interface DayAvailability {
   date: string;
   open: string | null;
@@ -160,6 +169,8 @@ export const serviceApi = {
       `/services/search?${query({ city, district, specialty, limit: 50 })}`,
       { signal },
     ),
+  /** Branch positions only; the user's location is never part of this request. */
+  map: (signal?: AbortSignal) => apiRequest<ServiceMapData>("/services/map", { signal }),
   detail: (id: string, signal?: AbortSignal) =>
     apiRequest<BranchDetail>(`/services/${q(id)}`, { signal }),
   preview: (body: AppointmentDraft) =>

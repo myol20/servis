@@ -13,6 +13,7 @@ from app.schemas.service import (
     LocationConsentRequest,
     SearchResponse,
     ServiceCatalog,
+    ServiceMapResponse,
 )
 from app.services.service_search import DEFAULT_RADIUS_KM, MAX_RADIUS_KM
 
@@ -80,6 +81,14 @@ def by_region(
             "coordinates_not_accepted", "İl/ilçe araması konum bilgisi kabul etmez.", 422
         )
     return search.by_region(user, city, district, specialty, page.limit, page.offset)
+
+
+@router.get("/map", response_model=ServiceMapResponse)
+def country_map(user: Searcher, search: ServiceSearch, request: Request) -> ServiceMapResponse:
+    """Public branch positions only; a user location is refused instead of being ignored."""
+    if {"lat", "lon"} & set(request.query_params):
+        raise AppError("coordinates_not_accepted", "Harita konum bilgisi kabul etmez.", 422)
+    return search.country_map(user)
 
 
 @router.get("/{branch_id}", response_model=BranchDetail)

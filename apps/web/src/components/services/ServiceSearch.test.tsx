@@ -8,6 +8,7 @@ import { ServiceSearch } from "./ServiceSearch";
 import {
   appointmentFixture,
   branchDetail,
+  mapFixture,
   previewFixture,
   searchFixture,
   serviceCatalog,
@@ -46,6 +47,7 @@ function api(handler: (call: Call) => unknown = () => undefined) {
     if (path === "/services/location-consent" && method === "DELETE") {
       return new Response(null, { status: 204 });
     }
+    if (path === "/services/map") return mapFixture;
     if (path === "/services/nearby") return searchFixture("nearby");
     if (path === "/services/search") return searchFixture("region");
     if (path === "/services/b1") return branchDetail;
@@ -64,6 +66,10 @@ function api(handler: (call: Call) => unknown = () => undefined) {
   });
 }
 
+async function openSearch(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Yakınımda veya il/ilçe ile ara" }));
+}
+
 const serverError = () =>
   Response.json({ code: "internal_error", message: "Sunucu hatası." }, { status: 500 });
 
@@ -80,6 +86,7 @@ describe("ServiceSearch", () => {
     const calls = api();
     const user = userEvent.setup();
     render(<ServiceSearch />);
+    await openSearch(user);
 
     await user.click(await screen.findByRole("button", { name: "İl/ilçe ile ara" }));
     await user.click(screen.getByRole("button", { name: "Servisleri ara" }));
@@ -107,6 +114,7 @@ describe("ServiceSearch", () => {
     const calls = api();
     const user = userEvent.setup();
     render(<ServiceSearch />);
+    await openSearch(user);
 
     const start = await screen.findByRole("button", { name: "Konum izni ver ve ara" });
     expect(locate).not.toHaveBeenCalled();
@@ -145,6 +153,7 @@ describe("ServiceSearch", () => {
     const calls = api();
     const user = userEvent.setup();
     render(<ServiceSearch />);
+    await openSearch(user);
     await user.click(await screen.findByRole("button", { name: "Konum izni ver ve ara" }));
     expect(await screen.findByText(/Konumunuz alınamadı/)).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "İl" })).toBeInTheDocument();
@@ -161,6 +170,7 @@ describe("ServiceSearch", () => {
     geolocation();
     const user = userEvent.setup();
     render(<ServiceSearch />);
+    await openSearch(user);
     await user.click(await screen.findByRole("button", { name: "Konum izni ver ve ara" }));
     expect(await screen.findByText("Sunucu hatası.")).toBeInTheDocument();
     fail = false;
@@ -168,10 +178,31 @@ describe("ServiceSearch", () => {
     expect(await screen.findByText("Uygun servis bulunamadı")).toBeInTheDocument();
   });
 
+  it("harita görünümüyle açılır ve kendiliğinden konum istemez", async () => {
+    const locate = geolocation();
+    const calls = api(({ path }) =>
+      path === "/services/catalog"
+        ? { ...serviceCatalog, location_consent: { granted: true, policy_version: "location-v1" } }
+        : undefined,
+    );
+    const user = userEvent.setup();
+    render(<ServiceSearch />);
+    const map = await screen.findByRole("group", { name: "Türkiye servis haritası" });
+    await user.click(within(map).getByRole("button", { name: /İstasyon İzmir/ }));
+    await user.click(
+      screen.getByRole("button", { name: "SENTETİK İstasyon İzmir için randevu iste" }),
+    );
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(locate).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.query.has("lat") || c.path === "/services/nearby")).toBe(false);
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+  });
+
   it("randevuyu yalnızca önizleme ve açık onaydan sonra gönderir", async () => {
     const calls = api();
     const user = userEvent.setup();
     render(<ServiceSearch caseId="c1" />);
+    await openSearch(user);
     await user.click(await screen.findByRole("button", { name: "İl/ilçe ile ara" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "İl" }), "SENTETİK İl 1");
     await user.click(screen.getByRole("button", { name: "Servisleri ara" }));

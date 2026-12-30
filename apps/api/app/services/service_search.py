@@ -22,10 +22,12 @@ from app.schemas.service import (
     Coordinates,
     DayAvailability,
     LocationConsent,
+    MapBranch,
     Option,
     Region,
     SearchResponse,
     ServiceCatalog,
+    ServiceMapResponse,
     SponsoredBranch,
 )
 from app.services.access import ensure_role
@@ -39,6 +41,7 @@ LOCATION_POLICY_VERSION = "location-v1"
 MAX_RADIUS_KM = 100
 DEFAULT_RADIUS_KM = 10
 MAX_SPONSORED = 3
+MAX_MAP_BRANCHES = 500
 AVAILABILITY_DAYS = 14
 
 SPECIALTY_LABELS: dict[ServiceSpecialtyCode, str] = {
@@ -274,6 +277,23 @@ class ServiceSearchService:
             total=total,
             limit=limit,
             offset=offset,
+        )
+
+    def country_map(self, user: User) -> ServiceMapResponse:
+        """All listed branches with their own public position; no user location is involved."""
+        ensure_role(user, RoleName.VEHICLE_OWNER)
+        rows, total = self._repo.listed_branches(MAX_MAP_BRANCHES)
+        show_sponsored = self._settings.sponsored_listings
+        logger.info("service_search", extra={"mode": "map", "results": total})
+        return ServiceMapResponse(
+            items=[
+                MapBranch(
+                    **self._summary(branch).model_dump(),
+                    sponsored_label="Sponsorlu" if show_sponsored and branch.is_sponsored else None,
+                )
+                for branch in rows
+            ],
+            total=total,
         )
 
     def detail(self, user: User, branch_id: uuid.UUID) -> BranchDetail:

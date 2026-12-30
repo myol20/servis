@@ -1,0 +1,32 @@
+{
+  "notice": "SENTETİK demo verisi. Şube adları, adresler ve telefonlar uydurmadır; gerçek bir işletmeyi göstermez. İl ve ilçe adları gerçektir, konumlar yaklaşık merkez noktalarıdır.",
+  "company": "SENTETİK Demo Servis Ağı",
+  "hours": {
+    "mon": {"open": "08:30", "close": "18:30"},
+    "tue": {"open": "08:30", "close": "18:30"},
+    "wed": {"open": "08:30", "close": "18:30"},
+    "thu": {"open": "08:30", "close": "18:30"},
+    "fri": {"open": "08:30", "close": "18:30"},
+    "sat": {"open": "09:00", "close": "14:00"}
+  },
+  "stations": [
+    {"city": "İstanbul", "district": "Kadıköy", "lat": 40.99, "lon": 29.03, "sponsored": false, "specialties": ["general", "engine", "electrical"]},
+    {"city": "İstanbul", "district": "Başakşehir", "lat": 41.1, "lon": 28.8, "sponsored": true, "specialties": ["general", "brakes", "tires"]},
+    {"city": "Ankara", "district": "Çankaya", "lat": 39.9, "lon": 32.86, "sponsored": false, "specialties": ["general", "engine", "brakes", "climate"]},
+    {"city": "İzmir", "district": "Bornova", "lat": 38.46, "lon": 27.22, "sponsored": true, "specialties": ["general", "climate", "electrical"]},
+    {"city": "Bursa", "district": "Nilüfer", "lat": 40.22, "lon": 28.92, "sponsored": false, "specialties": ["transmission", "engine"]},
+    {"city": "Antalya", "district": "Muratpaşa", "lat": 36.88, "lon": 30.71, "sponsored": false, "specialties": ["climate", "general"]},
+    {"city": "Adana", "district": "Seyhan", "lat": 37.0, "lon": 35.32, "sponsored": false, "specialties": ["climate", "engine"]},
+    {"city": "Konya", "district": "Selçuklu", "lat": 37.9, "lon": 32.49, "sponsored": false, "specialties": ["general", "suspension"]},
+    {"city": "Gaziantep", "district": "Şahinbey", "lat": 37.05, "lon": 37.38, "sponsored": true, "specialties": ["body", "tires"]},
+    {"city": "Kayseri", "district": "Melikgazi", "lat": 38.72, "lon": 35.49, "sponsored": false, "specialties": ["general", "brakes"]},
+    {"city": "Samsun", "district": "İlkadım", "lat": 41.28, "lon": 36.33, "sponsored": false, "specialties": ["general", "electrical"]},
+    {"city": "Trabzon", "district": "Ortahisar", "lat": 41.0, "lon": 39.72, "sponsored": false, "specialties": ["suspension", "tires"]},
+    {"city": "Erzurum", "district": "Yakutiye", "lat": 39.91, "lon": 41.27, "sponsored": false, "specialties": ["general", "engine", "tires"]},
+    {"city": "Diyarbakır", "district": "Bağlar", "lat": 37.92, "lon": 40.2, "sponsored": false, "specialties": ["general", "transmission"]},
+    {"city": "Van", "district": "İpekyolu", "lat": 38.5, "lon": 43.38, "sponsored": false, "specialties": ["general", "brakes"]},
+    {"city": "Eskişehir", "district": "Odunpazarı", "lat": 39.77, "lon": 30.52, "sponsored": false, "specialties": ["engine", "electrical"]},
+    {"city": "Muğla", "district": "Menteşe", "lat": 37.22, "lon": 28.36, "sponsored": false, "specialties": ["general", "body"]},
+    {"city": "Edirne", "district": "Merkez", "lat": 41.68, "lon": 26.56, "sponsored": false, "specialties": ["general", "suspension"]}
+  ]
+}

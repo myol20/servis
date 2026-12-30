@@ -3,8 +3,10 @@ import type {
   AppointmentPreview,
   BranchDetail,
   BranchSummary,
+  MapBranch,
   SearchResponse,
   ServiceCatalog,
+  ServiceMapData,
 } from "@/lib/services";
 
 export const serviceCatalog: ServiceCatalog = {
@@ -90,4 +92,50 @@ export const appointmentFixture: Appointment = {
   consent_active: true,
   shared_items: previewFixture.items,
   created_at: "2026-01-01T00:00:00Z",
+};
+
+const station = (
+  id: string,
+  city: string,
+  district: string,
+  coordinates: MapBranch["coordinates"],
+  overrides: Partial<MapBranch> = {},
+): MapBranch => ({
+  ...branchFixture({
+    id,
+    name: `SENTETİK İstasyon ${city}`,
+    city,
+    district,
+    coordinates,
+    distance_km: null,
+  }),
+  sponsored_label: null,
+  ...overrides,
+});
+
+export const mapFixture: ServiceMapData = {
+  items: [
+    station("ankara", "Ankara", "Çankaya", { lat: 39.9, lon: 32.86 }),
+    station(
+      "ankara-m",
+      "Ankara",
+      "Şereflikoçhisar",
+      { lat: 38.94, lon: 33.54 },
+      {
+        name: "SENTETİK İstasyon Şereflikoçhisar",
+        specialties: [{ code: "brakes", label: "Fren" }],
+      },
+    ),
+    station(
+      "izmir",
+      "İzmir",
+      "Bornova",
+      { lat: 38.46, lon: 27.22 },
+      {
+        sponsored_label: "Sponsorlu",
+      },
+    ),
+    station("konya", "Konya", "Selçuklu", null),
+  ],
+  total: 4,
 };

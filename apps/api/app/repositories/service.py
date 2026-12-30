@@ -53,6 +53,11 @@ class ServiceRepository(_Repository):
             )
         return query
 
+    def listed_branches(self, limit: int) -> tuple[list[ServiceBranch], int]:
+        return self._page(
+            self._listed().order_by(ServiceBranch.name, ServiceBranch.id), limit, offset=0
+        )
+
     def listed_branch(self, branch_id: uuid.UUID) -> ServiceBranch | None:
         return self._db.scalar(self._listed().where(ServiceBranch.id == branch_id))
 

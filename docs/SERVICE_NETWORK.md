@@ -12,6 +12,14 @@ Faz 7 kapsamında servis başvurusu, yakın servis araması ve onaylı randevu t
 
 [OD-16](OPEN_DECISIONS.md) gereği sponsorlu bölüm canlı ortamda varsayılan olarak kapalıdır. Geliştirme ve test ortamında açıktır; `SPONSORED_LISTINGS_ENABLED` ile değiştirilebilir.
 
+## Türkiye haritası
+
+Servis ekranı `GET /services/map` ile beslenen il haritasıyla açılır. Harita kullanıcının konumunu istemez; istekte `lat` veya `lon` bulunursa `422` döner. Yalnızca doğrulanmış ve aktif şubeler, kendi kayıtlı konumlarıyla gösterilir. Harita konumu olmayan şube listede kalır.
+
+Sponsorlu şube ayrı şekil ve `Sponsorlu` etiketiyle gösterilir; liste ada göre sıralanır ve sponsorluktan etkilenmez. Sponsorluk kapalıysa etiket dönmez. Birbirine yakın şubeler sayı ile gruplanır, yakınlaştırınca ayrılır.
+
+İl sınırları Natural Earth 1:10m verisinden (kamu malı, v5.1.2) sadeleştirilmiştir ve `apps/web/src/lib/turkiyeMap.ts` içinde gömülüdür. Çizim yalnızca gösterim içindir, resmî sınır kaynağı değildir. Yeniden üretme adımları `apps/web/scripts/build-turkiye-map.mjs` başındadır.
+
 ## Konum gizliliği
 
 - Konum izni `consents` tablosunda `location_search` amacıyla tutulur.
@@ -45,11 +53,13 @@ Telefon doğrulama kodu 6 hanelidir, 10 dakika geçerlidir ve en fazla 5 deneme 
 | SMS | `SmsSender` | `InMemorySmsSender` | `UnconfiguredSmsSender` (503) |
 | Belgeler | `AttachmentStorage` | Yerel özel dizin | Yerel özel dizin |
 
-Harita görünümü dış servise bağlanmayan şematik bir gösterimdir.
+Türkiye haritası gömülü sınır verisiyle, yakın arama haritası şematik olarak çizilir. İkisi de dış servise bağlanmaz.
 
 ## Sentetik veri
 
-`apps/api/app/fixtures/synthetic_services.json` yalnızca `SENTETİK` adlı kayıtlar ve `0000` ile başlayan geçersiz telefonlar içerir. Sentetik şirketler geliştirme ve test dışında aramada gösterilmez.
+`apps/api/app/fixtures/synthetic_services.json` yalnızca `SENTETİK` adlı kayıtlar ve `0000` ile başlayan geçersiz telefonlar içerir. Sentetik şirketler geliştirme ve test dışında aramada ve haritada gösterilmez.
+
+`demo_stations.json` haritayı denemek için illere yayılmış sentetik şubeler içerir. İl ve ilçe adları gerçektir, konumlar yaklaşık merkez noktalarıdır; şube adı, adres ve telefon uydurmadır.
 
 ## Açık noktalar
 

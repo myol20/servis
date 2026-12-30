@@ -39,6 +39,7 @@ from app.models import (
     RoleName,
     ServiceBranch,
     ServiceCompany,
+    ServiceSpecialty,
     TriageRecord,
     User,
     UserStatus,
@@ -56,6 +57,7 @@ from app.models.enums import (
     ServiceSpecialtyCode,
     ShareScope,
 )
+from app.models.geo import GeoPoint
 from app.repositories.mechanic import share_purpose
 from app.schemas.diagnostic import CaseCreate, CaseUpdate, SymptomPayload
 from app.schemas.vehicle import MaintenanceCreate, VehicleCreate, VehicleUpdate
@@ -73,6 +75,8 @@ from app.triage import default_engine
 DEMO_CATALOG = Path(__file__).with_name("demo_catalog.json")
 DEMO_HISTORY = Path(__file__).with_name("demo_history.json")
 DEMO_CHRONIC = Path(__file__).with_name("demo_chronic.json")
+DEMO_STATIONS = Path(__file__).with_name("demo_stations.json")
+CHRONIC_BRANCH = "SENTETİK Şube A1"
 MECHANIC_EMAIL = "sentetik-usta@example.invalid"
 
 
@@ -128,6 +132,61 @@ def seed_demo_catalog(db: Session, settings: Settings) -> int:
         if broken:
             raise RuntimeError(f"Demo catalog row {broken[0].row} of {make} is invalid")
         created += report.created_rows
+    return created
+
+
+def demo_stations() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(DEMO_STATIONS.read_text(encoding="utf-8"))
+    return data
+
+
+def seed_demo_stations(db: Session, settings: Settings) -> int:
+    """Spread synthetic branches over the country so the map has something to show."""
+    _require_development(settings)
+    data = demo_stations()
+    company = db.scalars(
+        select(ServiceCompany).where(
+            ServiceCompany.legal_name == data["company"], ServiceCompany.is_synthetic
+        )
+    ).first()
+    if company is None:
+        company = ServiceCompany(
+            id=uuid.uuid4(),
+            legal_name=data["company"],
+            verification_status=VerificationStatus.VERIFIED.value,
+            is_synthetic=True,
+        )
+        db.add(company)
+        db.flush()
+    existing = set(
+        db.scalars(select(ServiceBranch.name).where(ServiceBranch.company_id == company.id))
+    )
+    created = 0
+    for number, row in enumerate(data["stations"], start=1):
+        name = f"SENTETİK İstasyon {row['city']} {row['district']}"
+        if name in existing:
+            continue
+        db.add(
+            ServiceBranch(
+                id=uuid.uuid4(),
+                company=company,
+                name=name,
+                address=f"SENTETİK Demo Adres {number}",
+                city=row["city"],
+                district=row["district"],
+                phone=f"0000 000 01{number:02d}",
+                hours_json=data["hours"],
+                active=True,
+                verification_status=VerificationStatus.VERIFIED.value,
+                capacity_per_day=4,
+                service_area_km=25,
+                is_sponsored=row["sponsored"],
+                location_geography=GeoPoint(row["lat"], row["lon"]),
+                specialties=[ServiceSpecialty(specialty_code=c) for c in row["specialties"]],
+            )
+        )
+        created += 1
+    db.commit()
     return created
 
 
@@ -240,6 +299,7 @@ class _ChronicSeeder:
                 ServiceCompany.verification_status == VerificationStatus.VERIFIED.value,
                 ServiceBranch.verification_status == VerificationStatus.VERIFIED.value,
                 ServiceBranch.active,
+                ServiceBranch.name == CHRONIC_BRANCH,
             )
             .order_by(ServiceBranch.name)
         ).first()
@@ -466,6 +526,8 @@ def main() -> int:
         with Session(engine, expire_on_commit=False) as db:
             variants = seed_demo_catalog(db, settings)
             sys.stdout.write(f"Demo katalog: {variants} varyant eklendi.\n")
+            stations = seed_demo_stations(db, settings)
+            sys.stdout.write(f"Demo istasyon (SENTETİK): {stations} şube eklendi.\n")
             if args.owner_email:
                 vehicles = seed_demo_history(db, settings, args.owner_email)
                 sys.stdout.write(f"Örnek geçmiş: {vehicles} araç eklendi.\n")

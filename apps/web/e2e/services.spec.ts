@@ -3,6 +3,7 @@ import { caseFixture } from "../src/components/cases/testCases";
 import {
   appointmentFixture,
   branchDetail,
+  mapFixture,
   previewFixture,
   searchFixture,
   serviceCatalog,
@@ -35,6 +36,8 @@ test("servis arama ve onaylı randevu", async ({ page, baseURL }) => {
       body = serviceCatalog;
     } else if (path === "/services/location-consent") {
       body = { granted: true, policy_version: "location-v1" };
+    } else if (path === "/services/map") {
+      body = mapFixture;
     } else if (path === "/services/nearby") {
       body = searchFixture("nearby");
     } else if (path === "/services/search") {
@@ -62,6 +65,27 @@ test("servis arama ve onaylı randevu", async ({ page, baseURL }) => {
     );
 
   await page.goto("/servisler?vaka=c1");
+  // The location permission is granted to this browser, yet the map must never use it.
+  await page.evaluate(() => {
+    const original = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (...args) => {
+      document.body.dataset.konum = "istendi";
+      original(...args);
+    };
+  });
+  const map = page.getByRole("group", { name: "Türkiye servis haritası" });
+  await map.getByRole("button", { name: /İstasyon İzmir/ }).click();
+  const card = page.getByRole("region", { name: "SENTETİK İstasyon İzmir" });
+  await expect(card.getByText("Sponsorlu")).toBeVisible();
+  await expect(card.getByRole("button", { name: /için randevu iste/ })).toBeVisible();
+  await page.getByRole("button", { name: "Tüm Türkiye" }).click();
+  await page.getByRole("combobox", { name: "İl", exact: true }).selectOption("Ankara");
+  await expect(page.getByText(/^2 şube gösteriliyor/)).toBeVisible();
+  await expect(page.locator("body")).not.toHaveAttribute("data-konum");
+  expect(requests.some((url) => url.searchParams.has("lat"))).toBe(false);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await page.getByRole("button", { name: "Yakınımda veya il/ilçe ile ara" }).click();
   await page.getByRole("button", { name: "İl/ilçe ile ara" }).click();
   await page.getByRole("combobox", { name: "İl", exact: true }).selectOption("SENTETİK İl 1");
   await page.getByRole("button", { name: "Servisleri ara" }).click();

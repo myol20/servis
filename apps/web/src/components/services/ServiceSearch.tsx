@@ -29,6 +29,7 @@ import {
 import { useResource } from "@/lib/useResource";
 import { AppointmentDialog } from "./AppointmentDialog";
 import { ServiceMap } from "./ServiceMap";
+import { StationExplorer } from "./StationExplorer";
 
 type Mode = "choose" | "nearby" | "region";
 
@@ -297,6 +298,7 @@ function MyAppointments({ version }: { version: number }) {
 }
 
 function Search({ catalog, caseId }: { catalog: ServiceCatalog; caseId?: string }) {
+  const [view, setView] = useState<"map" | "search">("map");
   const [mode, setMode] = useState<Mode>("choose");
   const [consent, setConsent] = useState(catalog.location_consent);
   const [origin, setOrigin] = useState<Coordinates | null>(null);
@@ -370,14 +372,8 @@ function Search({ catalog, caseId }: { catalog: ServiceCatalog; caseId?: string 
     setError(null);
   }
 
-  return (
-    <div className="flex flex-col gap-space-lg">
-      {booked && (
-        <Alert title="Randevu talebiniz iletildi" tone="success" onDismiss={() => setBooked(null)}>
-          {booked.branch_name} · {formatDate(booked.requested_at)}. Servis talebinizi
-          değerlendirecek.
-        </Alert>
-      )}
+  const searchView = (
+    <>
       {notice && (
         <Alert title="İl/ilçe araması" onDismiss={() => setNotice(null)}>
           {notice}
@@ -486,6 +482,41 @@ function Search({ catalog, caseId }: { catalog: ServiceCatalog; caseId?: string 
         </Button>
       )}
       {search && <Results search={search} onBook={setBooking} />}
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-space-lg">
+      {booked && (
+        <Alert title="Randevu talebiniz iletildi" tone="success" onDismiss={() => setBooked(null)}>
+          {booked.branch_name} · {formatDate(booked.requested_at)}. Servis talebinizi
+          değerlendirecek.
+        </Alert>
+      )}
+      <div role="group" aria-label="Görünüm" className="flex flex-wrap gap-space-xs">
+        {(
+          [
+            ["map", "Türkiye haritası"],
+            ["search", "Yakınımda veya il/ilçe ile ara"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={view === value}
+            onClick={() => setView(value)}
+            className={cn(
+              "min-h-11 rounded-control border px-space-md font-medium",
+              view === value
+                ? "border-brand-400 bg-brand-500/15 text-brand-200"
+                : "border-surface-border bg-surface text-ink-muted hover:text-ink",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "map" ? <StationExplorer onBook={setBooking} /> : searchView}
       <MyAppointments version={version} />
       {booking && (
         <AppointmentDialog

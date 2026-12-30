@@ -121,6 +121,15 @@ class SearchResponse(BaseModel):
     offset: int
 
 
+class MapBranch(BranchSummary):
+    sponsored_label: Literal["Sponsorlu"] | None = None
+
+
+class ServiceMapResponse(BaseModel):
+    items: list[MapBranch]
+    total: int
+
+
 class DayAvailability(BaseModel):
     date: date
     open: str | None
